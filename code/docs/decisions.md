@@ -1,6 +1,6 @@
 # Decision log · 13 December 2026
 
-See [Submission replay](#submission-replay) for the final package, [README](../README.md) for commands, [verdicts](../evaluation/evaluation.md) for each case and [usage](../evaluation/usage_report.md) for costs. Earlier sections describe development milestones and their historical commands.
+See [Grounded recommendations](#grounded-recommendations) for the final package, [README](../README.md) for commands, [verdicts](../evaluation/evaluation.md) for each case and [usage](../evaluation/usage_report.md) for costs. Earlier sections describe development milestones and their historical commands.
 
 ## Foundation today
 
@@ -541,3 +541,34 @@ The historical response schema predates this field. During packaging we captured
 The ZIP contains 2,019 files, 2,112,595 bytes compressed including archive overhead. SHA-256 `9e6d8da5b3b599149aa69d030d8a514bcc4d532e83d59b61702ad504eadc2d4f`. CRC, file paths and scored ID coverage passed. Scanning decompressed entries for local key values, common token formats, bearer credentials, secret assignments and private-key headers found no matches.
 
 **Not built.** No new live run, sample cache distribution or guarantee of live determinism. The Meta free period ends before December 15. Reproduction depends on the recorded replies and compatible FFmpeg frame encoding. Offline evaluation recomputes deterministic checks, verifies judge input hashes and reparses original replies. It cannot establish scored accuracy.
+
+## Grounded recommendations
+
+### 13 December 2026
+
+**Today.** The [writer](../writer.py) builds both proposed arms from one funded control and one edit. A requested settled-zero experiment can use the named unfunded ad. If all money is held, the comparison is prospective. The frozen control text is quoted in evidence even for peer-inspired proposals. Copy edits check the target, literal excerpts and positioning claims. A missing line must be introduced as new wording. The writer receives all visible outcome and secondary reports for referenced deliveries. The evaluator checks explicit refusals to fund booked ads, proposed controls and settlement timing.
+
+A video edit requires an exact asset and served interval in the [inspection evidence](creative-audit.md#visual-tool-calls). Inspection answers are quoted verbatim. The planner can use a spare tool slot to inspect an edit candidate or reread an uncertain display label before a full hold. A partial inspection cannot replace the evidence for the other cuts. Both tool calls remain inside the same two-call budget. Operational availability and audit floors stay with economic checks. Choosing a single quoted block is distinct from optimizing overlapping bundles.
+
+**Fresh classification.** All 500 scored requests have raw model intent responses with a required nullable cue quote, validated on the question. The old migration was removed. Of the original 54 positives, 54 remained positive. Additions were 75, 103, 162, 188, 236, 237, 303, 320, 513, 614. Removals were none. The final total is 64. The original and new requests share the same model name. The final export reads the freshly populated cache, so the usage report counts the generation responses as cache hits. The changed schema and prompt create new request hashes.
+
+**Diff from 8367f11.** The [case ledger](grounding-diff.md) compares all 500 rows. 500 changed, with zero changes to allocations, balances or decision metrics. Changed columns include 500 rationales, 498 evidence arrays, 162 creative arrays and 170 comparison arrays. Fifteen cases gained a creative entry and fifteen lost one. None of the removals involved a positive cue decision. The new CSV contains 147 creative recommendations, 96 completed comparisons and 105 proposals.
+
+**Review findings.** The proposed controls for 153, 352 and 392 are ad_54, ad_28 and ad_25 respectively. The copy checks cover 119, 143, 207 and 495. The writer drops unverified reaction and cropping claims in 435 and 627 and uses the direct device inspection in 454. Peer outcomes for 601, 72 and 331 are 70, 154 and 44. In 429 both live-mode checks pass at 0/318 and 0/435. Neither first-attempt rate reaches 94%. In 355 the disjoint preassigned treatment batches pool to $3.55 per outcome versus $6.55 for control. The two signed poster experiments need one delivery day and two review days. Starting December 10 meets December 13 in 138. Starting December 11 misses it in 426.
+
+**Measured.** The [usage report](../evaluation/usage_report.md) counts the response chains used for the final CSV and evaluation. Development retries that were superseded, earlier cache population and calibration are outside the scored totals. Both Gemini judges hit their daily quotas and Groq returned HTTP 403. This run uses separate Muse calls for generation and judgment. These verdicts cannot be compared directly with the previous Gemini totals.
+
+| Check or workload | Result | List USD per scored request |
+|---|---:|---:|
+| Worked / generated sample reviews | 32/37 and 37/37 PASS | — |
+| Generated sample allocations and balances / metric pairs | 37/37 and 270/270 | — |
+| Scored contract / deterministic flags / fallbacks | 500/500, 0, 0 | — |
+| Scored judge | 500 PASS, 0 FLAG | — |
+| Meta muse-ember-1.1 generation including 201 inspections | 13,329,998 tokens | $0.00687297 |
+| Meta muse-ember-1.1 judging | 3,301,267 tokens | $0.00138553 |
+| Generation and judging | 16,631,265 tokens, $4.129254 | $0.00825851 |
+| Including one prior media index | 16,863,710 tokens, $4.187574 | $0.00837515 |
+
+**Reproduction.** CSV SHA-256 `861a26826dd967e1bbd197629c1e870ce7bdbda459c3710ee30081e264020c7a`. The [README](../README.md) includes the keyless scored command, evaluator, regression suite and sample scorer. The archive includes the tests, documentation, scored traces and recorded reviews alongside the source.
+
+**Not built.** The quote and timing checks cannot establish the truth of every paraphrase. Sampled frames do not establish motion between samples. The judge shares a model with generation and can miss the same mistakes. No scored gold labels are available.

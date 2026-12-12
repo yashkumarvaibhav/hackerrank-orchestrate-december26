@@ -307,6 +307,34 @@ def safety_cap(e, spec):
             return Constraint("max_spend_cents", cents(current[2]), e.request["case_id"], ids)
 
 
+def complete_timing(values, question, notes):
+    """Fill omitted day counts and review dates only from explicit schedule clauses."""
+    if not values.get("start"):
+        return
+    if "reporting_days" not in values:
+        words = "zero one two three four five six seven eight nine ten".split()
+        pattern = rf"\b(\d+|{'|'.join(words)}) (?:full )?days? (?:after delivery|for (?:the )?(?:review|reporting))"
+        lags = {int(n) if n.isdigit() else words.index(n)
+                for note in notes for n in re.findall(pattern, note.lower())}
+        if len(lags) == 1:
+            values["reporting_days"] = lags.pop()
+    if "deadline" not in values:
+        from datetime import datetime
+        days = set()
+        for m in re.finditer(r"\b(?:by|review (?:is )?on|results? (?:due )?on) (\d{4}-\d\d-\d\d|[A-Za-z]+ \d{1,2}\b(?:, \d{4})?)", question, re.I):
+            raw = m[1]
+            try:
+                if raw[0].isdigit():
+                    day = date.fromisoformat(raw)
+                else:
+                    day = datetime.strptime(raw if "," in raw else raw + ", " + values["start"][:4], "%B %d, %Y").date()
+                days.add(day.isoformat())
+            except ValueError:
+                continue
+        if len(days) == 1:
+            values["deadline"] = days.pop()
+
+
 def pricing(quotes, e, base):
     if not quotes:
         return None
@@ -325,6 +353,8 @@ def pricing(quotes, e, base):
         else:
             values[c.kind] = quoted_amount(c, c.kind in ("media_per_arm", "setup"))
     check("media_per_arm" in values, "Missing media price per arm")
+    complete_timing(values, e.request["question"],
+                    [e.limits[k]["reason"] or "" for k in {c.source_id for c in quotes} if k in e.limits])
     return TestInputs(
         values.pop("media_per_arm"), values.pop("setup", 0), sorted({c.source_id for c in quotes}), **values
     )
@@ -622,6 +652,8 @@ class Planner:
         if guard and guard not in spec.constraints:
             spec = replace(spec, constraints=[*spec.constraints, guard])
             trace["enforced_cap"] = {"source_id": guard.source_id, "quote": current_shared_cap(e.request)[0]}
+        inspection.inspect_edit(e, spec, self.client, trace)
+        spec = replace(spec, observations=inspection.observations(trace))
         trace["final_spec"] = asdict(spec)
         if not trace["fallback"]:
             trace["validated_choices"] = json.loads(raw)

@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
@@ -12,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from contract import HEADER, parse_row, placements, validate_row
 from evidence import DATA, ROOT, Catalog, read_csv, requests
 from inspection import audit_tools
-from providers import GEMINI, REPLAY, TRACES, WORK, Client, compact, save
+from providers import GEMINI, META, REPLAY, TRACES, WORK, Client, compact, save
 from solver import solve
 from spec import DecisionSpec, cents, final_outcome
 from writer import (
@@ -231,6 +232,24 @@ def checks(e, row, spec, facts, replay):
     condition = conditional_test(spec.intent.conditional if spec.intent else None, replay["decision_metrics"])
     if condition and condition[1] != any(x["status"] == "proposed" for x in row["comparisons"]):
         errors["reasoning"].append("conditional follow-up mismatch")
+    for item in row["comparisons"]:
+        if item["status"] != "proposed":
+            continue
+        for timing in replay["calculations"]:
+            if "result_date" in timing:
+                for key in ("result_date", "fits_deadline", "delivery_days", "reporting_days"):
+                    if item.get(key) != timing.get(key):
+                        errors["reasoning"].append(f"incorrect proposal {key}")
+        if control := re.fullmatch(r"(ad_\d+) unchanged", item["arms"][0]):
+            base = control.group(1)
+            if (len(item["varied"]) != 1 or len(item["arms"]) != 2
+                    or item["arms"][1] != f"{base} with only this change: {item['varied'][0]}"):
+                errors["reasoning"].append("test does not isolate one edit")
+            targets = {a["ad_variant_id"] for a in row["allocations"]}
+            if condition and condition[1]:
+                targets = {condition[0]}
+            if targets and base not in targets:
+                errors["decision"].append("wrong proposed control")
     unmatched = numeric(e, facts, row)
     if unmatched:
         errors["reasoning"].append("ungrounded literals " + ", ".join(unmatched))
@@ -378,7 +397,8 @@ def evaluate(client, mode, path, traces, workers, dry=False, recorded=False):
         signature = hashlib.sha256(compact(messages).encode()).hexdigest()
         if out.exists():
             old = json.loads(out.read_text())
-            if old.get("signature") == signature and old.get("judge"):
+            if (old.get("signature") == signature and old.get("judge")
+                    and old["calls"][-1]["model"] in client.models):
                 save(out, {**old, "checks": errors, "reused": True})
                 return
         calls = []
@@ -404,8 +424,10 @@ if __name__ == "__main__":
     parser.add_argument("--offline", action="store_true")
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--skip-primary", action="store_true", help="Primary Gemini quota exhausted")
+    parser.add_argument("--muse", action="store_true", help="Use a separate Muse judge call for every case")
     args = parser.parse_args()
-    client = Client(MODELS[1:] if args.skip_primary else MODELS, offline=args.offline)
+    models = MODELS[1:] if args.skip_primary else MODELS
+    client = Client([META] if args.muse else models, offline=args.offline)
     for mode in ["gold", "samples", "scored"] if args.mode == "all" else [args.mode]:
         path = {
             "samples": WORK / "p7/samples.csv",

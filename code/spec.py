@@ -135,19 +135,15 @@ class Requirement:
 
 
 @dataclass(frozen=True)
-class RecordedIntent:
-    mode: Mode
-    conditional: Conditional | None
-    requirement: Requirement | None
-
-
-@dataclass(frozen=True)
 class Cue:
     quote: str
 
 
 @dataclass(frozen=True)
-class Intent(RecordedIntent):
+class Intent:
+    mode: Mode
+    conditional: Conditional | None
+    requirement: Requirement | None
     keep_cue: Cue | None
 
 

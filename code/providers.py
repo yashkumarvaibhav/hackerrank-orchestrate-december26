@@ -83,13 +83,9 @@ class Client:
     def load_replay(self):
         """Index only recorded model responses by original request hash. Never replay plans."""
         self.responses = {}
-        self.cues = {}
         for stage in ("planner", "writer"):
             for path in (REPLAY / "traces" / stage).glob("*.json"):
                 trace = json.loads(path.read_text(encoding="utf-8"))
-                if stage == "planner":
-                    first = trace["calls"][0]["cache_key"]
-                    self.cues[first] = trace["recorded_keep_cue"]
                 for call in trace["calls"]:
                     if "raw" in call:
                         self.responses[call["cache_key"]] = {k: call[k] for k in ("raw", "usage")}

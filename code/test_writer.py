@@ -97,6 +97,9 @@ class WriterTests(unittest.TestCase):
             "reference": "00:04–00:07.8",
         }
         obj = dict(draft(), creative=[x])
+        with self.assertRaisesRegex(ValueError, "No inspection"):
+            render(obj, f)
+        f["clips"][x["source_id"]]["scene"] = ["Pickup selector visible."]
         self.assertEqual(render(obj, f)["creative_recommendations"], [x])
         for invalid in [
             {"reference": "00:04–00:08"},
@@ -132,7 +135,7 @@ class WriterTests(unittest.TestCase):
             spec = compile_spec(compact(choices), e, planner_packet(e))
             f = packet(e, spec, solve(e, spec))
             proposal = {
-                "arms": ["current", "edited"],
+                "base_ad": f["allocations"][0]["ad_variant_id"],
                 "varied": ["copy"],
                 "held_fixed": ["audience"],
                 "decision_rule": "Adopt on improvement.",

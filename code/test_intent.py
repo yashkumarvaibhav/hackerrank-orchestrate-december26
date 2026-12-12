@@ -156,6 +156,13 @@ class IntentTests(unittest.TestCase):
             self.assertTrue(contradiction(text, a, 60))
         self.assertFalse(contradiction("Place ad_101. Do not commit the full 120 USD.", a, 60))
 
+    def test_refusing_booked_ad_is_a_contradiction(self):
+        booked = [{"ad_variant_id": "ad_31", "allocation_usd": 17}]
+        for claim in ("Do not fund ad_31.", "We should not assign the next spend to ad_31.",
+                      "Don't allocate to ad_31.", "Never book ad_31."):
+            self.assertTrue(contradiction(claim, booked, 0), claim)
+        self.assertFalse(contradiction("Do not fund ad_310. Book ad_31.", booked, 0))
+
     def test_judge_transport_and_invalid_response_fall_through_to_groq(self):
         with tempfile.TemporaryDirectory() as tmp:
             client = Client(MODELS, Path(tmp), offline=True)

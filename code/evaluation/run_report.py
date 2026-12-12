@@ -9,7 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from contract import validate
-from evidence import ROOT, requests
+from evidence import HERE, ROOT, requests
 from providers import META, TRACES
 
 
@@ -39,7 +39,7 @@ def usage(call):
 
 
 def report(rows, traces):
-    groups = families(ROOT / "code/docs/exploration.md", rows.keys())
+    groups = families(HERE / "docs/exploration.md", rows.keys())
     starts = []
     totals = {}
     for family, keys in [("All", list(rows)), *groups.items()]:

@@ -150,11 +150,14 @@ def packet(e, spec, result):
     req = e.request
     ids = {x.delivery_id for x in spec.snapshots} | set(spec.focus_deliveries)
     ids.update(r["delivery_id"] for arms in e.arms.values() for arm in arms.values() for r in arm)
+    named = set(named_sources(e))
     ds = {
         k: d
         for k, d in e.deliveries.items()
         if k in ids
-        or k in req["question"].split()
+        or k in named
+        or d["ad_id"] in named
+        or any(x["report_id"] in named for x in d["outcome_reports"] + d["secondary_reports"])
         or e.ads[d["ad_id"]]["ad_source"] == "peer"
         and e.ads[d["ad_id"]]["brand"].lower() in req["question"].lower()
     }
@@ -166,6 +169,12 @@ def packet(e, spec, result):
             ads[ad][field] = answer
         for review in spec.reviews.ads:
             ads[review.ad_id]["approval"] = dict(decision=review.decision, reason=review.why)
+    # Segment descriptions from the index are search hints, never shot evidence.
+    for key, clip in clips.items():
+        row = e.sources[key]
+        bounds = f" [{row['segment_start_ms']},{row['segment_end_ms']})ms"
+        clip["scene"] = [v for k, v in ads[clip["ad"]].items()
+                         if ".inspection" in k and k.endswith(bounds)]
     summaries = {}
     for k, d in ds.items():
         summaries[k] = {
@@ -175,6 +184,10 @@ def packet(e, spec, result):
             "spend_usd": d["spend_usd"],
             "impressions": d["impressions"],
             "clicks": d["clicks"],
+            "outcomes": [{k: r[k] for k in ("report_id", "event", "stage", "count", "reported_on", "settles_on")}
+                         for r in d["outcome_reports"]],
+            "checks": [{k: r[k] for k in ("report_id", "metric", "numerator", "denominator", "reported_on", "settles_on")}
+                       for r in d["secondary_reports"]],
             "funnel": {r["event"]: r["count"] for r in d["outcome_reports"] if r["stage"] == "funnel"},
         }
     calculations = [
@@ -264,7 +277,7 @@ FORMAT = {
     ],
     "proposed": [
         {
-            "arms": ["control", "challenger"],
+            "base_ad": "one funded ad ID in the test market",
             "varied": ["one change"],
             "held_fixed": ["controls"],
             "decision_rule": "what makes this edit worth adopting",
@@ -290,8 +303,30 @@ For a video edit use a clips key as source_id and its exact time range. Choose t
 shot with strongest clicks_per_100, respecting requested scene, never claim engagement proves sales.
 For an opening test cite the challenger shot, not the old opening. State the visible cue explicitly.
 Use the client ad as the base even for a peer-inspired edit. New concepts may have a null base.
-Proposed arms must name distinct variants. Keep audience, placement, offer and other elements fixed.
+For a proposed comparison select ONE funded base_ad in the requested test market, except
+when explicitly testing a named settled-zero ad or no ad is funded. Code constructs the
+unchanged control and same-ad challenger. Supply ONE specific varied edit only, never a
+swap between existing ads. List all other controls in held_fixed. Use a single copy edit
+where possible. If asked to test a concept absent from current copy, ADD it as new wording,
+never move or rename an absent line. Do not quote invented copy. Never use another client
+ad as the source. Quote the exact target sentence in reference. Describe a new addition
+or replacement relative to that sentence. Do not assert any other text exists.
+Only use a clip for an edit if its scene contains an exact-window inspection. No scene
+means no shot claims. Prefer inspection answers over index summaries. Do not infer emotions,
+missing text, crop or defects. If unverified, suggest a copy change instead.
+Read every delivery's outcomes and checks including peer records and extra safety checks.
+For an explicitly named reference give the actual qualifying event and settled count even
+if the engagement benchmark is unsuitable. Report separate safety checks independently.
+If assignment evidence confirms disjoint preassigned batches with distinct subjects, pool
+their counts and spend. Follow today's allocation explicitly, including the challenger if funded.
 Return all five fields. Shape: """ + compact(FORMAT)
+
+
+def reconciled(arm):
+    return bool(arm["components"]) and all(
+        all(term in row["assignment_method"].lower() for term in ("preassigned", "disjoint", "distinct"))
+        for row in arm["design"]
+    )
 
 
 def messages(facts):
@@ -307,9 +342,22 @@ A final reconciled zero supersedes earlier pending notices. Cost per outcome is 
 because the count is zero. Explicitly say it settled at zero and propose one randomized
 follow-up test for that ad with one grounded creative edit and an unchanged control.
 Name the target ad ID in the arms. This proposal does not receive rollout money."""
+    if any(reconciled(arm) for trial in facts["trials"].values() for arm in trial.values()):
+        instructions += """
+The roster reconciliation verifies disjoint preassigned batches with distinct subjects.
+Pool counts and spend for that arm. Report both arm values and explain the roster basis.
+Different delivery rates alone do not invalidate this experiment. Explain the pooled
+cohort decision, separate generalization limits, and agree with the funded allocation."""
+    # Do not pass conflicting archive summaries for assets inspected in this request.
+    visible = {k: v for k, v in facts.items() if not k.startswith("_")}
+    visible["ads"] = {}
+    for ad, record in facts["ads"].items():
+        media_rows = [({} if any(k.startswith(f"asset{i}.inspection") for k in record) else item)
+                      for i, item in enumerate(record["media"], 1)]
+        visible["ads"][ad] = dict(record, media=media_rows)
     return [
         {"role": "system", "content": instructions},
-        {"role": "user", "content": compact({k: v for k, v in facts.items() if not k.startswith("_")})},
+        {"role": "user", "content": compact(visible)},
     ]
 
 
@@ -342,6 +390,7 @@ class NumericAudit:
             f"Visual inspection ({field}): «{value}»"
             for ad in facts["ads"].values() for field, value in ad.items() if ".inspection" in field
         }
+        self.inspection_quotes.update(copy_anchor(ad, item) for ad, item in facts["ads"].items())
         self.approved_labels = facts.get("_approved_labels", [])
         self.ids = set(
             ID.findall(compact({k: v for k, v in facts.items() if k not in ("request", "ads", "evidence")}))
@@ -414,7 +463,7 @@ class NumericAudit:
             if key.endswith("_pct") or key in ("one_fewer", "clicks_per_100"):
                 self.pct.add(number)
             self.values.add(number)
-        elif key in ("date", "result_date", "reported_on"):
+        elif key in ("date", "result_date", "reported_on", "start_date", "result_deadline"):
             self.dates.add(value)
 
     def unmatched(self, obj):
@@ -481,6 +530,28 @@ def comparison_fields(item):
     return {"varied": item["varied"], "held_fixed": item["held_fixed"]}
 
 
+def copy_anchor(base, ad):
+    """Quote the unedited control even when a peer or image inspires the proposal."""
+    return f"Current copy of {base}: «{ad['copy']}»"
+
+
+def check_edit_description(change, copy):
+    """An instruction to move wording must identify text that exists on the control."""
+    if re.search(r"\b(?:move|reorder|swap|relabel|bring forward)\b", change, re.I):
+        check(not re.search(r"\b(?:before|after|ahead of)\b[^.?!]{0,65}\b(?:benefit|promise|claim|guarantee)\b", change, re.I),
+              "Do not infer another claim to reorder. ADD a new sentence at the opening or replace the "
+              "quoted text. If the requested ordering lacks a second anchor, state that in the rationale.")
+        for quote in re.findall(r"""(?:^|\s)["'“‘](.+?)["'”’](?=\s|[.,;:]|$)""", change):
+            check(quote in copy, "Quote the exact current text being moved, or add new wording instead.")
+    anchor = re.search(r"\b(?:before|after|move|relabel) the (?:existing )?([\w -]{2,42}?) "
+                       r"(?:line|sentence|claim)\b", change, re.I)
+    if anchor and not re.search(r"\b(?:first|second|last|opening|closing|quoted|referenced|current|original|target|same|this)\b", anchor[1], re.I) and not any(
+        word in copy.lower() for word in re.findall(r"[a-z]{4,}", anchor[1].lower())
+    ):
+        raise ValueError("Do not relabel existing copy with unsupported descriptions. Describe where to ADD the new idea "
+                         "using just the exact anchor quote or its position. If the premise is absent, say so.")
+
+
 def comparisons(obj, facts):
     output = []
     req = facts["request"]
@@ -493,6 +564,8 @@ def comparisons(obj, facts):
         key = item["comparison_id"]
         arms = facts["trials"][key]
         check(text(item["finding"]), "Missing finding")
+        if any(reconciled(arm) for arm in arms.values()):
+            check(item.get("pool") is True, "Pool the verified disjoint preassigned batches")
         parts = []
         results = {}
         for label, arm in arms.items():
@@ -514,11 +587,29 @@ def comparisons(obj, facts):
     prices = next((x for x in facts["calculations"] if "estimated_cost_usd" in x or "slot_options" in x), {})
     check(len(obj["proposed"]) <= 1 and (not prices or obj["proposed"]), "Supply one priced proposal")
     for item in obj["proposed"]:
-        arms = item["arms"]
-        check(
-            isinstance(arms, list) and len(arms) == len(set(arms)) == 2 and all(map(text, arms)),
-            "Name two distinct proposed arms",
-        )
+        funded = list(dict.fromkeys(a["ad_variant_id"] for a in facts["allocations"]))
+        conditional = facts.get("_condition")
+        targets = ([conditional[0]] if conditional and conditional[1] else funded) or [
+            k for k, ad in facts["ads"].items() if ad["origin"] == "campaign"]
+        check("arms" not in item or item.get("base_ad") is not None,
+              "Use base_ad instead of specifying two existing ads")
+        base = item.get("base_ad") or (targets[0] if len(targets) == 1 else None)
+        check(base in targets, "Set base_ad to one control in the test market: " + ", ".join(targets))
+        check(isinstance(item["varied"], list) and len(item["varied"]) == 1
+              and text(item["varied"][0]), "Specify only one edit")
+        check(isinstance(item["held_fixed"], list) and all(map(text, item["held_fixed"])),
+              "List the fixed controls")
+        if obj["creative"] and obj["creative"][0]["ad_variant_id"]:
+            check(obj["creative"][0]["ad_variant_id"] == base,
+                  "The creative edit must apply to the proposed control ad")
+        change = item["varied"][0]
+        check(not set(re.findall(r"\bad_\d+\b", compact(item))) - {base},
+              "Use only one ad. Never test different existing creatives against one another.")
+        check_edit_description(change, facts["ads"][base]["copy"])
+        arms = [f"{base} unchanged", f"{base} with only this change: {change}"]
+        item = dict(item, held_fixed=list(dict.fromkeys([*item["held_fixed"], "audience", "placement",
+                    "offer", "destination", "CTA and all copy and media outside the single edit",
+                    "assignment window and outcome definitions"])))
         check(text(item["decision_rule"]), "Missing decision rule")
         goal, limit = metric_names(req)
         rule = (
@@ -548,14 +639,28 @@ def creative_items(obj, facts):
         check(all(text(v) for v in (ref, item["element"], item["proposed_change"])), "Incomplete creative")
         if source in facts["clips"]:
             clip = facts["clips"][source]
+            check(clip["scene"], "No inspection for that exact window. Use a verified segment or copy instead.")
             check(
                 ref == clip["reference"] and (not base or base == clip["ad"]),
                 "Use the exact clip reference and linked ad",
             )
         else:
             ad = facts["ads"][source]
+            check(not base or base == source or ad["origin"] == "peer",
+                  "Use the target ad's own source and exact copy, never a different client ad")
+            if base:
+                check_edit_description(item["proposed_change"], facts["ads"][base]["copy"])
+            if (base and ad["origin"] != "peer"
+                    and re.search(r"\b(copy|headline|caption|wording|line|sentence|text)\b", item["element"], re.I)):
+                check(ref in ad["copy"], "Quote the target ad's exact current copy")
+                for literal in re.findall(r"""(?:^|\s)["'“‘](.+?)["'”’](?=\s|[.,;:]|$)""", item["proposed_change"]):
+                    check(literal in ad["copy"], "Do not quote missing wording. Describe new wording as an addition.")
+                if re.search(r"\b(move|reorder|swap|relabel)\b", item["proposed_change"], re.I):
+                    check(len(re.split(r"(?<=[.!?])\s+|\n", ad["copy"].strip())) > 1,
+                          "There is no second sentence to reorder. Add new wording instead.")
+            stills = [v for k, v in ad.items() if ".inspection" in k and "[" not in k]
             check(
-                any(ref in line for line in [ad["copy"], *strings(ad["media"])]),
+                any(ref in line for line in [ad["copy"], *strings(ad["media"]), *stills]),
                 "Copy the exact reference from the cited ad or use a segment ID",
             )
         result.append({k: item[k] for k in FORMAT["creative"][0]})
@@ -610,6 +715,26 @@ def evidence(facts, draft, creative):
             details[key] = item["reference"]
             if item["ad_variant_id"]:
                 details.setdefault(item["ad_variant_id"], "Client creative for the proposed change.")
+    named = set(ID.findall(facts["request"]["question"]))
+    for did, delivery in facts["deliveries"].items():
+        if did in named:
+            for outcome in delivery["outcomes"]:
+                if outcome["stage"] == "outcome" and outcome["count"] is not None:
+                    details.setdefault(outcome["report_id"],
+                        f"{did} recorded {outcome['count']} for {outcome['event'].replace('_', ' ')}.")
+        if len({r["metric"] for r in delivery["checks"]}) > 1:
+            for report in delivery["checks"]:
+                if report["metric"] == facts["request"]["secondary_metric"]:
+                    continue
+                if report["numerator"] is not None and report["denominator"]:
+                    details.setdefault(report["report_id"], f"{delivery['ad']} in {did}, "
+                                       f"{report['metric'].replace('_', ' ')} "
+                                       f"{report['numerator']}/{report['denominator']}.")
+    for proposal in draft["proposed"]:
+        ad = proposal.get("base_ad")
+        if ad and ad in facts["ads"] and facts["ads"][ad]["copy"]:
+            anchor = copy_anchor(ad, facts["ads"][ad])
+            details[ad] = (details.get(ad, "") + " " + anchor).strip()
     if draft["analyzed"]:
         for trial in facts["trials"].values():
             for arm in trial.values():
@@ -624,6 +749,12 @@ def narrative(row):
 
 
 def contradiction(rationale, allocations, balance):
+    funded = {x["ad_variant_id"] for x in allocations}
+    for m in re.finditer(r"\b(?:do not|don['’]t|never|cannot|should not|must not)\s+"
+                         r"(?:fund|assign|allocate|book|give|award|commit|send)\s+"
+                         r"(?:(?:the|any|next|new|remaining|rollout|spend|budget|money|to|on)\s+)*(ad_\d+)\b", rationale, re.I):
+        if m[1].lower() in funded:
+            return f"Rationale refuses funded {m[1]}"
     opening = re.match(
         r"^(?:fund|book|authorize|choose|use|commit to|allocate to|run|place|reserve|buy|go live (?:today )?with|put|traffic) (ad_\d+)\b",
         rationale.strip(),
@@ -711,6 +842,8 @@ def render(draft, facts):
         "meets_limit",
         "estimated_cost_usd",
         "available_for_test_usd",
+        "media_per_arm_usd", "setup_usd", "shortfall_usd", "surplus_usd", "affordable_per_arm_usd",
+        "fits_deadline", "fits_inventory", "fits_budget", "result_date", "result_deadline",
         facts["request"]["secondary_metric"],
         facts["request"]["success_event"],
     }
@@ -720,6 +853,7 @@ def render(draft, facts):
         line = line.replace("best_pct", "best-case rate").replace("worst_pct", "worst-case rate")
         for label in sorted(labels, key=lambda s: (-len(s), s)):
             line = line.replace(label, label.replace("_usd", " USD").replace("_", " "))
+        line = re.sub(r"\bUSD (?=USD |\$|[0-9]+(?:\.[0-9]+)? USD)", "", line)
         return re.sub(r"(?<![\w.:])([0-9]+)\.0+(?!\d)", r"\1", line)
 
     result["rationale"] = prose(result["rationale"])
@@ -783,7 +917,7 @@ def template(facts):
         ]
         draft["proposed"] = [
             {
-                "arms": [ad + " unchanged", ad + " action-first opening"],
+                "base_ad": ad,
                 "varied": ["Opening line"],
                 "held_fixed": ["Audience, placement, offer, CTA and media"],
                 "decision_rule": "Randomize and adopt only with confirmed outcomes at lower cost.",
@@ -803,7 +937,7 @@ def template(facts):
     if facts.get("_proposal") or any("estimated_cost_usd" in x for x in facts["calculations"]):
         draft["proposed"].append(
             {
-                "arms": ["current wording", "revised opening line"],
+                "base_ad": facts["allocations"][0]["ad_variant_id"] if funded else next(iter(facts["ads"])),
                 "varied": ["opening line"],
                 "held_fixed": ["audience", "placement", "offer", "CTA", "media"],
                 "decision_rule": "Adopt the rewrite only after an affordable randomized test.",
@@ -841,7 +975,7 @@ class Writer:
             "calculations": facts["calculations"],
         }
         output = None
-        for attempt in range(3 if spec.intent else 2):
+        for attempt in range(5 if spec.intent else 2):
             trace["repair_retries"] = attempt
             raw = self.client.complete(turns, FORMAT, trace["calls"])
             if raw is None:
@@ -896,10 +1030,10 @@ class Writer:
                     detail = "Ad named in the request for the booking or creative decision."
                 output["evidence_refs"].append({"source_id": key, "detail": detail})
         if spec.observations:
-            from inspection import bindings
+            from inspection import citations
 
             refs = {r["source_id"]: r for r in output["evidence_refs"]}
-            for ad, field, answer in bindings(e, spec.observations):
+            for ad, field, answer in citations(e, spec.observations, refs):
                 if ad not in refs:
                     refs[ad] = {"source_id": ad, "detail": ""}
                     output["evidence_refs"].append(refs[ad])

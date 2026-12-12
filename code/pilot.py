@@ -10,10 +10,10 @@ def batches():
     """Round-robin by exploration family, without hand-picked contrast cases."""
     from itertools import zip_longest
     from evaluation.run_report import families
-    from evidence import ROOT
+    from evidence import HERE
 
     by_id = {r["case_id"]: r for r in requests()}
-    groups = families(ROOT / "code/docs/exploration.md", by_id.keys())
+    groups = families(HERE / "docs/exploration.md", by_id.keys())
     selected = [by_id[key] for row in zip_longest(*groups.values()) for key in row if key is not None]
     return requests(True), selected[:30]
 

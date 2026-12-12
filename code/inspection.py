@@ -128,6 +128,33 @@ def inspect_media(client, trace, q, item):
     return event
 
 
+def inspect_edit(e, spec, client, trace):
+    """Use a remaining tool slot to verify a served candidate window after booking."""
+    if not spec.reviews or len(trace.get("tools", [])) >= 2:
+        return
+    from solver import solve
+    booked = {(a["ad_variant_id"], a["scope"]["scope_id"]) for a in solve(e, spec)["allocations"]}
+    candidates = [r for d in e.deliveries.values() if (d["ad_id"], d["scope_id"]) in booked
+                  for r in d["video_segment_metrics"]]
+    if not candidates:
+        return
+    items = assets(e)
+    for r in sorted(candidates, key=lambda r: -r["cta_clicks"] / max(1, r["playbacks_at_start"])):
+        ad = e.deliveries[r["delivery_id"]]["ad_id"]
+        start, end = r["segment_start_ms"], r["segment_end_ms"]
+        videos = [(key, v) for key, v in items.items() if v["duration_ms"] >= end
+                  and any(alias.split(".")[0] == ad for alias in v["aliases"])]
+        if len(videos) != 1:
+            continue
+        key, item = videos[0]
+        if any(o.sha256 == item["digest"] and (o.start_ms, o.end_ms) == (start, end)
+               for o in spec.observations or []):
+            continue
+        q = Question(key, "Describe only clearly visible actions, framing, text and screen edges in these frames. Distinguish people and objects. Do not infer mood, hidden content or actions between frames.", start, end)
+        inspect_media(client, trace, q, item)
+        return
+
+
 def observations(trace):
     from spec import Observation
 
@@ -178,6 +205,20 @@ def lookup(e, trace, source_id):
     return event
 
 
+def citations(e, observations, source_ids):
+    """For a cited shot, quote its exact window instead of a broader scene summary."""
+    windows = {}
+    for key in source_ids:
+        if key.startswith("video-segment_") and key in e.sources:
+            row = e.sources[key]
+            ad = e.deliveries[row["delivery_id"]]["ad_id"]
+            windows.setdefault(ad, set()).add(f" [{row['segment_start_ms']},{row['segment_end_ms']})ms")
+    for ad, field, answer in bindings(e, observations):
+        if ad in windows and "[" in field and not any(field.endswith(w) for w in windows[ad]):
+            continue
+        yield ad, field, answer
+
+
 def audit_tools(e, spec, trace, refs):
     """Verify replay provenance independently of review quotes and memoized answer files."""
     tools = trace.get("tools", [])
@@ -213,6 +254,6 @@ def audit_tools(e, spec, trace, refs):
         bound = list(bindings(e, spec.observations))
         if any(x.answer not in {value for _, _, value in bound} for x in spec.observations):
             raise ValueError("Inspection outside served evidence")
-        for ad, field, answer in bound:
+        for ad, field, answer in citations(e, spec.observations, details):
             if f"Visual inspection ({field}): «{answer}»" not in details.get(ad, ""):
                 raise ValueError("Missing inspection citation")

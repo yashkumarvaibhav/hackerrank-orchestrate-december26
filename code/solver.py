@@ -35,8 +35,10 @@ def test_facts(t, balance):
         if t.start and t.daily_per_arm and t.reporting_days is not None:
             days = -(-t.required_per_arm // t.daily_per_arm)
             end = date.fromisoformat(t.start) + timedelta(days=days + t.reporting_days)
-            facts["result_date"] = end.isoformat()
+            facts.update(result_date=end.isoformat(), delivery_days=days, reporting_days=t.reporting_days,
+                         start_date=t.start)
             if t.deadline:
+                facts["result_deadline"] = t.deadline
                 facts["fits_deadline"] = end <= date.fromisoformat(t.deadline)
     return facts
 

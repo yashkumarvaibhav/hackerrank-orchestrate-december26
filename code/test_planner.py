@@ -23,6 +23,9 @@ EMPTY = {
 USAGE = {"prompt_tokens": 60, "completion_tokens": 30, "total_tokens": 90}
 
 
+FAKE_KEY = "fixture-only-secret"
+
+
 class PlannerTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -35,7 +38,7 @@ class PlannerTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.client = Client([META], self.root / "cache", offline=True)
-        self.client.keys = {"META_MODEL_API_KEY": "fixture-only-secret"}
+        self.client.keys = {"META_MODEL_API_KEY": FAKE_KEY}
         # Isolate existing provider-chain tests at the economic planning boundary.
         for mock in [
             patch(
@@ -102,12 +105,12 @@ class PlannerTests(unittest.TestCase):
             Client(["unauthorized-model"])
 
     def test_cache_identity_and_redaction(self):
-        with patch("providers.post", return_value=("fixture-only-secret", USAGE)) as post:
+        with patch("providers.post", return_value=(FAKE_KEY, USAGE)) as post:
             for prompt, schema in [("a", {}), ("a", {}), ("b", {}), ("b", {"type": "string"})]:
                 self.client.complete([{"role": "user", "content": prompt}], schema, [])
         self.assertEqual(post.call_count, 3)
         for p in self.client.cache.glob("*"):
-            self.assertNotIn("fixture-only-secret", p.read_text())
+            self.assertNotIn(FAKE_KEY, p.read_text())
 
     def test_cutoff_and_report_binding(self):
         e = self.catalog.packet(self.scored["case_164"])
