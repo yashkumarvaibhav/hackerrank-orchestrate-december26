@@ -4,6 +4,7 @@ import copy
 import json
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 from contract import parse_row
@@ -11,8 +12,32 @@ from evaluation.evaluate import checks, parse_verdict
 from evidence import DATA, Catalog, read_csv, requests
 from providers import META, Client
 from solver import solve
-from spec import default_spec
+from spec import Conditional, Intent, Mode, default_spec
 from writer import Writer, conditional_test, named_sources, packet, render, template
+
+# Expected planner targets for the twenty settlement fixtures, independent of phrasing.
+TARGETS = {
+    55: 46,
+    83: 75,
+    109: 58,
+    119: 54,
+    124: 113,
+    168: 28,
+    172: 75,
+    210: 135,
+    232: 102,
+    235: 54,
+    260: 46,
+    263: 58,
+    281: 135,
+    366: 28,
+    406: 113,
+    432: 21,
+    482: 102,
+    525: 107,
+    571: 21,
+    578: 107,
+}
 
 
 class RecallTests(unittest.TestCase):
@@ -24,13 +49,19 @@ class RecallTests(unittest.TestCase):
     def prepare(self, key, **changes):
         e = self.catalog.packet(dict(self.batch[key], **changes))
         spec = default_spec(e)
+        if target := TARGETS.get(int(key.removeprefix("case_"))):
+            phrase = next(part for part in e.request["question"].split(".") if f"ad_{target}" in part)
+            rule = Conditional("settled_zero", f"ad_{target}", phrase)
+            spec = replace(spec, intent=Intent(Mode("standard", phrase), rule, None))
         result = solve(e, spec)
         return e, spec, result, packet(e, spec, result)
 
     def test_only_visible_settlement_activates_proposal(self):
         for day, required in [("2026-08-18", False), ("2026-08-19", True)]:
-            e, _spec, result, facts = self.prepare("case_55", as_of=day)
-            self.assertEqual(conditional_test(e.request, result["decision_metrics"]), ("ad_46", required))
+            _e, _spec, result, facts = self.prepare("case_55", as_of=day)
+            self.assertEqual(
+                conditional_test(_spec.intent.conditional, result["decision_metrics"]), ("ad_46", required)
+            )
             self.assertEqual("outcome-report_1660" in facts["pending_dates"], not required)
             self.assertEqual("outcome-report_1661" in facts["evidence"], required)
             self.assertEqual(bool(template(facts)["comparisons"]), required)
@@ -50,11 +81,9 @@ class RecallTests(unittest.TestCase):
 
     def test_all_zero_and_pending_questions(self):
         counts = [0, 0]
-        for key, req in self.batch.items():
-            if "follow-up creative test for" not in req["question"]:
-                continue
-            _e, _spec, result, facts = self.prepare(key)
-            ad, required = conditional_test(req, result["decision_metrics"])
+        for number in TARGETS:
+            _e, _spec, result, facts = self.prepare(f"case_{number}")
+            ad, required = conditional_test(_spec.intent.conditional, result["decision_metrics"])
             counts[int(required)] += 1
             self.assertEqual(bool(template(facts)["comparisons"]), required)
             if required:

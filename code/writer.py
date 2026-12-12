@@ -138,15 +138,10 @@ def visual_facts(e, deliveries):
     return ads, clips
 
 
-def conditional_test(request, metrics):
-    match = re.search(
-        r"creative test for (ad_\d+) only if [^.]*settled count of (?:zero|0)\b",
-        request["question"],
-        re.IGNORECASE,
-    )
-    if not match:
+def conditional_test(rule, metrics):
+    if not rule:
         return None
-    ad = match[1].lower()
+    ad = rule.ad_id
     counts = [m["qualifying_outcomes"] for m in metrics if m["ad_variant_id"] == ad]
     return ad, bool(counts) and all(x == 0 for x in counts)
 
@@ -196,11 +191,22 @@ def packet(e, spec, result):
                 "source_id": c.source_id,
             }
         )
-    condition = conditional_test(req, result["decision_metrics"])
+    condition = conditional_test(spec.intent.conditional if spec.intent else None, result["decision_metrics"])
     if condition and condition[1]:
         calculations.append({"settled_zero": condition[0], "required": "Propose a creative test for this ad"})
     replaced = {did for did in ds if final_outcome(e, did)}
     return {
+        "_approved_labels": [
+            x.quote
+            for x in spec.reviews.ads
+            if x.decision == "pass"
+            and x.quote in req["question"]
+            and re.fullmatch(r"[A-Za-z]+(?: [A-Za-z]+)+ [0-9]+", x.quote)
+        ]
+        if spec.reviews
+        else [],
+        "_condition": condition,
+        "_proposal": spec.proposal_quote,
         "request": req,
         "allocations": result["allocations"],
         "balance_usd": result["unallocated_cents"] / 100,
@@ -288,7 +294,10 @@ A final reconciled zero supersedes earlier pending notices. Cost per outcome is 
 because the count is zero. Explicitly say it settled at zero and propose one randomized
 follow-up test for that ad with one grounded creative edit and an unchanged control.
 Name the target ad ID in the arms. This proposal does not receive rollout money."""
-    return [{"role": "system", "content": instructions}, {"role": "user", "content": compact(facts)}]
+    return [
+        {"role": "system", "content": instructions},
+        {"role": "user", "content": compact({k: v for k, v in facts.items() if not k.startswith("_")})},
+    ]
 
 
 ID = re.compile(
@@ -316,6 +325,7 @@ class NumericAudit:
     """Separate units and identifiers. No digits from prompts, IDs or prose become scalar facts."""
 
     def __init__(self, facts):
+        self.approved_labels = facts.get("_approved_labels", [])
         self.ids = set(
             ID.findall(compact({k: v for k, v in facts.items() if k not in ("request", "ads", "evidence")}))
         )
@@ -395,6 +405,8 @@ class NumericAudit:
         for text in strings(obj):
             bad.update({x.lower() for x in ID.findall(text)} - self.ids)
             rest = ID.sub(" ", text)
+            for label in self.approved_labels:
+                rest = re.sub(r"\b" + re.escape(label) + r"\b(?![.%]\d|%| USD)", " ", rest)
             rest = re.sub(r"\b\w*\d+\w*\b", lambda m: " " if m[0] in self.labels else m[0], rest)
             for m in NUMBER.finditer(rest):
                 if m["date"]:
@@ -591,12 +603,42 @@ def narrative(row):
     return [row[k] for k in ("rationale", "creative_recommendations", "comparisons", "evidence_refs")]
 
 
+def contradiction(rationale, allocations, balance):
+    opening = re.match(
+        r"^(?:fund|book|authorize|choose|use|commit to|allocate to|run|place|reserve|buy|go live (?:today )?with|put|traffic) (ad_\d+)\b",
+        rationale.strip(),
+        re.IGNORECASE,
+    )
+    if opening and opening[1].lower() not in {x["ad_variant_id"] for x in allocations}:
+        return f"Opening recommends unfunded {opening[1]}"
+    if balance and allocations:
+        total = sum(cents(x["allocation_usd"]) for x in allocations) + cents(balance)
+        for match in re.finditer(
+            r"\bcommit (?:the |the last |the full |the remaining )?(?:USD |\$)?(\d+(?:\.\d+)?)\b",
+            rationale,
+            re.IGNORECASE,
+        ):
+            if re.search(r"(?:not|cannot|never)\s+$", rationale[: match.start()], re.IGNORECASE):
+                continue
+            if cents(match[1]) == total:
+                return "Rationale commits the whole budget despite held funds"
+        if re.search(
+            r"\bcommit (?:the )?(?:remaining |supplied )?(?:\d+(?:\.\d+)? USD )?balance\b", rationale, re.IGNORECASE
+        ):
+            return "Rationale commits held funds"
+
+
 def render(draft, facts):
     check(isinstance(draft, dict) and draft.keys() == FORMAT.keys(), "Return exactly the five JSON fields")
     check(text(draft["rationale"]) and isinstance(draft["details"], dict), "Missing rationale or details")
     check(all(isinstance(draft[k], list) for k in ("creative", "analyzed", "proposed")), "Expected arrays")
+    if facts.get("_proposal"):
+        check(
+            draft["proposed"],
+            "Supply one proposed randomized comparison for the requested change, pending approval, outside today's rollout.",
+        )
     creative = creative_items(draft, facts)
-    condition = conditional_test(facts["request"], facts["metrics"])
+    condition = facts.get("_condition")
     if condition:
         ad, required = condition
         check(
@@ -642,6 +684,8 @@ def render(draft, facts):
         return re.sub(r"(?<![\w.:])([0-9]+)\.0+(?!\d)", r"\1", line)
 
     result["rationale"] = prose(result["rationale"])
+    problem = contradiction(result["rationale"], facts["allocations"], facts["balance_usd"])
+    check(not problem, problem)
     for item in result["comparisons"]:
         field = "finding" if item["status"] == "analyzed" else "decision_rule"
         item[field] = prose(item[field])
@@ -680,7 +724,7 @@ def template(facts):
         "proposed": [],
         "analyzed": [],
     }
-    condition = conditional_test(facts["request"], facts["metrics"])
+    condition = facts.get("_condition")
     if condition and condition[1]:
         ad = condition[0]
         draft["rationale"] += f" {ad} settled at zero. Test a new opening before funding it."
@@ -712,7 +756,7 @@ def template(facts):
                 "finding": "Compare the assigned variants within their recorded audience only.",
             }
         )
-    if any("estimated_cost_usd" in x for x in facts["calculations"]):
+    if facts.get("_proposal") or any("estimated_cost_usd" in x for x in facts["calculations"]):
         draft["proposed"].append(
             {
                 "arms": ["current wording", "revised opening line"],
@@ -753,13 +797,33 @@ class Writer:
             "calculations": facts["calculations"],
         }
         output = None
-        for attempt in range(2):
+        for attempt in range(3 if spec.intent else 2):
             trace["repair_retries"] = attempt
             raw = self.client.complete(turns, FORMAT, trace["calls"])
             if raw is None:
                 break
             try:
-                output = render(json.loads(raw), facts)
+                draft = json.loads(raw)
+                if (
+                    facts["balance_usd"]
+                    and facts["allocations"]
+                    and any("min_outcomes" in x for x in facts["calculations"])
+                ):
+                    held = facts["balance_usd"]
+                    paid = sum(a["allocation_usd"] for a in facts["allocations"])
+                    stated = re.search(
+                        rf"\b{paid:g}(?:\.0+)? USD allocation\b", draft["rationale"], re.IGNORECASE
+                    )
+                    check(
+                        (stated and "balance" not in draft["rationale"].lower())
+                        or re.search(
+                            r"\b(held|hold|holding|leave|unallocated|left over|keep back|retain|unspent|left uncommitted)\b",
+                            draft["rationale"],
+                            re.IGNORECASE,
+                        ),
+                        f"Only commit ${paid:g}. Say explicitly that ${held:g} is held unallocated. Do not add it to the allocation or promise the full budget.",
+                    )
+                output = render(draft, facts)
                 break
             except (ValueError, KeyError, TypeError, AttributeError, IndexError, RecursionError) as exc:
                 error = str(exc)[:300]

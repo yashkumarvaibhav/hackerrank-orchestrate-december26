@@ -104,6 +104,9 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--models", default=",".join(PRODUCTION), help="Comma-separated provider priority")
     mode.add_argument("--baseline", action="store_true", help="Use deterministic builder only")
+    parser.add_argument(
+        "--skip-gemini-primary", action="store_true", help="Only reuse cached Gemini 3.5 responses"
+    )
     parser.add_argument("--offline", action="store_true", help="Use only cached model calls")
     parser.add_argument("--traces", type=Path)
     args = parser.parse_args()
@@ -116,6 +119,10 @@ if __name__ == "__main__":
         from writer import Writer
 
         client = Client(args.models.split(","), offline=args.offline)
+        if args.skip_gemini_primary:
+            from providers import GEMINI
+
+            client.daily_exhausted.add(GEMINI)
         folder = args.traces or WORK / "runs" / args.models.replace("/", "_")
         builder = Planner(client, folder / "planner")
         writer = Writer(client, folder / "writer")

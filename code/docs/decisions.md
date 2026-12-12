@@ -1,6 +1,6 @@
 # Decision log · 12 December 2026
 
-See [Recall fixes and independent evaluation](#recall-fixes-and-independent-evaluation) for the current run and the [verdicts](../evaluation/evaluation.md) and [usage report](../evaluation/usage_report.md) for the full results. Earlier sections record previous iterations. Run `python3 code/main.py` for all scored cases, add `--samples` or `--pilot` with a separate output and trace directory for development, or use `--baseline` for deterministic decisions only.
+See [Creative approvals and quoted routing](#creative-approvals-and-quoted-routing) for the current run and the [verdicts](../evaluation/evaluation.md) and [usage report](../evaluation/usage_report.md) for the full results. Earlier sections record previous iterations. Run `python3 code/main.py` for all scored cases, add `--samples` or `--pilot` with a separate output and trace directory for development, or use `--baseline` for deterministic decisions only.
 
 ## Foundation today
 
@@ -397,3 +397,42 @@ The contract, cutoff, eligibility, cap, balance, recomputed metric, citation and
 Treat flags as review candidates. Case_70 funds ad_92, while the judge applies ad_93's cap. Case_643 correctly holds ad_191 out because the worst case fails and allocates $140 to ad_107. The judge flags the failed alternative despite its explicit rejection. Several other flags confuse historical delivery spend with new rollout commitments. Conversely, the judge passed case_433 even though planner pricing validation fell back, so the signed slot feasibility still warrants review. Case_516 was flagged for missing creative information. No judge response has been used to change an allocation or edit a CSV cell.
 
 **Usage.** The final generation chains used 9,019,977 reported tokens, estimated at $2.295818 at regular list rates. The scored judge used 1,870,539 tokens, estimated at $0.680199. Combined usage was 10,890,516 tokens or 21,781.03 per scored request, $2.976017 total or $0.00595203 per request. Of this total, live generation and judging accounted for 2,166,692 tokens ($0.763462 list equivalent). Calibration and prior indexing are itemized separately. All 40 unit tests passed.
+
+## Creative approvals and quoted routing
+
+### 13 December 2026
+
+**Result.** The [full diff](allocation-diff.md) compares the previous 500-row export with SHA-256 `1642ef56aa9be49c163ac955dcc464b8ee4997dac095477bbcf0e8fb36b9b779`. Of 500 rows, **436 are identical, 34 changed allocation and 30 changed only answer fields**. All 500 decision metric arrays are identical. The seven balance increases total $410. The final scored CSV replayed byte for byte offline.
+
+| Review group | Cases inspected | Allocations changed |
+|---|---:|---:|
+| Placement review | 20 | 10 |
+| Asset and destination approval | 12 | 8 |
+| Creative, completed test and redesign | 30 | 15 |
+| Locked storefront in the rollout audits | 1 | 1 |
+
+The [candidate ledger](creative-audit.md) records 257 checked excerpts across 129 scored requests, including some generic clearances for which the planner found no creative exclusion. All 13 previously flagged openings now fund the approved candidate. Case_61 buys ad_64 for $140, case_326 buys ad_61 for $135 and case_101 buys ad_102 for $135. Case_513 holds $135 because the approved two-drink image fails the cancellation ceiling. Case_639 holds $150 because neither full image passes the address restriction. Case_638 can use the signed crop. The other five balance changes follow the remaining approved ad's price ceiling. Case_614 keeps the approved $116 reservation and drops the $19 spillover. Cases 429 and 470 still hold in full.
+
+**Planning.** [Request interpretation](../intent.py) returns a quoted mode, optional quoted settled-zero rule with an eligible ad ID and optional creative requirement from the request or an active signed note. A proposed audit must quote the denominator of a visible pending secondary cohort. The typed mode selects the existing economic schema. The writer uses the typed rule and settled metrics. All 20 conditional targets were recovered. Ten final zeros get a follow-up and ten pending cohorts do not. There are 496 standard plans, two portfolios and two bounded audits. The remaining literal matching handles provenance, record retrieval and numeric terms such as a dated shared ceiling. It does not select the plan mode or conditional test.
+
+When an approval applies, a separate planner assessment sees the candidates without outcome rankings. [Validation](../spec.py) requires exactly one pass or fail per eligible ad and a literal quote bound to that ad's copy, button, indexed image observation or served video segment. The [solver](../solver.py) excludes rejected placements before ranking and applies the same restrictions to portfolio combinations. A limit specific to a market stays local to that market. A missing or invalid approval assessment after retries holds funds. Quotation verifies provenance, while the semantic decision remains fallible. Direct inspection of the original images supplied [additional observations](../media/inspection.json) keyed by content hash for the position of the address, light silver device finish and dresser positions. The dataset was left intact.
+
+**Control replay.** With creative exclusions disabled, the new planner reproduced every economic field, allocation, balance, decision metric and initial writer request hash. A separate replay used the writer from `9fc342c` with the new typed conditional decision and the previous response cache, before the new answer checks. It reproduced the full previous CSV byte for byte, SHA-256 `80da1c6edcad6cf57f97c69d1e8aa8876b0783611f4a3d5f58e3a65d4a532fa5`. The [comparison script](../evaluation/change_report.py) takes the prior CSV and prior trace directory. It verifies the economic replay and first writer request hashes and generates the two diff tables.
+
+**Answer repairs.** The [55 original judge-only flags](judge-triage.md) include nine real problems and 46 false alarms. Of the nine, four involved approvals, four promised excess spend and one omitted a comparison. Across the entire batch the writer corrected or clarified 16 partial commitments and supplied 14 missing proposed comparisons without changing allocations. The planner quotes both the draft hypothesis and the request for a comparison in multi-market plans. The expanded contradiction check caught 28 baseline rows including “Place ad_102 today” and none after regeneration. It checks explicit recommendations and commitments, without claiming to understand every possible paraphrase.
+
+**Evaluation.** [Verdicts](../evaluation/evaluation.md) moved from 432 PASS and 68 FLAG to **443 PASS and 57 FLAG**. All 500 deterministic checks passed. Judge axis flags were 21 evidence, 34 reasoning and 57 decision, overlapping. The 436 unchanged rows reused the original verdicts. The 64 changed inputs were evaluated with Gemini 3.1 Flash-Lite while 3.5 was quota-limited. The final evaluator replay reused intermediate judgments only on exact input signature matches. Groq openai/gpt-oss-120b follows 3.1 on transport failure or malformed verdict. A mock verified failover. The live Groq probe returned HTTP 403 and no Groq verdict was needed. The [usage report](../evaluation/usage_report.md) includes the original usage of cached responses, with live counts for the final export and evaluation only. Earlier cache population, including development calls, is outside those live counts.
+
+Both sample sets received 37 PASS and zero FLAG. The generated samples matched 37/37 allocations and balances and 270 metric pairs. There were 47 passing offline tests. The scored run retained one pre-existing economic planner fallback on case_433 after failed validation of signed pricing. Its test feasibility still lacks a solver-verified price. No writer or runner fallback occurred. Scored gold is unavailable.
+
+Run from the repository root with the populated caches. For live misses omit `--offline`. Use `--skip-gemini-primary` for generation and `--skip-primary` for evaluation while the Gemini 3.5 daily quota is exhausted.
+
+```sh
+python3 code/main.py --offline --samples --output code/.planner/p7/samples.csv --traces code/.planner/p7/samples
+python3 code/evaluation/main.py --samples code/.planner/p7/samples.csv
+python3 code/main.py --offline
+python3 code/evaluation/main.py
+python3 code/evaluation/evaluate.py all --offline
+python3 code/evaluation/reports.py
+python3 -m unittest discover -s code
+```

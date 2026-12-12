@@ -5,7 +5,7 @@ import unittest
 from dataclasses import asdict, replace
 
 from evidence import Catalog, requests
-from planner import compile_spec, packet
+from planner import AuditPlan, PortfolioPlan, compile_spec, packet
 from solver import solve
 from spec import Audit, Constraint, Leg, Option, Portfolio
 
@@ -19,7 +19,12 @@ def compile_choice(e, **choices):
         "calculations": [],
         "test": [],
     }
-    return compile_spec(json.dumps(dict(data, **choices)), e, packet(e))
+    return compile_spec(
+        json.dumps(dict(data, **choices)),
+        e,
+        packet(e),
+        PortfolioPlan if "portfolio" in choices else AuditPlan,
+    )
 
 
 def spend(result):

@@ -6,7 +6,7 @@ from fractions import Fraction
 from itertools import combinations
 
 from evidence import Evidence
-from spec import DecisionSpec, cents
+from spec import Constraint, DecisionSpec, cents
 
 
 def placement(pair):
@@ -310,7 +310,14 @@ def solve(e: Evidence, spec: DecisionSpec):
         for s, row in e.scopes.items()
     }
     restrictions = [(c, {pairs[k] for k in c.delivery_ids}) for c in spec.constraints]
-    remaining = [c.amount for c in spec.constraints]
+    blocked = spec.blocked_placements(e)
+    if blocked:
+        candidates = [(score, pair) for score, pair in candidates if pair not in blocked]
+        rule = Constraint(
+            "exclude", 0, spec.intent.requirement.source_id, [k for k, p in pairs.items() if p in blocked]
+        )
+        restrictions.append((rule, blocked))
+    remaining = [c.amount for c, _ in restrictions]
     allocations = []
     counts = {(m["ad_variant_id"], m["scope"]["scope_id"]): m["qualifying_outcomes"] for m in metrics}
     if spec.portfolio:

@@ -82,6 +82,46 @@ class Audit:
 
 
 @dataclass(frozen=True)
+class Mode:
+    kind: Literal["standard", "portfolio", "audit"]
+    quote: str
+
+
+@dataclass(frozen=True)
+class Conditional:
+    kind: Literal["settled_zero"]
+    ad_id: str
+    quote: str
+
+
+@dataclass(frozen=True)
+class Requirement:
+    source_id: str
+    quote: str
+
+
+@dataclass(frozen=True)
+class Intent:
+    mode: Mode
+    conditional: Conditional | None
+    requirement: Requirement | None
+
+
+@dataclass(frozen=True)
+class Review:
+    ad_id: str
+    decision: Literal["pass", "fail"]
+    field: str
+    quote: str
+    why: str
+
+
+@dataclass(frozen=True)
+class Reviews:
+    ads: list[Review]
+
+
+@dataclass(frozen=True)
 class DecisionSpec:
     snapshots: list[Snapshot]
     limit_ids: list[str]
@@ -96,6 +136,38 @@ class DecisionSpec:
     portfolio: Portfolio | None = None
     audit: Audit | None = None
 
+    intent: Intent | None = None
+    reviews: Reviews | None = None
+    proposal_quote: str | None = None
+
+    def blocked_placements(self, e):
+        """A signed placement note governs its own scope, not every use of the same ad."""
+        if not self.reviews:
+            return set()
+        failed = {x.ad_id for x in self.reviews.ads if x.decision == "fail"}
+        requirement = self.intent.requirement
+        scopes = None
+        if requirement.source_id in e.limits:
+            # A signed hard stop for an individual line cannot suppress that ad in another market.
+            if e.limits[requirement.source_id]["max_spend_usd"] == 0:
+                return {
+                    (e.limits[k]["ad_id"], e.limits[k]["scope_id"])
+                    for k in self.limit_ids
+                    if e.limits[k]["ad_id"] in failed
+                    and e.limits[k]["max_spend_usd"] == 0
+                    and requirement.quote in (e.limits[k]["reason"] or "")
+                }
+            scopes = {
+                e.limits[k]["scope_id"]
+                for k in self.limit_ids
+                if requirement.quote in (e.limits[k]["reason"] or "")
+            }
+        return {
+            (d["ad_id"], d["scope_id"])
+            for d in (e.deliveries[x.delivery_id] for x in self.snapshots)
+            if d["ad_id"] in failed and (scopes is None or d["scope_id"] in scopes)
+        }
+
     @classmethod
     def parse(cls, obj, evidence):
         spec = decode(cls, obj)
@@ -104,6 +176,21 @@ class DecisionSpec:
 
     def validate(self, e):
         decode(DecisionSpec, asdict(self))
+        if self.intent:
+            from intent import creative_fields, validate_intent, validate_reviews
+
+            validate_intent(e, self.intent)
+            actual = "portfolio" if self.portfolio else "audit" if self.audit else "standard"
+            if self.intent.mode.kind != actual or bool(self.intent.requirement) != bool(self.reviews):
+                raise ValueError("Plan does not implement the quoted intent")
+            if self.reviews:
+                validate_reviews(self.reviews, creative_fields(e))
+        elif self.reviews:
+            raise ValueError("Review without approval requirement")
+        if self.proposal_quote is not None and (
+            not self.proposal_quote.strip() or self.proposal_quote not in e.request["question"]
+        ):
+            raise ValueError("Unquoted proposal request")
         expected = set(eligible(e))
         if {x.delivery_id for x in self.snapshots} != expected or len(self.snapshots) != len(expected):
             raise ValueError("Expected one snapshot selection per eligible delivery")

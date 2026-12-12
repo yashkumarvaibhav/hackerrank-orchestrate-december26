@@ -10,7 +10,7 @@ from main import plan, run
 from planner import Planner, compile_spec, packet, report_quote
 from providers import GEMINI, META, Client, compact
 from solver import solve
-from spec import default_spec
+from spec import Intent, Mode, default_spec
 
 EMPTY = {
     "snapshots": [],
@@ -36,6 +36,16 @@ class PlannerTests(unittest.TestCase):
         self.root = Path(tmp.name)
         self.client = Client([META], self.root / "cache", offline=True)
         self.client.keys = {"META_MODEL_API_KEY": "fixture-only-secret"}
+        # Isolate existing provider-chain tests at the economic planning boundary.
+        for mock in [
+            patch(
+                "planner.classify",
+                side_effect=lambda e, *_: Intent(Mode("standard", e.request["question"][:30]), None, None),
+            ),
+            patch("planner.proposal_request", return_value=None),
+        ]:
+            mock.start()
+            self.addCleanup(mock.stop)
         self.planner = Planner(self.client, self.root / "trace")
 
     def trace(self, req):
