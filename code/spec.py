@@ -59,6 +59,7 @@ class DecisionSpec:
     calculations: list[Literal["cost_per_outcome", "net_per_dollar", "limit_count",
                                "one_fewer", "test_feasibility"]]
     test: TestInputs | None = None
+    booking: Literal["divisible", "full_reservation", "single_block"] = "divisible"
 
     @classmethod
     def parse(cls, obj, evidence):
@@ -90,6 +91,11 @@ class DecisionSpec:
             seen.add(key)
         if 'test_feasibility' in self.calculations and self.test is None:
             raise ValueError("Missing test inputs")
+        if self.booking == "single_block" and e.request["objective"] != "max_confirmed_outcomes":
+            raise ValueError("Single block requires a volume objective")
+        if self.booking == "full_reservation" and (
+                e.request["objective"] != "net_value" or not e.request["incentive_cost_usd"]):
+            raise ValueError("Full reservation requires net contribution and incentive")
         if self.test:
             t = self.test
             if not t.source_ids or set(t.source_ids) - e.sources.keys() or t.daily_per_arm == 0:

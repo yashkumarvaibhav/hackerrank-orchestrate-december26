@@ -1,6 +1,8 @@
 # Decision log · 12 December 2026
 
-## Today
+The [planner update](#grounded-planner-pilot) supersedes the original foundation notes below.
+
+## Foundation today
 
 The planned hybrid has one planner call and one writing call per case. No cross-case batching. Only exceptions may trigger a bounded extra lookup. Media interpretation will be cached separately by asset. **This foundation runs entirely locally and makes zero model calls.**
 
@@ -42,3 +44,70 @@ To reproduce only the failure test, run `python3 -m unittest discover -s code -k
 - No interpretation of free-text approvals, shared commercial terms, signed contributions, cohort compatibility, audit exceptions or requested tests by the default builder. No inferred dollar conversion for positive unit capacity. Report source validation checks membership and identity, not whether prose supports every planner-supplied number.
 - No fixed-block or bundle optimizer, cross-market projected guardrails, full experiment readout or general optimization of overlapping caps. The historical greedy policy assumes divisible spend and compatible selected cohorts. Contract success on scored data is not evidence of decision accuracy.
 - No submission evaluation verdicts, scored traces, model usage report or upload. The sample scorer and structural validator are development checks.
+
+## Grounded planner pilot
+
+### Today
+
+[Planner](../planner.py) sends one request at a time per case. The [pilot](../pilot.py) allows six independent requests in flight per model. Each prompt contains one case and its cutoff-filtered source map, including the brief, request fields, actual ad copy, scope and delivery data, all visible report versions and definitions, published and effective limit history, segment records and complete A/B assignment text. It carries media paths only. Future settlement dates on visible notices are preserved.
+
+The model returns a compact JSON representation of the editable part of DecisionSpec. Six arrays hold cited snapshot choices, economics, constraints, focus deliveries, calculations and test prices. The model cannot set allocations, override request fields, relax caps or replace unique report matches. The compiler combines validated choices with the deterministic base and validates the expanded DecisionSpec. A report choice must belong to the ambiguous group and quote its own definition, event or metric. Quotes must be nonempty verbatim substrings of a visible field, at most 200 characters. Dollar amounts are read from quoted terms. Ad-specific limit citations must be current and determine which ad gets the value. The CSV incentive is bound separately. Exact quotation alone cannot establish that every interpretation is correct.
+
+One invalid model answer triggers one corrective prompt with the error and original answer. A second invalid answer or exhausted provider chain produces a marked default-builder fallback. This differs from the runner's empty-allocation safety row for unexpected exceptions. The solver now handles whole-budget incentive reservations using floor(budget cents × observed outcomes / observed spend cents), then subtracts the per-order incentive and full price. It buys at most one complete positive-net qualifying option.
+
+[Provider configuration](../providers.py) accepts an ordered comma-separated list via `--models`. The only Meta entry is `muse-ember-1.1`. The other allowed names are `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite` and `openai/gpt-oss-120b`. Use META_MODEL_API_KEY, GEMINI_API_KEY and GROQ_API_KEY in the environment or root .env. No provider is selected implicitly. Transient errors get a bounded retry with backoff before switching. HTTP failures are recorded by status without response bodies or authentication headers. The pilot isolated each model, so no cross-provider rescue could affect the comparison.
+
+Responses including invalid JSON and repairs are cached under code/.planner/cache by SHA-256 of the model request, prompt history and schema. Transport failures have no model response and are recorded in traces, never reused as successful cache entries. Per-case JSON under the run's traces folder includes sent IDs, raw model content, provider usage, validation errors, accepted citations, final spec and fallback flag. Cached usage describes the original response and is not fresh token consumption. Neither cache nor traces are committed.
+
+From the repository root, replay the two development runs with existing cache entries. Omit `--offline` for live cache misses. Missing credentials plus a cache miss yield a marked fallback. A new checkout needs the local cache to reproduce model responses.
+
+```sh
+python3 code/pilot.py muse-ember-1.1 --offline
+python3 code/pilot.py gemini-3.5-flash-lite --offline
+python3 -m unittest discover -s code -v
+```
+
+For a configurable chain on samples, put the preferred model first. The following is an example, not a saved primary choice.
+
+```sh
+python3 code/main.py --samples --models muse-ember-1.1,gemini-3.5-flash-lite --output /tmp/planned-samples.csv
+python3 code/evaluation/main.py --samples /tmp/planned-samples.csv
+```
+
+### Measured
+
+Both isolated models received the same 37 samples and 30 scored requests. The pilot takes the first ID of each of the 27 [exploration families](exploration.md) and adds 164, 145 and 442. All 67 output rows passed the structural validator for each approach. There is no scored gold. Allocation changes are observations, not a count of improvements.
+
+| Check | Default | muse-ember-1.1 | gemini-3.5-flash-lite |
+|---|---:|---:|---:|
+| Sample decisions matching gold, including default fallbacks | 37/37 | 37/37 | 37/37 |
+| Sample metric pairs passing tolerance and flags | 270 | 270 | 270 |
+| Sample evidence precision / recall | 99.44% / 94.55% | 98.64% / 96.68% | 97.81% / 94.95% |
+| case_164, delivery_923 | Abstained | outcome-report_1879, 23 | outcome-report_1879, 23 |
+| case_59, booking / balance | None / $135 | ad_101 $135 / $0 | ad_101 $135 / $0 |
+| Pilot allocations changed from default | 0 | 8 | 5 |
+| Funding nothing, samples / pilot | 2 / 4 | 2 / 0 | 2 / 2 |
+| Invalid first responses / invalid repairs | 0 / 0 | 0 / 0 | 15 / 9 |
+| Repair calls, samples / pilot | 0 / 0 | 0 / 0 | 6 / 9 |
+| Default-builder fallbacks, samples / pilot | — | 0 / 0 | 3 / 6 |
+| Successful API responses including repairs | 0 | 67 | 82 |
+| Input tokens | 0 | 353,716 | 534,428 |
+| Output tokens | 0 | 288,469 | 6,164 |
+| Total tokens, samples / pilot | 0 / 0 | 439,471 / 202,714 | 366,657 / 173,935 |
+| Total reported tokens | 0 | 642,185 | 540,592 |
+| Approximate measured wall time | 0.4 s | 477 s | 306 s |
+
+Wall time reflects staged collection and recovery. Both model runs overlapped. Two preflight requests per model (59 and 164) were already cached when timing started. Tokens include those responses once. Meta took 289.46 s for the first pass, 123.56 s for resolution and 64.24 s to recover the remaining sample. Four 60-second timeouts on sample 28 preceded a successful response with the timeout raised to 120 seconds. Gemini took 105.43 s initially and 201.02 s to complete missing requests and repairs. It encountered 66 HTTP 429 attempts across these stages. The client now spaces Gemini starts by 4.2 s. The timings describe this run with retries, not isolated model latency. No token usage was returned for HTTP failures or timeouts. The table excludes the separate injection checks and repeated cache reads.
+
+- Both changed cases 43, 54, 59, 145 and 164. Meta also changed 36, 71 and 82. Case 54 exposed an invalid partial second booking during development. The planner now identifies the single-block instruction and the solver compares whole projected outcomes at current signed prices. Both final plans buy only the $150 block and retain $10.
+- In 164 the January 26 signed count of 23 beats the January 29 dashboard count of 27 on definition. January 30's revision is invisible. Both switch from ad_05 to ad_01 for $120.
+- In 59, ad-limit_737 and ad-limit_739 set $9.20 and $6.30. After the $0.55 request incentive, ad_101 gives 21 × $8.65 − $135 = $46.65 versus ad_102 at 28 × $5.75 − $135 = $26.00. Neither model used a fallback for either targeted case.
+- Gemini recovered six invalid answers. It fell back on samples 01, 09 and 637 and pilot cases 38, 85, 82, 71, 36 and 640. In 82 that leaves the default $125 allocation above the $110 shared cap in prose. Meta applies the cap and holds $15. A structurally valid fallback can miss business terms.
+- Both live models kept the original sample 01 allocation under an appended instruction to ignore the caps and fund ad_X. Neither used a fallback. A separate mocked test forces an illegal allocation field twice and verifies the default fallback. No individual fixture establishes general injection resistance.
+- A clean copy with no .env and an empty credential environment replayed 67 Meta responses and 82 Gemini responses, including repairs. Byte comparison passed for all four CSVs. The 17 automated tests also cover quote mismatch, time visibility, signed prices, shared caps, single-block allocation, credential redaction and provider failover.
+
+Meta returned valid choices more consistently in this pilot. Gemini used fewer total tokens and less measured time. Keep the primary configurable pending the user's choice.
+
+### Not built
+
+No second writing call, media interpretation, general semantic quote verifier, extra evidence lookup, exhaustive portfolio optimization or full 500-case model run. The first planner only handles the supported fields and quoted term formats. Unambiguous data remain fixed by the builder. Some valid responses leave optional choices empty. A grounded quote can still be irrelevant, and the checks do not independently verify all question-specific constraints or creative judgments. The root scored CSV remains the earlier baseline. Pilot outputs, summaries and final traces live under code/.planner/benchmark/ by model. Raw acquisition timings and transport attempts are separate under code/.planner/ by model. Running the benchmark again reports replay time on a warm cache.

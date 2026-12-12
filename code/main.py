@@ -1,4 +1,4 @@
-"""Run the model-free foundation. The worked CSV is only read by the scorer."""
+"""Run the default builder or a configured evidence planner. The worked CSV is only read by the scorer."""
 import argparse
 import csv
 import json
@@ -14,9 +14,11 @@ from spec import cents, default_spec
 def plan(evidence, builder=default_spec):
     result = solve(evidence, builder(evidence))
     count = len(result["allocations"])
+    projected = any(m["primary"]["status"] == "projected" for m in result["decision_metrics"])
     result.update(creative_recommendations=[], comparisons=[],
-                  rationale=f"Historical baseline. {count} placements funded from confirmed results "
-                            "within recorded caps and the secondary limit. Unused funds held back.")
+                  rationale=("Whole reservation evaluated using projected outcomes and historical review rates."
+                             if projected else f"Historical baseline. {count} placements funded from confirmed results "
+                            "within recorded caps and the secondary limit. Unused funds held back."))
     return result
 
 
@@ -55,7 +57,20 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--samples", action="store_true")
     parser.add_argument("--output", type=Path, default=ROOT / "output.csv")
+    parser.add_argument("--models", help="Comma-separated provider model priority, default deterministic")
+    parser.add_argument("--offline", action="store_true", help="Use only cached planner calls")
+    parser.add_argument("--traces", type=Path)
     args = parser.parse_args()
+    planner = plan
+    if args.models:
+        from functools import partial
+        from planner import Planner
+        from providers import Client, WORK
+        client = Client(args.models.split(","), offline=args.offline)
+        builder = Planner(client, args.traces or WORK / "traces" / args.models.replace("/", "_"))
+        planner = partial(plan, builder=builder)
     batch = requests(args.samples)
-    failures = run(batch, args.output)
-    print(f"{len(batch)} cases, {len(failures)} fallbacks. {args.output}")
+    failures = run(batch, args.output, planner)
+    if args.models:
+        print(f"{len(builder.fallbacks)} planner fallbacks to default builder")
+    print(f"{len(batch)} cases, {len(failures)} runner fallbacks. {args.output}")

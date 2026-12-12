@@ -47,6 +47,9 @@ def solve(e: Evidence, spec: DecisionSpec):
     op = req["secondary_operator"]
     threshold = Fraction(req["secondary_limit_pct"])
     values = {(v.kind, v.ad_id): v.cents for v in spec.values}
+    reservation = spec.booking == "full_reservation"
+    block = spec.booking == "single_block"
+    prices = {}
     groups, refs, pairs = defaultdict(list), {}, {}
     metrics, candidates, facts = [], [], []
 
@@ -103,9 +106,26 @@ def solve(e: Evidence, spec: DecisionSpec):
         unit = values.get(("outcome", ad), values.get(("outcome", None)))
         incentive = values.get(("incentive", ad), values.get(("incentive", None), 0))
         net = (unit - incentive) * n - spend if unit is not None and n is not None else None
+        if reservation and unit is not None and n is not None and spend:
+            projected = budget * n // spend
+            net = projected * (unit - incentive) - budget
+            primary = "projected"
+            facts.append(dict(**placement(pair), projected_outcomes=projected,
+                              price_cents=budget, contribution_cents=unit,
+                              incentive_cents=incentive, net_cents=net))
         cost = Fraction(spend, 100 * n) if n else None
         value = {"cost_per_outcome": cost, "max_confirmed_outcomes": n,
                  "net_value": Fraction(net, 100) if net is not None else None}[objective]
+        if block:
+            limit = limits.get(pair)
+            value = None
+            if (limit and "Signed indivisible booking" in limit["reason"] and
+                    limit["max_spend_usd"] is not None and n is not None and spend):
+                prices[pair] = cents(limit["max_spend_usd"])
+                value = prices[pair] * n // spend
+                primary = "projected"
+                facts.append(dict(**placement(pair), projected_outcomes=value,
+                                  price_cents=prices[pair]))
         if primary == "confirmed" and value is None:
             primary = "unavailable"
         metrics.append(dict(**placement(pair), spend_usd=spend / 100, qualifying_outcomes=n,
@@ -124,12 +144,17 @@ def solve(e: Evidence, spec: DecisionSpec):
         if "cost_per_outcome" in spec.calculations:
             extra["cost_per_outcome"] = displayed(cost)
         if "net_per_dollar" in spec.calculations:
-            extra["net_per_dollar"] = displayed(Fraction(net, spend)) if net is not None and spend else None
+            extra["net_per_dollar"] = displayed(Fraction(net, budget if reservation else spend)) if net is not None and spend and (not reservation or budget) else None
         if extra:
             facts.append({**placement(pair), **extra})
-        if not passed or not n or not spend or primary != "confirmed":
+        if not passed or not n or not spend or primary not in ("confirmed", "projected"):
             continue
-        score = Fraction(net if objective == "net_value" else n, spend)
+        if block:
+            score = value
+        elif reservation:
+            score = net
+        else:
+            score = Fraction(net if objective == "net_value" else n, spend)
         if score > 0:
             candidates.append((score, pair))
 
@@ -157,7 +182,9 @@ def solve(e: Evidence, spec: DecisionSpec):
                 shared.append(i)
             elif c.kind == "exclude" or counts[pair] < c.amount:
                 amount = 0
-        if amount <= 0:
+        if block and amount != prices[pair]:
+            continue
+        if amount <= 0 or (reservation and amount != cents(req["budget_usd"])):
             continue
         for i in shared:
             remaining[i] -= amount
@@ -166,6 +193,8 @@ def solve(e: Evidence, spec: DecisionSpec):
         allocations.append(dict(**placement(pair), allocation_usd=amount / 100))
         for x in groups[pair]:
             cite(x.delivery_id, f"Observed spend for {ad} in {sid}")
+        if block or reservation:
+            break
     if spec.test:
         facts.append(test_facts(spec.test, budget))
         for key in spec.test.source_ids:
