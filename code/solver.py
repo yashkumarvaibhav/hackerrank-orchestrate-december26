@@ -1,8 +1,9 @@
-"""Exact historical arithmetic and divisible rollout allocation."""
+"""Exact historical arithmetic, audit bounds and rollout allocation."""
 
 from collections import defaultdict
 from datetime import date, timedelta
 from fractions import Fraction
+from itertools import combinations
 
 from evidence import Evidence
 from spec import DecisionSpec, cents
@@ -46,6 +47,85 @@ def status(rows, field, cutoff):
     if any((r["settles_on"] or "") > cutoff for r in rows):
         return "pending" if any(r[field] is None for r in rows) else "partial_window"
     return "unavailable" if any(r[field] is None for r in rows) else "confirmed"
+
+
+def best_portfolio(e, portfolio, budget, limits, rooms, restrictions, counts, facts):
+    """Enumerate disjoint subsets. Only complete portfolios need to pass the pooled limit."""
+    threshold = Fraction(e.request["secondary_limit_pct"])
+    cap = Fraction(portfolio.market_cap_pct) if portfolio.market_cap_pct is not None else None
+    best, winner = (0, 0), {}
+    for size in range(1, len(portfolio.options) + 1):
+        for subset in combinations(portfolio.options, size):
+            names = [x.name for x in subset]
+            if any(set(x.conflicts).intersection(names) for x in subset):
+                continue
+            legs = {}
+            markets = defaultdict(lambda: [0, 0])
+            used = defaultdict(int)
+            for option in subset:
+                for leg in option.legs:
+                    d = e.deliveries[leg.delivery_id]
+                    sid = d["scope_id"]
+                    pair = d["ad_id"], sid
+                    cost = cents(leg.price_usd)
+                    used[sid] += cost
+                    legs[pair] = leg
+                    market = markets[e.scopes[sid]["region"]]
+                    market[0] += leg.numerator
+                    market[1] += leg.denominator
+            if len(legs) != sum(len(x.legs) for x in subset):
+                continue  # Shared inventory even if only one conflict was identified.
+            spend = sum(used.values())
+            if spend > budget or any(total > rooms[s] for s, total in used.items()):
+                continue
+            if any(
+                lim["remaining_capacity"] == 0
+                or (lim["max_spend_usd"] is not None and cents(leg.price_usd) > cents(lim["max_spend_usd"]))
+                for p, leg in legs.items()
+                if (lim := limits.get(p))
+            ):
+                continue
+            for rule, targets in restrictions:
+                touched = targets.intersection(legs)
+                if not touched:
+                    continue
+                if (
+                    rule.kind == "exclude"
+                    or (rule.kind == "min_outcomes" and any((counts[p] or 0) < rule.amount for p in touched))
+                    or (
+                        rule.kind == "max_spend_cents"
+                        and sum(cents(legs[p].price_usd) for p in touched) > rule.amount
+                    )
+                ):
+                    break
+            else:
+                n = sum(x.outcomes for x in legs.values())
+                num = sum(x.numerator for x in legs.values())
+                den = sum(x.denominator for x in legs.values())
+                rate = Fraction(100 * num, den)
+                rates = {m: Fraction(100 * a, b) for m, (a, b) in markets.items()}
+                passed = rate <= threshold and all(cap is None or r <= cap for r in rates.values())
+                summary = {
+                    "options": names,
+                    "total_usd": spend / 100,
+                    "projected_outcomes": n,
+                    "numerator": num,
+                    "denominator": den,
+                    "combined_pct": displayed(rate),
+                    "market_cap_pct": displayed(cap),
+                    "passes": passed,
+                    "markets": [
+                        {"region": m, "numerator": a, "denominator": b, "rate_pct": displayed(rates[m])}
+                        for m, (a, b) in markets.items()
+                    ],
+                }
+                facts.append(summary)
+                if passed and (n, -spend) > best:
+                    best, winner = (n, -spend), legs
+                    selected = summary
+    if winner:
+        selected["selected"] = True
+    return winner
 
 
 def solve(e: Evidence, spec: DecisionSpec):
@@ -112,6 +192,25 @@ def solve(e: Evidence, spec: DecisionSpec):
                 passed = rate <= threshold if op == "<=" else rate >= threshold
             else:
                 secondary = "unavailable"
+        bounds = {}
+        if spec.audit and any(x.secondary_id == spec.audit.report_id for x in choices):
+            audit = spec.audit
+            den = e.sources[audit.report_id]["denominator"]
+            unresolved = den - audit.adjudicated
+            num = audit.failures + unresolved
+            secondary = "projected"
+            rate = Fraction(100 * num, den)
+            passed = rate <= threshold
+            bounds = {
+                "best_pct": displayed(Fraction(100 * audit.failures, den)),
+                "worst_pct": displayed(rate),
+                "known_failures": audit.failures,
+                "adjudicated": audit.adjudicated,
+                "unresolved": unresolved,
+                "additional_failures_allowed": max(0, int(threshold * den / 100) - audit.failures),
+            }
+            facts.append(dict(**placement(pair), **bounds, report_id=audit.report_id))
+            cite(req["case_id"], audit.quote)
         unit = values.get(("outcome", ad), values.get(("outcome", None)))
         incentive = values.get(("incentive", ad), values.get(("incentive", None), 0))
         net = (unit - incentive) * n - spend if unit is not None and n is not None else None
@@ -166,6 +265,7 @@ def solve(e: Evidence, spec: DecisionSpec):
                     "meets_limit": passed,
                     "numerator": num,
                     "denominator": den,
+                    **bounds,
                 },
             )
         )
@@ -213,6 +313,37 @@ def solve(e: Evidence, spec: DecisionSpec):
     remaining = [c.amount for c in spec.constraints]
     allocations = []
     counts = {(m["ad_variant_id"], m["scope"]["scope_id"]): m["qualifying_outcomes"] for m in metrics}
+    if spec.portfolio:
+        candidates.clear()
+        chosen = best_portfolio(e, spec.portfolio, budget, limits, scope_room, restrictions, counts, facts)
+        cite(req["case_id"], "Fixed prices, projected counts, overlap and rollout approval rules")
+        num = sum(x.numerator for x in chosen.values())
+        den = sum(x.denominator for x in chosen.values())
+        for metric in metrics:
+            pair = metric["ad_variant_id"], metric["scope"]["scope_id"]
+            if pair not in chosen:
+                continue
+            leg = chosen[pair]
+            budget -= cents(leg.price_usd)
+            allocations.append(dict(**placement(pair), allocation_usd=cents(leg.price_usd) / 100))
+            cite(leg.delivery_id, "Eligible placement for signed forecast")
+            metric["historical"] = {k: metric[k] for k in ("primary", "secondary")}
+            metric["primary"] = dict(metric["primary"], status="projected", value=leg.outcomes)
+            metric["secondary"] = dict(
+                metric["secondary"],
+                status="projected",
+                basis="combined rollout",
+                numerator=num,
+                denominator=den,
+                value=displayed(Fraction(100 * num, den)),
+                meets_limit=True,
+            )
+            metric["projected_placement"] = {
+                "outcomes": leg.outcomes,
+                "numerator": leg.numerator,
+                "denominator": leg.denominator,
+                "rate_pct": displayed(Fraction(100 * leg.numerator, leg.denominator)),
+            }
     for _, pair in sorted(candidates, key=lambda item: (-item[0], item[1])):
         ad, sid = pair
         amount = min(budget, scope_room[sid])
@@ -246,7 +377,7 @@ def solve(e: Evidence, spec: DecisionSpec):
             break
     funded = {(a["ad_variant_id"], a["scope"]["scope_id"]) for a in allocations}
     winners = [m for m in metrics if (m["ad_variant_id"], m["scope"]["scope_id"]) in funded]
-    if len(winners) > 1:
+    if len(winners) > 1 and not spec.portfolio:
         booked_n = sum(m["qualifying_outcomes"] for m in winners)
         booked_spend = sum(cents(m["spend_usd"]) for m in winners)
         facts.append(

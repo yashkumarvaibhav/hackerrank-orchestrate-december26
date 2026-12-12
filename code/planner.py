@@ -9,8 +9,10 @@ from typing import Literal
 
 from providers import WORK, compact, save
 from spec import (
+    Audit,
     Constraint,
     DecisionSpec,
+    Portfolio,
     TestInputs,
     Value,
     cents,
@@ -137,6 +139,25 @@ def packet(e):
     return {"request_id": e.request["case_id"], "ambiguous": ambiguous, "sources": sources}
 
 
+@dataclass(frozen=True)
+class PortfolioPlan(CitedSpec):
+    portfolio: Portfolio | None = None
+
+
+@dataclass(frozen=True)
+class AuditPlan(CitedSpec):
+    audit: Audit | None = None
+
+
+def plan_type(data):
+    question = data["sources"][data["request_id"]]["question"].lower()
+    if "fixed" in question and ("booking options" in question or "bundle" in question):
+        return PortfolioPlan
+    if "unresolved" in question and re.search(r"worst[- ]case", question):
+        return AuditPlan
+    return CitedSpec
+
+
 def messages(data):
     system = SYSTEM
     if data["ambiguous"]:
@@ -144,8 +165,22 @@ def messages(data):
             "Quote its measurement_definition (or event/metric if absent).",
             "Copy its exact report_quote field including the count or review fraction.",
         )
+    kind = plan_type(data)
+    if kind is PortfolioPlan:
+        system += """
+For fixed options use portfolio, omit booking. Extract ALL options, never pick a winner.
+name is the exact heading without colon. quote the full option text verbatim including any
+second sentence of projections (up to 500 chars). conflicts lists other overlapping option names.
+Use eligible delivery IDs matching market AND ad. Each leg has price_usd as digits, qualifying
+outcomes, projected secondary numerator and denominator. market_cap_pct is digits without %
+only for an explicit per-market ceiling, otherwise null. Do not add constraints for forecasts."""
+    if kind is AuditPlan:
+        system += """
+For a fixed cohort worst-case audit use audit. Identify the pending secondary report_id,
+adjudicated count and known failures. Copy the sentence giving failures and adjudicated
+count verbatim into quote. Do not exclude the audited delivery. Solver decides from bounds."""
     return [
-        {"role": "system", "content": system + "\nSchema: " + compact(schema(CitedSpec))},
+        {"role": "system", "content": system + "\nSchema: " + compact(schema(kind))},
         {"role": "user", "content": compact(data)},
     ]
 
@@ -267,8 +302,11 @@ def pricing(quotes, e, base):
 
 def compile_spec(raw, e, data):
     obj = json.loads(raw)
-    chosen = decode(CitedSpec, obj)
-    for items in vars(chosen).values():
+    chosen = decode(plan_type(data), obj)
+    for field, items in vars(chosen).items():
+        if field in ("portfolio", "audit"):
+            check(items is not None, f"Missing {field}")
+            continue
         for item in items if isinstance(items, list) else [items] if items else []:
             grounded(item, data)
     base = default_spec(e)
@@ -329,6 +367,7 @@ def compile_spec(raw, e, data):
                 "No current ad price for single_block. Omit booking without a signed price.",
             )
         spec = replace(spec, booking=chosen.booking.kind)
+    spec = replace(spec, portfolio=getattr(chosen, "portfolio", None), audit=getattr(chosen, "audit", None))
     spec.validate(e)
     return spec
 
@@ -354,7 +393,7 @@ class Planner:
             for attempt in range(2):
                 if attempt:
                     trace["repair_retries"] += 1
-                raw = self.client.complete(turns, schema(CitedSpec), trace["calls"], only=model)
+                raw = self.client.complete(turns, schema(plan_type(data)), trace["calls"], only=model)
                 if raw is None:
                     break
                 try:

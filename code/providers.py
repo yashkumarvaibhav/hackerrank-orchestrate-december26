@@ -102,6 +102,7 @@ class Client:
             for attempt in range(2):
                 self.pace(model)
                 start = time.monotonic()
+                info["started_at"] = time.time()
                 retry = 0
                 try:
                     raw, usage = post(url, key, body)

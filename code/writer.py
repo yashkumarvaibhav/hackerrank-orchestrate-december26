@@ -581,6 +581,10 @@ def render(draft, facts):
         "limit_count",
         "balance_usd",
         "allocation_usd",
+        "projected_outcomes",
+        "total_usd",
+        "additional_failures_allowed",
+        "known_failures",
         "max_spend_usd",
         "spend_usd",
         "qualifying_outcomes",
@@ -593,6 +597,7 @@ def render(draft, facts):
     labels.update(name for d in facts["deliveries"].values() for name in d["funnel"])
 
     def prose(line):
+        line = line.replace("best_pct", "best-case rate").replace("worst_pct", "worst-case rate")
         for label in sorted(labels, key=lambda s: (-len(s), s)):
             line = line.replace(label, label.replace("_usd", " USD").replace("_", " "))
         return re.sub(r"(?<![\w.:])([0-9]+)\.0+(?!\d)", r"\1", line)

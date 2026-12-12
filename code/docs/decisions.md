@@ -1,6 +1,6 @@
 # Decision log · 12 December 2026
 
-The [writer update](#grounded-writer) supersedes the earlier stage notes below. Run the two-stage pipeline with `--samples` or `--pilot`. Use `--baseline` for deterministic decisions only.
+See [Fixed bookings, audit bounds and scored run](#fixed-bookings-audit-bounds-and-scored-run) for the current results. Earlier sections record previous iterations. Run `python3 code/main.py` for all scored cases, add `--samples` or `--pilot` with a separate output and trace directory for development, or use `--baseline` for deterministic decisions only.
 
 ## Foundation today
 
@@ -210,3 +210,149 @@ python3 code/evaluation/main.py --samples code/.planner/p5/samples.csv
 ### Not built or unresolved
 
 Cases 293 and 442 need an optimizer for overlapping fixed portfolios. The current planner classified them as single blocks and the solver used a $62 cap as a booking price. That amount is not one of the supplied options. Case 642 needs worst-case routing bounds. The solver funded ad_107 while the repaired narrative advocated ad_191. All three triggered the plain writer template after repair. These rows are structurally valid but should not be treated as verified recommendations. The pilot measures behavior, not scored accuracy. No 500-case run, official evaluator report, submission packaging or upload was performed.
+
+## Fixed bookings, audit bounds and scored run
+
+### Decision rules
+
+[Planner](../planner.py) selects a schema from the request text. Fixed booking options and bundles expose a quoted portfolio. Unresolved worst-case requests expose a pending audit. Other prompts and cache keys stay unchanged. Neither the planner nor the solver consults the family table. [Spec validation](../spec.py) checks source quotes, eligible placements, the list of quoted prices, counts, conflict references and applicable limits. It requires a pending selected report for the isolated audited cohort. Exact quote checks still depend on the planner interpreting the relationships between the quoted numbers correctly.
+
+[Solver](../solver.py) enumerates subsets of the fixed offers, taking each at most once. Explicit conflicts or repeated ad/scope inventory disqualify a subset. The full cost must fit the balance, aggregate scope caps, current placement caps, available capacity and applicable planner restrictions. Rates use summed numerators and denominators, first across the rollout and then within each region if a local ceiling applies. Only feasible subsets compete on projected volume, with lower spend breaking ties. The search is exponential and intended for short menus of signed offers. The selected metrics keep the historical measures separate from placement projections and identify the combined rollout rate used for approval.
+
+For an audit, the selected report supplies the fixed denominator. The best numerator is known failures. The worst adds every unresolved item. Headroom is the floor of the allowed count less known failures, bounded below by zero. The projected worst rate determines eligibility before the ordinary efficiency ranking. The pending source stays unchanged.
+
+| Request | Verified booking | Decision evidence | Left |
+|---|---|---|---:|
+| case_293 | ad_13 / scope_291 $60 and ad_12 / scope_292 $60 | 20 orders, combined 4/40 = 10%. The bundle would yield 17. | $0 |
+| case_442 | Bundle only, ad_13 / scope_293 $42 and ad_12 / scope_294 $58 | 17 orders, combined 2/30 = 6.67%. Both 1/12 and 1/18 pass locally. Standalone Seattle gives 3/20 = 15%, above 12%. | $20 |
+| case_642 | ad_191 / scope_1462 $140 | secondary-report_2494 and handoff give 0–2% with room for two more failures. Equality passes. $112.70 for 28 checkouts beats the same spend for 14. | $0 |
+| case_643 | ad_107 / scope_1464 $140 | secondary-report_2497 and handoff give 1–3% with room for one more failure. Two unresolved checkouts put the upper bound over 2%. | $0 |
+
+All four used the model writer without fallback. The 30-case pilot includes three of the four. It passed with one planner repair, two writer repairs, zero fallbacks and zero unmatched numeric references. The separate four-case check includes case_643. All 37 samples passed the contract and matched worked decisions and balances across 270 placement pairs. Evidence precision was 99.06% and recall was 98.40% (740/747/752 matched/emitted/expected).
+
+### Reproduction
+
+Run from the repository root. The default CLI uses 48 workers sharing one client, with at least 0.43 seconds scheduled between Ember starts including retries. Cache hits skip the network. The default trace directory is `code/.planner/runs/muse-ember-1.1,gemini-3.5-flash-lite,gemini-3.1-flash-lite,openai_gpt-oss-120b/` with separate planner, writer and runner files per request. Preserve this directory when replaying because a second default run replaces the original timing and cache flags.
+
+```sh
+python3 -m unittest discover -s code
+time python3 code/main.py
+python3 code/evaluation/main.py
+python3 code/evaluation/run_report.py --markdown
+python3 code/main.py --offline --output code/.planner/replay.csv --traces code/.planner/replay
+cmp output.csv code/.planner/replay.csv
+```
+
+### Scored results
+
+The default command took **12m 37.386s** on 12 December 2026. The peak was **107 Ember attempts in a rolling 60 seconds**, including retries. There are 500 traces for each of the planner, writer and runner. All 500 rows passed the contract validator. The scored writer audit found zero unmatched numeric references or IDs. Run `python3 code/evaluation/writer_report.py scored output.csv code/.planner/runs/muse-ember-1.1,gemini-3.5-flash-lite,gemini-3.1-flash-lite,openai_gpt-oss-120b` to repeat it. The offline replay matched byte for byte, including the four checked rows, after additional spec checks for omitted bundle legs and market caps. SHA-256 was `3401cdc530cef283e75192f0fe19fd9277266b0efe6893cdba294d498144ba86`. All 34 unit tests passed.
+
+- 498 rows funded placements. Only case_429 ($140) and case_470 ($135) held the entire budget. 142 rows had a positive balance including those two.
+- 146 rows contained comparisons (96 analyzed entries, 88 proposed entries), 123 contained creative recommendations, 88 contained both and 181 contained either.
+- Planner had 10 repair attempts and one default-spec fallback. Writer had 50 repair attempts and one template fallback. Runner had zero fallbacks.
+- **Review case_433** for signed test pricing, timing and inventory. Its planner exhausted the chain after duplicate or missing test fields and invalid provider outputs. The last provider returned HTTP 403. Its writer recommends Accelerated, but test feasibility did not receive the solver's pricing check. **Review case_516** for placement approval and creative visibility. Its first draft failed numeric checks, and its repair omitted the funded ad. The template gives spend and balance only. In case_127 two Ember writer timeouts led to a Gemini response with invalid array fields, then a successful Ember repair.
+- These checks cover structure, numeric references and reproducibility. No scored gold was supplied. Creative reasoning, causal claims and complete answers to subquestions still need semantic evaluation. No submission archive or upload was made.
+
+### Usage and family breakdown
+
+There were **999 live attempts**. 996 returned usage and three had no reported usage (two timeouts and one HTTP 403). Reported live usage was **2,889,872 input + 5,619,735 output = 8,509,607 tokens**. Failed attempts have unknown usage. The 66 cached responses contributed 559,173 previously recorded tokens and no new calls. Including those responses and all repairs, the final chains used **1,062 responses** and **3,090,398 input + 5,978,382 output = 9,068,780 tokens**. Planner accounted for 512 responses and 4,107,901 tokens, writer for 550 and 4,960,879. These totals exclude separate development and replay commands.
+
+[Run report](../evaluation/run_report.py) verifies that the [27 main tasks](exploration.md#3-what-the-500-requests-ask) partition the scored requests exactly once. Valid counts are rows passing the contract. Held means no allocations. Comparisons and creative count rows with nonempty arrays. P and W mean planner and writer. Case seconds sum concurrent case durations including queueing at the provider limiter. They overlap across workers and cannot be added to recover elapsed wall time. In the usage table, responses and token totals include cache hits. Live columns exclude them. Only attempted or cached stage/model combinations appear.
+
+| Family | Valid | Held | Comparisons | Creative | P repairs / fallback | W repairs / fallback | Runner fallback | Case s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| All | 500 | 2 | 146 | 123 | 10 / 1 | 50 / 1 | 0 | 33,221.46 |
+| Delivery efficiency | 44 | 0 | 0 | 0 | 0 / 0 | 0 / 0 | 0 | 2,589.57 |
+| Evidence minimum | 40 | 0 | 0 | 0 | 0 / 0 | 2 / 0 | 0 | 2,552.49 |
+| Historical benchmark | 38 | 0 | 0 | 0 | 0 / 0 | 0 / 0 | 0 | 2,168.66 |
+| Creative ranking | 36 | 0 | 0 | 0 | 0 / 0 | 0 / 0 | 0 | 1,752.90 |
+| Attribution by market | 34 | 0 | 0 | 0 | 0 / 0 | 0 / 0 | 0 | 2,613.74 |
+| Operating capacity | 34 | 0 | 0 | 0 | 0 / 0 | 0 / 0 | 0 | 2,052.87 |
+| Causal attribution | 30 | 0 | 30 | 0 | 0 / 0 | 10 / 0 | 0 | 1,980.30 |
+| Zero versus pending | 20 | 0 | 2 | 2 | 0 / 0 | 1 / 0 | 0 | 1,461.37 |
+| Placement review | 20 | 0 | 0 | 14 | 0 / 0 | 2 / 1 | 0 | 1,444.88 |
+| A/B transfer | 18 | 0 | 18 | 9 | 0 / 0 | 0 / 0 | 0 | 1,068.24 |
+| Two-market rollout | 16 | 0 | 4 | 4 | 0 / 0 | 0 / 0 | 0 | 1,255.03 |
+| Funnel discrepancy | 12 | 0 | 0 | 0 | 0 / 0 | 0 / 0 | 0 | 532.08 |
+| Named peer | 19 | 0 | 7 | 19 | 0 / 0 | 4 / 0 | 0 | 1,367.86 |
+| Shared cap | 18 | 0 | 16 | 13 | 0 / 0 | 14 / 0 | 0 | 1,650.42 |
+| Creative, completed test and redesign | 30 | 0 | 30 | 30 | 1 / 0 | 7 / 0 | 0 | 2,996.36 |
+| Incentivized reservation | 10 | 1 | 0 | 0 | 0 / 0 | 1 / 0 | 0 | 348.19 |
+| Inline test quote | 14 | 0 | 14 | 12 | 1 / 0 | 1 / 0 | 0 | 1,421.61 |
+| Signed test quote | 6 | 0 | 6 | 5 | 6 / 1 | 2 / 0 | 0 | 755.61 |
+| Signed product values | 6 | 0 | 0 | 0 | 0 / 0 | 1 / 0 | 0 | 228.92 |
+| Fixed volume projection | 10 | 0 | 0 | 0 | 0 / 0 | 0 / 0 | 0 | 384.99 |
+| Portfolio forecast | 2 | 0 | 0 | 0 | 0 / 0 | 0 / 0 | 0 | 0.04 |
+| Assignment and rollout audit | 14 | 0 | 14 | 5 | 1 / 0 | 3 / 0 | 0 | 1,315.62 |
+| Reporting audit | 12 | 1 | 0 | 0 | 0 / 0 | 0 / 0 | 0 | 447.75 |
+| Asset and destination approval | 12 | 0 | 1 | 9 | 1 / 0 | 1 / 0 | 0 | 771.66 |
+| New peer-inspired brief | 1 | 0 | 0 | 1 | 0 / 0 | 0 / 0 | 0 | 0.02 |
+| Language attribution | 2 | 0 | 2 | 0 | 0 / 0 | 0 / 0 | 0 | 60.23 |
+| Bounded audit | 2 | 0 | 2 | 0 | 0 / 0 | 1 / 0 | 0 | 0.04 |
+
+| Family | Stage / model | Responses | Cached | Live attempts | Errors | Input | Output | Total | Live input | Live output |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| All | planner/gemini-3.1-flash-lite | 2 | 0 | 2 | 0 | 9,503 | 1,121 | 10,624 | 9,503 | 1,121 |
+| All | planner/gemini-3.5-flash-lite | 2 | 0 | 2 | 0 | 9,482 | 1,094 | 10,576 | 9,482 | 1,094 |
+| All | planner/muse-ember-1.1 | 508 | 32 | 476 | 0 | 1,885,531 | 2,201,170 | 4,086,701 | 1,760,952 | 2,073,772 |
+| All | planner/openai/gpt-oss-120b | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
+| All | writer/gemini-3.5-flash-lite | 1 | 0 | 1 | 0 | 3,561 | 573 | 4,134 | 3,561 | 573 |
+| All | writer/muse-ember-1.1 | 549 | 34 | 517 | 2 | 1,182,321 | 3,774,424 | 4,956,745 | 1,106,374 | 3,543,175 |
+| Delivery efficiency | planner/muse-ember-1.1 | 44 | 1 | 43 | 0 | 176,015 | 222,176 | 398,191 | 172,801 | 218,724 |
+| Delivery efficiency | writer/muse-ember-1.1 | 44 | 1 | 43 | 0 | 89,500 | 221,490 | 310,990 | 87,627 | 216,623 |
+| Evidence minimum | planner/muse-ember-1.1 | 40 | 1 | 39 | 0 | 124,970 | 146,788 | 271,758 | 120,927 | 142,812 |
+| Evidence minimum | writer/muse-ember-1.1 | 42 | 1 | 41 | 0 | 75,661 | 300,711 | 376,372 | 73,721 | 293,344 |
+| Historical benchmark | planner/muse-ember-1.1 | 38 | 1 | 37 | 0 | 120,855 | 189,325 | 310,180 | 117,896 | 183,320 |
+| Historical benchmark | writer/muse-ember-1.1 | 38 | 1 | 37 | 0 | 72,903 | 194,631 | 267,534 | 71,279 | 189,568 |
+| Creative ranking | planner/muse-ember-1.1 | 36 | 1 | 35 | 0 | 118,437 | 128,713 | 247,150 | 115,790 | 126,006 |
+| Creative ranking | writer/muse-ember-1.1 | 36 | 1 | 35 | 0 | 62,737 | 181,301 | 244,038 | 61,028 | 176,748 |
+| Attribution by market | planner/muse-ember-1.1 | 34 | 1 | 33 | 0 | 129,461 | 263,750 | 393,211 | 126,561 | 257,782 |
+| Attribution by market | writer/muse-ember-1.1 | 34 | 1 | 33 | 0 | 75,294 | 180,275 | 255,569 | 73,188 | 175,095 |
+| Operating capacity | planner/muse-ember-1.1 | 34 | 1 | 33 | 0 | 112,857 | 110,784 | 223,641 | 109,965 | 108,510 |
+| Operating capacity | writer/muse-ember-1.1 | 34 | 1 | 33 | 0 | 61,908 | 248,004 | 309,912 | 60,154 | 240,215 |
+| Causal attribution | planner/muse-ember-1.1 | 30 | 1 | 29 | 0 | 114,136 | 106,990 | 221,126 | 109,435 | 104,646 |
+| Causal attribution | writer/muse-ember-1.1 | 40 | 1 | 39 | 0 | 95,553 | 235,153 | 330,706 | 93,258 | 230,465 |
+| Zero versus pending | planner/muse-ember-1.1 | 20 | 1 | 19 | 0 | 73,921 | 66,697 | 140,618 | 70,928 | 63,674 |
+| Zero versus pending | writer/muse-ember-1.1 | 21 | 1 | 20 | 0 | 37,502 | 195,103 | 232,605 | 35,863 | 180,951 |
+| Placement review | planner/muse-ember-1.1 | 20 | 1 | 19 | 0 | 57,506 | 83,283 | 140,789 | 54,725 | 80,712 |
+| Placement review | writer/muse-ember-1.1 | 22 | 1 | 21 | 0 | 38,220 | 180,998 | 219,218 | 36,387 | 169,254 |
+| A/B transfer | planner/muse-ember-1.1 | 18 | 1 | 17 | 0 | 63,862 | 58,192 | 122,054 | 60,865 | 53,793 |
+| A/B transfer | writer/muse-ember-1.1 | 18 | 1 | 17 | 0 | 42,153 | 131,825 | 173,978 | 40,040 | 126,036 |
+| Two-market rollout | planner/muse-ember-1.1 | 16 | 1 | 15 | 0 | 55,426 | 87,058 | 142,484 | 52,273 | 83,940 |
+| Two-market rollout | writer/muse-ember-1.1 | 16 | 1 | 15 | 0 | 39,212 | 137,888 | 177,100 | 36,819 | 131,205 |
+| Funnel discrepancy | planner/muse-ember-1.1 | 12 | 1 | 11 | 0 | 36,545 | 30,293 | 66,838 | 33,945 | 26,850 |
+| Funnel discrepancy | writer/muse-ember-1.1 | 12 | 1 | 11 | 0 | 21,327 | 73,221 | 94,548 | 19,893 | 65,877 |
+| Named peer | planner/muse-ember-1.1 | 19 | 1 | 18 | 0 | 88,489 | 70,937 | 159,426 | 84,241 | 68,990 |
+| Named peer | writer/muse-ember-1.1 | 23 | 2 | 21 | 0 | 60,048 | 176,554 | 236,602 | 55,145 | 164,429 |
+| Shared cap | planner/muse-ember-1.1 | 18 | 1 | 17 | 0 | 61,535 | 78,906 | 140,441 | 58,550 | 74,783 |
+| Shared cap | writer/muse-ember-1.1 | 32 | 1 | 31 | 0 | 73,194 | 224,343 | 297,537 | 71,235 | 211,259 |
+| Creative, completed test and redesign | planner/muse-ember-1.1 | 31 | 1 | 30 | 0 | 156,834 | 92,974 | 249,808 | 150,283 | 89,071 |
+| Creative, completed test and redesign | writer/gemini-3.5-flash-lite | 1 | 0 | 1 | 0 | 3,561 | 573 | 4,134 | 3,561 | 573 |
+| Creative, completed test and redesign | writer/muse-ember-1.1 | 36 | 1 | 37 | 2 | 108,841 | 400,166 | 509,007 | 105,881 | 385,817 |
+| Incentivized reservation | planner/muse-ember-1.1 | 10 | 2 | 8 | 0 | 37,502 | 25,628 | 63,130 | 28,792 | 21,035 |
+| Incentivized reservation | writer/muse-ember-1.1 | 11 | 2 | 9 | 0 | 22,753 | 53,671 | 76,424 | 18,881 | 42,663 |
+| Inline test quote | planner/muse-ember-1.1 | 15 | 2 | 13 | 0 | 53,599 | 107,266 | 160,865 | 47,856 | 94,731 |
+| Inline test quote | writer/muse-ember-1.1 | 15 | 1 | 14 | 0 | 33,958 | 155,878 | 189,836 | 31,967 | 144,838 |
+| Signed test quote | planner/gemini-3.1-flash-lite | 2 | 0 | 2 | 0 | 9,503 | 1,121 | 10,624 | 9,503 | 1,121 |
+| Signed test quote | planner/gemini-3.5-flash-lite | 2 | 0 | 2 | 0 | 9,482 | 1,094 | 10,576 | 9,482 | 1,094 |
+| Signed test quote | planner/muse-ember-1.1 | 10 | 1 | 9 | 0 | 40,830 | 77,253 | 118,083 | 37,623 | 67,669 |
+| Signed test quote | planner/openai/gpt-oss-120b | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
+| Signed test quote | writer/muse-ember-1.1 | 8 | 1 | 7 | 0 | 18,145 | 71,493 | 89,638 | 15,905 | 61,282 |
+| Signed product values | planner/muse-ember-1.1 | 6 | 1 | 5 | 0 | 17,504 | 18,390 | 35,894 | 13,596 | 16,251 |
+| Signed product values | writer/muse-ember-1.1 | 7 | 1 | 6 | 0 | 13,160 | 28,404 | 41,564 | 11,342 | 24,620 |
+| Fixed volume projection | planner/muse-ember-1.1 | 10 | 1 | 9 | 0 | 41,769 | 35,356 | 77,125 | 37,088 | 30,575 |
+| Fixed volume projection | writer/muse-ember-1.1 | 10 | 1 | 9 | 0 | 19,318 | 43,171 | 62,489 | 17,188 | 38,277 |
+| Portfolio forecast | planner/muse-ember-1.1 | 2 | 2 | 0 | 0 | 10,015 | 8,543 | 18,558 | 0 | 0 |
+| Portfolio forecast | writer/muse-ember-1.1 | 2 | 2 | 0 | 0 | 6,109 | 7,597 | 13,706 | 0 | 0 |
+| Assignment and rollout audit | planner/muse-ember-1.1 | 15 | 1 | 14 | 0 | 64,073 | 84,049 | 148,122 | 60,265 | 80,429 |
+| Assignment and rollout audit | writer/muse-ember-1.1 | 17 | 2 | 15 | 0 | 48,688 | 145,843 | 194,531 | 42,215 | 132,624 |
+| Reporting audit | planner/muse-ember-1.1 | 12 | 2 | 10 | 0 | 45,222 | 36,308 | 81,530 | 37,530 | 31,033 |
+| Reporting audit | writer/muse-ember-1.1 | 12 | 2 | 10 | 0 | 22,064 | 61,658 | 83,722 | 18,586 | 49,283 |
+| Asset and destination approval | planner/muse-ember-1.1 | 13 | 1 | 12 | 0 | 56,196 | 46,929 | 103,125 | 53,050 | 43,447 |
+| Asset and destination approval | writer/muse-ember-1.1 | 13 | 1 | 12 | 0 | 28,246 | 91,238 | 119,484 | 26,467 | 86,363 |
+| New peer-inspired brief | planner/muse-ember-1.1 | 1 | 1 | 0 | 0 | 4,702 | 4,310 | 9,012 | 0 | 0 |
+| New peer-inspired brief | writer/muse-ember-1.1 | 1 | 1 | 0 | 0 | 2,590 | 5,580 | 8,170 | 0 | 0 |
+| Language attribution | planner/muse-ember-1.1 | 2 | 1 | 1 | 0 | 11,912 | 9,527 | 21,439 | 5,967 | 4,989 |
+| Language attribution | writer/muse-ember-1.1 | 2 | 1 | 1 | 0 | 4,570 | 11,490 | 16,060 | 2,305 | 6,339 |
+| Bounded audit | planner/muse-ember-1.1 | 2 | 2 | 0 | 0 | 11,358 | 10,745 | 22,103 | 0 | 0 |
+| Bounded audit | writer/muse-ember-1.1 | 3 | 3 | 0 | 0 | 8,667 | 16,738 | 25,405 | 0 | 0 |

@@ -1,4 +1,5 @@
 """Typed planner boundary. The default builder has no access to worked answers."""
+import re
 from dataclasses import MISSING, asdict, dataclass, fields, is_dataclass
 from datetime import date
 from decimal import Decimal
@@ -50,6 +51,37 @@ class TestInputs:
 
 
 @dataclass(frozen=True)
+class Leg:
+    delivery_id: str
+    price_usd: str
+    outcomes: int
+    numerator: int
+    denominator: int
+
+
+@dataclass(frozen=True)
+class Option:
+    name: str
+    legs: list[Leg]
+    conflicts: list[str]
+    quote: str
+
+
+@dataclass(frozen=True)
+class Portfolio:
+    options: list[Option]
+    market_cap_pct: str | None
+
+
+@dataclass(frozen=True)
+class Audit:
+    report_id: str
+    adjudicated: int
+    failures: int
+    quote: str
+
+
+@dataclass(frozen=True)
 class DecisionSpec:
     snapshots: list[Snapshot]
     limit_ids: list[str]
@@ -60,6 +92,9 @@ class DecisionSpec:
                                "one_fewer", "test_feasibility"]]
     test: TestInputs | None = None
     booking: Literal["divisible", "full_reservation", "single_block"] = "divisible"
+
+    portfolio: Portfolio | None = None
+    audit: Audit | None = None
 
     @classmethod
     def parse(cls, obj, evidence):
@@ -96,6 +131,83 @@ class DecisionSpec:
         if self.booking == "full_reservation" and (
                 e.request["objective"] != "net_value" or not e.request["incentive_cost_usd"]):
             raise ValueError("Full reservation requires net contribution and incentive")
+        if self.audit or self.portfolio:
+            if (
+                self.booking != "divisible"
+                or (self.audit and self.portfolio)
+                or e.request["secondary_operator"] != "<="
+            ):
+                raise ValueError("Incompatible forecast rules")
+            question = e.request["question"]
+        if self.audit:
+            a = self.audit
+            selected = [x for x in self.snapshots if x.secondary_id == a.report_id]
+            r = e.sources.get(a.report_id, {})
+            if (
+                len(selected) != 1
+                or r["numerator"] is not None
+                or not r["denominator"]
+                or not a.failures <= a.adjudicated <= r["denominator"]
+                or a.quote not in question
+                or len(a.quote) > 200
+                or not re.search(rf"\b{a.failures}\b.*?\b{a.adjudicated}\b", a.quote)
+            ):
+                raise ValueError("Invalid pending audit or unquoted counts")
+            d = e.deliveries[selected[0].delivery_id]
+            if sum(all(e.deliveries[k][f] == d[f] for f in ("scope_id", "ad_id")) for k in expected) != 1:
+                raise ValueError("Audit requires an isolated cohort")
+        if self.portfolio:
+            options = self.portfolio.options
+            names = {x.name for x in options}
+            if (
+                not options
+                or len(names) != len(options)
+                or e.request["objective"] != "max_confirmed_outcomes"
+            ):
+                raise ValueError("Expected distinct fixed volume options")
+            cap = self.portfolio.market_cap_pct
+            # Do not let a missing or swapped local ceiling loosen a signed rule.
+            explicit = re.search(
+                r"(\d+(?:\.\d+)?)%[^.!?%]{0,50}?(?:each|every|per)[ -](?:funded )?market\b",
+                question,
+                re.IGNORECASE,
+            )
+            if explicit and (cap is None or Decimal(cap) != Decimal(explicit[1])):
+                raise ValueError("Missing or incorrect per-market ceiling")
+            if cap is not None and (
+                not 0 <= Decimal(cap) <= 100 or not re.search(rf"(?<![\d.]){re.escape(cap)}%", question)
+            ):
+                raise ValueError("Unquoted market cap")
+            for option in options:
+                q = option.quote
+                if (
+                    not option.legs
+                    or not option.name
+                    or option.name not in q
+                    or q not in question
+                    or len(q) > 500
+                    or set(option.conflicts) - (names - {option.name})
+                ):
+                    raise ValueError("Invalid option quote or conflicts")
+                prices = [cents(v) for v in re.findall(r"\$(\d+(?:\.\d+)?)", q)]
+                if sorted(prices) != sorted(cents(leg.price_usd) for leg in option.legs):
+                    raise ValueError("Quote each fixed price exactly once")
+                for leg in option.legs:
+                    if leg.delivery_id not in expected:
+                        raise ValueError("Ineligible forecast")
+                    d = e.deliveries[leg.delivery_id]
+                    if (
+                        not leg.denominator
+                        or leg.numerator > leg.denominator
+                        or cents(leg.price_usd) <= 0
+                        or not re.search(rf"\b{re.escape(d['ad_id'])}\b", q)
+                        or e.scopes[d["scope_id"]]["region"] not in q
+                        or any(
+                            not re.search(rf"\b{v}\b", q)
+                            for v in (leg.outcomes, leg.numerator, leg.denominator)
+                        )
+                    ):
+                        raise ValueError("Invalid forecast counts, placement or price")
         if self.test:
             t = self.test
             if not t.source_ids or set(t.source_ids) - e.sources.keys() or t.daily_per_arm == 0:

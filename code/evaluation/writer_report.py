@@ -9,7 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from contract import validate
-from evidence import Catalog
+from evidence import Catalog, requests
 from pilot import batches
 from solver import solve
 from spec import DecisionSpec
@@ -61,10 +61,11 @@ def audit(batch, path, traces):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("subset", choices=("samples", "pilot"))
+    parser.add_argument("subset", choices=("samples", "pilot", "scored"))
     parser.add_argument("csv", type=Path)
     parser.add_argument("traces", type=Path)
     args = parser.parse_args()
-    report = audit(batches()[int(args.subset == "pilot")], args.csv, args.traces)
+    batch = requests() if args.subset == "scored" else batches()[int(args.subset == "pilot")]
+    report = audit(batch, args.csv, args.traces)
     print(json.dumps(report, indent=2))
     raise SystemExit(bool(report["unmatched"]))
