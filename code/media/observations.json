@@ -1,0 +1,3201 @@
+{
+  "assets": {
+    "05e4be2f1dbec68878f5411224639ada6a65303067f853fdf3c183b93ec07953": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 635,
+            "prompt_tokens": 435,
+            "total_tokens": 1070
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Plain light gray background",
+        "cta": "",
+        "objects": "Red phone case with triple camera cutout, ring on right hand, wristwatch with brown strap on left wrist",
+        "people": "Woman with dark hair in black blazer and dark top and trousers, looking down, holding a phone in her right hand",
+        "segments": [],
+        "visible_text": ""
+      },
+      "sha256": "05e4be2f1dbec68878f5411224639ada6a65303067f853fdf3c183b93ec07953"
+    },
+    "08d02f11cb52ac9dce6da9fce9ba23812b932fb6633b96cbd634d91009188d23": {
+      "alignment": "ffmpeg-midpoints-v1",
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 4197,
+            "prompt_tokens": 1079,
+            "total_tokens": 5276
+          }
+        }
+      ],
+      "mode": "video",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Indoor interior behind the woman; blurred outdoor trees and sky behind the hand; coffee close-up filling the frame",
+        "cta": "Download the app and join",
+        "objects": "Green iced Starbucks drink in a clear plastic cup with lid, smartphone, keys, coffee surface, pickup time app UI",
+        "people": "A smiling woman with reddish hair; a person's hand with green nail polish holding a phone",
+        "segments": [
+          {
+            "end_ms": 1247,
+            "on_screen": "Smiling woman with reddish hair in a dark green mesh sweater holds a green iced Starbucks drink in a clear plastic cup toward the camera indoors; top text reads 'STARBUCKS REWARDS' and '[FUNKY MUSIC]'.",
+            "start_ms": 0
+          },
+          {
+            "end_ms": 2033,
+            "on_screen": "Same woman holding the green Starbucks drink, smiling; large white text appears: 'Coffee break? We've got you.'; top text 'STARBUCKS REWARDS' and '[FUNKY MUSIC]' remains.",
+            "start_ms": 1247
+          },
+          {
+            "end_ms": 2768,
+            "on_screen": "Close-up of a hand with green nail polish in a denim jacket holding a light-colored smartphone and keys outdoors against blurred trees and sky; top text 'STARBUCKS REWARDS' and '[FUNKY MUSIC]'.",
+            "start_ms": 2033
+          },
+          {
+            "end_ms": 3000,
+            "on_screen": "Same hand holding smartphone and keys outdoors; white text appears: 'Order ahead in the app'; top text 'STARBUCKS REWARDS' and '[FUNKY MUSIC]' remains.",
+            "start_ms": 2768
+          },
+          {
+            "checked_ms": [
+              3100,
+              3550,
+              3950
+            ],
+            "end_ms": 4000,
+            "on_screen": "Same hand holding smartphone and keys outdoors with full headline 'Order ahead in the app' visible; top text 'STARBUCKS REWARDS' and '[FUNKY MUSIC]' remains.",
+            "start_ms": 3000
+          },
+          {
+            "end_ms": 4033,
+            "on_screen": "Coffee close-up with headline 'Pick the time that works for you' and app UI appearing below: 'Pickup time' and a green bar reading '3-6 mins or schedule'.",
+            "start_ms": 4000
+          },
+          {
+            "end_ms": 7102,
+            "on_screen": "Coffee close-up background with headline 'Pick the time that works for you', 'Pickup time', green bar '3-6 mins or schedule', and a white dropdown showing 'ASAP in 3-6 mins', '11:10-11:15', and '11:15-11:20'.",
+            "start_ms": 4033
+          },
+          {
+            "end_ms": 7800,
+            "on_screen": "Coffee close-up with the pickup time UI and headline fading out as the scene transitions; top text 'STARBUCKS REWARDS' and '[FUNKY MUSIC]' remains.",
+            "start_ms": 7102
+          },
+          {
+            "end_ms": 10005,
+            "on_screen": "Coffee close-up background with large white text 'Download the app and join' and small print 'At participating stores. Restrictions apply. See Starbucks.com/rewards/terms for details.'; top text 'STARBUCKS REWARDS' and '[FUNKY MUSIC]'.",
+            "start_ms": 7800
+          }
+        ],
+        "visible_text": "STARBUCKS REWARDS [FUNKY MUSIC] Coffee break? We've got you. Order ahead in the app Pick the time that works for you Pickup time 3-6 mins or schedule ASAP in 3-6 mins 11:10-11:15 11:15-11:20 Download the app and join At participating stores. Restrictions apply. See Starbucks.com/rewards/terms for details."
+      },
+      "sha256": "08d02f11cb52ac9dce6da9fce9ba23812b932fb6633b96cbd634d91009188d23"
+    },
+    "091501a2a5173d7235facd65a23b7415700d96cecfc9ac07d485c5f61906bca5": {
+      "alignment": "ffmpeg-midpoints-v1",
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 2774,
+            "prompt_tokens": 4788,
+            "total_tokens": 7562
+          }
+        }
+      ],
+      "mode": "video",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Suburban street with trees, houses and mountains under blue sky; hotel bedroom with white bed; outdoor event area with tents, fences and crowds",
+        "cta": "",
+        "objects": "Black running vest, smartphones, blue earbud case and earbuds, Pioneer DJ controller, JBL cap, orange JBL listening stations, boxes of colorful keychain rings and charms",
+        "people": "Two women in athletic wear, one in a mauve set with hair in a bun wearing a black running vest, one in a black zip-up set; additional runners, event crowd and a DJ",
+        "segments": [
+          {
+            "end_ms": 400,
+            "on_screen": "Woman in mauve athletic set and black running vest outdoors on a street turning toward camera; overlay text 'Signed up for a 5K with my runner sister... accidentally joined training camp'",
+            "start_ms": 0
+          },
+          {
+            "end_ms": 1679,
+            "on_screen": "Woman in mauve set walking and talking outdoors holding a phone, gesturing with hands; same overlay text visible, trees and houses in background",
+            "start_ms": 400
+          },
+          {
+            "end_ms": 3239,
+            "on_screen": "Woman in mauve set continuing to walk and talk on street with yellow-leaf trees behind her; overlay text 'Signed up for a 5K with my runner sister... accidentally joined training camp' remains",
+            "start_ms": 1679
+          },
+          {
+            "end_ms": 4400,
+            "on_screen": "Two women indoors in a hotel room smiling at camera, woman in mauve holding a phone, woman in black zip-up beside her in front of a white bed",
+            "start_ms": 3239
+          },
+          {
+            "end_ms": 7300,
+            "on_screen": "Woman in black in foreground speaking with hands clasped, woman in mauve in background near bed and wooden doors looking at phone",
+            "start_ms": 4400
+          },
+          {
+            "end_ms": 10200,
+            "on_screen": "Woman in black gesturing and speaking to camera, woman in mauve in background raising one arm and holding phone, then waving",
+            "start_ms": 7300
+          },
+          {
+            "end_ms": 13783,
+            "on_screen": "Woman in mauve indoors lifting and putting on a black running vest over her set; overlay text '...her two seconds later'",
+            "start_ms": 10200
+          },
+          {
+            "end_ms": 17366,
+            "on_screen": "Woman in mauve adjusting the running vest straps and posing with sunglasses on her head, head tilted back",
+            "start_ms": 13783
+          },
+          {
+            "end_ms": 20950,
+            "on_screen": "Both women indoors holding a phone and a small blue earbud case, talking and gesturing toward camera",
+            "start_ms": 17366
+          },
+          {
+            "end_ms": 24533,
+            "on_screen": "Both women putting in earbuds, smiling, dancing and posing; woman in black holds the blue case near her ear",
+            "start_ms": 20950
+          },
+          {
+            "end_ms": 28116,
+            "on_screen": "Outdoor event with DJ hands on a Pioneer DJ controller labeled 'BREAKAWAY', red JBL tent and crowd, intercut with the two women running selfie on a street",
+            "start_ms": 24533
+          },
+          {
+            "end_ms": 31700,
+            "on_screen": "Runners crossing a street intersection under traffic lights, woman in black running holding a cup, selfie running shots with mountains and blue sky",
+            "start_ms": 28116
+          },
+          {
+            "end_ms": 33011,
+            "on_screen": "Side profile of woman in mauve with vest and blue earbud running, woman in black running selfie under bright sun on pavement",
+            "start_ms": 31700
+          },
+          {
+            "end_ms": 34610,
+            "on_screen": "Point-of-view sidewalk with a small dog on leash, both women running selfie smiling on a tree-lined street",
+            "start_ms": 33011
+          },
+          {
+            "end_ms": 35800,
+            "on_screen": "Shadows of two runners on pavement, woman in black at finish area giving two thumbs up near a tent with 'SALTY' text",
+            "start_ms": 34610
+          },
+          {
+            "end_ms": 39427,
+            "on_screen": "Woman in black bent over smiling at finish area, woman in mauve in vest giving a high five toward camera amid crowd",
+            "start_ms": 35800
+          },
+          {
+            "end_ms": 43055,
+            "on_screen": "Event crowd, DJ controller with white 'JBL' cap beside it, woman at orange JBL station with text 'HEAR YOUR WORLD OR HEAR YOUR SOUND'",
+            "start_ms": 39427
+          },
+          {
+            "end_ms": 46683,
+            "on_screen": "Two women taking a selfie smiling in a crowd, table with white and orange boxes filled with colorful keychain rings and charms",
+            "start_ms": 43055
+          },
+          {
+            "end_ms": 50311,
+            "on_screen": "Hands selecting small charms from compartment boxes, holding a finished keychain with a red shoe charm; 'JBL' sign in background",
+            "start_ms": 46683
+          },
+          {
+            "end_ms": 53939,
+            "on_screen": "Crowd gathered under tents and a metal frame at the outdoor event, two women laughing in a selfie in the foreground with a red JBL tent behind",
+            "start_ms": 50311
+          }
+        ],
+        "visible_text": "Signed up for a 5K with my runner sister... accidentally joined training camp ...her two seconds later JBL HEAR YOUR WORLD OR HEAR YOUR SOUND Pioneer DJ BREAKAWAY SALTY"
+      },
+      "sha256": "091501a2a5173d7235facd65a23b7415700d96cecfc9ac07d485c5f61906bca5"
+    },
+    "0bb5980ebb8ecd6ab90d6a18b0fa9778d97421cef638836192f6cf65fda084e6": {
+      "alignment": "ffmpeg-midpoints-v1",
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 2779,
+            "prompt_tokens": 4404,
+            "total_tokens": 7183
+          }
+        }
+      ],
+      "mode": "video",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Plain white studio background",
+        "cta": "",
+        "objects": "Maroon, black, beige, and navy phone cases with camera cutouts, side buttons, bottom circular details, kickstand bar, blue circular grip accessory, and lanyard loop",
+        "people": "",
+        "segments": [
+          {
+            "end_ms": 2067,
+            "on_screen": "Black screen transitions to a dark maroon vertical phone case edge with powder particles dispersing against a dark background.",
+            "start_ms": 0
+          },
+          {
+            "end_ms": 5367,
+            "on_screen": "Back view of a maroon phone case centered on white background, powder dissipating around edges, rectangular camera cutout at top, three circular details and a logo circle at bottom.",
+            "start_ms": 2067
+          },
+          {
+            "end_ms": 9055,
+            "on_screen": "Close-up of maroon case camera area showing three lenses and side button, then close-up of navy case bottom corner showing two textured circles and a logo circle.",
+            "start_ms": 5367
+          },
+          {
+            "end_ms": 12744,
+            "on_screen": "Side profile of maroon case showing thickness and button, then side-by-side beige and navy cases showing side buttons against white background.",
+            "start_ms": 9055
+          },
+          {
+            "end_ms": 16433,
+            "on_screen": "Stacked bottom edges of black, navy, beige, and maroon cases each showing three circles and logo, then angled close-ups of black and maroon case corners with logo circles.",
+            "start_ms": 12744
+          },
+          {
+            "end_ms": 20122,
+            "on_screen": "Four cases in maroon, black, beige, and navy shown from side with 'Daily Objects' text on edges, then stacked camera modules of multiple cases.",
+            "start_ms": 16433
+          },
+          {
+            "end_ms": 23811,
+            "on_screen": "Stacked camera lenses of layered cases, then a fanned pile of maroon and black cases with a black case on top showing phone cameras and bottom circles.",
+            "start_ms": 20122
+          },
+          {
+            "end_ms": 27500,
+            "on_screen": "Black phone case with visible cameras centered over a swirling maroon and black circular background, then side view of beige case with 'Daily Objects' text and phone screen edge.",
+            "start_ms": 23811
+          },
+          {
+            "end_ms": 31188,
+            "on_screen": "Beige case back with grey rectangular panel and logo circle, then maroon case bottom with a grey kickstand bar unfolding.",
+            "start_ms": 27500
+          },
+          {
+            "end_ms": 34877,
+            "on_screen": "Maroon case with horizontal grey bar with logo at bottom, then dark case with blue circular accessory showing 'Daily Objects' text.",
+            "start_ms": 31188
+          },
+          {
+            "end_ms": 38566,
+            "on_screen": "Dark phone case with blue circular grip accessory labeled 'Daily Objects', then close-up of blue lanyard loop attached at case bottom corner with logo.",
+            "start_ms": 34877
+          },
+          {
+            "end_ms": 42255,
+            "on_screen": "Four cases arranged in cross and star formations showing side 'Daily Objects' text, corners meeting at center, then cases radiating outward in a circle.",
+            "start_ms": 38566
+          },
+          {
+            "end_ms": 45944,
+            "on_screen": "Multiple cases fanned in an arc showing backs and camera cutouts in maroon, beige, navy, and black, then bottom corners forming a circular frame on white background.",
+            "start_ms": 42255
+          },
+          {
+            "end_ms": 49633,
+            "on_screen": "Plain white background with centered text 'Stack Leatherette Phone Cases •' appearing.",
+            "start_ms": 45944
+          }
+        ],
+        "visible_text": "Daily Objects; Stack Leatherette Phone Cases •"
+      },
+      "sha256": "0bb5980ebb8ecd6ab90d6a18b0fa9778d97421cef638836192f6cf65fda084e6"
+    },
+    "0c838cfe50bb1b91dac4d6ae4e04742eea47e40449b3be613cec1e03a90a22b6": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 1114,
+            "prompt_tokens": 435,
+            "total_tokens": 1549
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Bar interior with wood paneling and shelves of glasses behind the counter; plain white background around the photo and text.",
+        "cta": "Switch to Square and get paid faster.",
+        "objects": "Tablet POS terminal on a stand, card reader on a wooden counter, beer taps, stacked drinking glasses, and a glass with red liquid.",
+        "people": "A red-haired woman with glasses behind a counter smiling at two women with long brown hair in the foreground; a partial person in a plaid shirt at upper right holding a glass.",
+        "segments": [],
+        "visible_text": "Square Switch to Square and get paid faster."
+      },
+      "sha256": "0c838cfe50bb1b91dac4d6ae4e04742eea47e40449b3be613cec1e03a90a22b6"
+    },
+    "0d227245fcc86225e28241b211894a9f5a5676819dad57b005e7756cc2893983": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 1032,
+            "prompt_tokens": 435,
+            "total_tokens": 1467
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Plain light gray background",
+        "cta": "",
+        "objects": "Two smartphones in dark blue leatherette cases, one showing a rear triple-camera module",
+        "people": "",
+        "segments": [],
+        "visible_text": "Simply Timeless A Refined Silhouette of Rich Leatherette."
+      },
+      "sha256": "0d227245fcc86225e28241b211894a9f5a5676819dad57b005e7756cc2893983"
+    },
+    "0f208dc3891e03ea92f3716ff3e1435044383fc7f8a93c04929cf004a8ba8824": {
+      "alignment": "ffmpeg-midpoints-v1",
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 3075,
+            "prompt_tokens": 1049,
+            "total_tokens": 4124
+          }
+        }
+      ],
+      "mode": "video",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Solid purple textured background with white snow dots and a dashed border",
+        "cta": "Search Cadbury Secret Santa",
+        "objects": "White circular snow dots",
+        "people": "Illustrated Santa Claus face with red hat, white beard and moustache, red-gloved finger held to lips",
+        "segments": [
+          {
+            "end_ms": 1168,
+            "on_screen": "Purple background with white snow dots and dashed border; centered text 'Cadbury Secret Santa' and 'Search Cadbury Secret Santa' with small print 'UK 18+ Ends 20/12/2025. Daily redemption cap applies. Scan QR code. Max 1 bar p/mobile number. Visit www.cadbury.co.uk/terms-and-conditions for full T&Cs + privacy notice.' No headline or Santa visible.",
+            "start_ms": 0
+          },
+          {
+            "end_ms": 1200,
+            "on_screen": "Purple background with white snow dots and dashed border; faint headline 'Send a free gift secretly to someone special.' appears above 'Cadbury Secret Santa' logo and 'Search Cadbury Secret Santa' text with small print below.",
+            "start_ms": 1168
+          },
+          {
+            "end_ms": 4000,
+            "on_screen": "Purple background with white snow dots and dashed border; white headline 'Send a free gift secretly to someone special.' at top, illustrated Santa Claus face partially visible entering from right edge, 'Cadbury Secret Santa' logo, 'Search Cadbury Secret Santa' and small print below.",
+            "start_ms": 1200
+          },
+          {
+            "end_ms": 4240,
+            "on_screen": "Illustrated Santa Claus face moves from right edge toward center below the headline 'Send a free gift secretly to someone special.' on purple snow-dot background with 'Cadbury Secret Santa' logo, 'Search Cadbury Secret Santa' and small print visible.",
+            "start_ms": 4000
+          },
+          {
+            "end_ms": 7122,
+            "on_screen": "Illustrated Santa Claus face centered below headline 'Send a free gift secretly to someone special.', wearing red hat, white beard and moustache, red-gloved finger held to lips; purple background with white snow dots, dashed border, 'Cadbury Secret Santa' logo, 'Search Cadbury Secret Santa' and small print below.",
+            "start_ms": 4240
+          },
+          {
+            "end_ms": 10005,
+            "on_screen": "Static centered illustrated Santa Claus face in shh pose below headline 'Send a free gift secretly to someone special.' with brief headline text overlap/glitch then stable; purple background with white snow dots, dashed border, 'Cadbury Secret Santa' logo, 'Search Cadbury Secret Santa' and small print visible.",
+            "start_ms": 7122
+          }
+        ],
+        "visible_text": "Send a free gift secretly to someone special. Cadbury Secret Santa Search Cadbury Secret Santa UK 18+ Ends 20/12/2025. Daily redemption cap applies. Scan QR code. Max 1 bar p/mobile number. Visit www.cadbury.co.uk/terms-and-conditions for full T&Cs + privacy notice."
+      },
+      "sha256": "0f208dc3891e03ea92f3716ff3e1435044383fc7f8a93c04929cf004a8ba8824"
+    },
+    "10992cfb1827925cf34289d6e01a79e6822657451ac396ec366e75e441a21367": {
+      "alignment": "ffmpeg-midpoints-v1",
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 3064,
+            "prompt_tokens": 1685,
+            "total_tokens": 4749
+          }
+        }
+      ],
+      "mode": "video",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Indoor room with a chalkboard with faint diagrams, framed pictures on the wall, and a green plant",
+        "cta": "",
+        "objects": "Dark laptop on a wooden table in front of the man",
+        "people": "One man with dark curly hair wearing a dark navy sweater, seated and speaking",
+        "segments": [
+          {
+            "end_ms": 960,
+            "on_screen": "Wide shot of the man seated behind a dark laptop on a wooden table, looking down and to the side with mouth open speaking, chalkboard and framed pictures in the background",
+            "start_ms": 0
+          },
+          {
+            "end_ms": 2131,
+            "on_screen": "Wide shot continues, man looking down toward the laptop while speaking, mouth moving",
+            "start_ms": 960
+          },
+          {
+            "end_ms": 3000,
+            "on_screen": "Wide shot continues, man looking forward with mouth open speaking",
+            "start_ms": 2131
+          },
+          {
+            "end_ms": 3712,
+            "on_screen": "Wide shot continues, man with eyes partially closed and mouth open speaking",
+            "start_ms": 3000
+          },
+          {
+            "end_ms": 6986,
+            "on_screen": "Close-up of the man's head and shoulders, looking down and to the side while speaking, framed picture visible in the background",
+            "start_ms": 3712
+          },
+          {
+            "end_ms": 10260,
+            "on_screen": "Close-up continues, man looking to the side and forward while speaking and gesturing with his hands",
+            "start_ms": 6986
+          },
+          {
+            "end_ms": 13481,
+            "on_screen": "Wide shot returns, man gesturing with both hands raised while speaking, laptop in the foreground on the table",
+            "start_ms": 10260
+          },
+          {
+            "end_ms": 16703,
+            "on_screen": "Wide shot continues, man gesturing with one hand and looking to the side and forward while speaking",
+            "start_ms": 13481
+          },
+          {
+            "end_ms": 19924,
+            "on_screen": "Close-up returns, man looking down and forward while speaking and gesturing with his hands near his chest",
+            "start_ms": 16703
+          },
+          {
+            "end_ms": 23146,
+            "on_screen": "Close-up continues, man in profile looking to the side with mouth open speaking",
+            "start_ms": 19924
+          },
+          {
+            "end_ms": 26368,
+            "on_screen": "Cut to a plain white background, a black geometric cube logo appears in the center, followed by the readable text CURSOR beside it",
+            "start_ms": 23146
+          }
+        ],
+        "visible_text": "CURSOR"
+      },
+      "sha256": "10992cfb1827925cf34289d6e01a79e6822657451ac396ec366e75e441a21367"
+    },
+    "10b79cc11851e39309cf8db67df3abeb926e9064dc9c4115307782921ade4d91": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 1599,
+            "prompt_tokens": 519,
+            "total_tokens": 2118
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Blue background with embossed holiday pattern",
+        "cta": "",
+        "objects": "Black smartwatch with black strap on a yellow price tag shape; two yellow hanging ornaments at top right",
+        "people": "",
+        "segments": [],
+        "visible_text": "Save $250 FENIX 100% 3428 52 10 10 2.5k 8083 1019 82 AUG DEC 38 01 S M T W T F S"
+      },
+      "sha256": "10b79cc11851e39309cf8db67df3abeb926e9064dc9c4115307782921ade4d91"
+    },
+    "116610e31f2f5d22c3b6e6781e068460926638439a6e620c106fab9414bb4299": {
+      "alignment": "ffmpeg-midpoints-v1",
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 2740,
+            "prompt_tokens": 1378,
+            "total_tokens": 4118
+          }
+        }
+      ],
+      "mode": "video",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Interior of a subway train and a subway station platform",
+        "cta": "",
+        "objects": "HERSHEY'S Creme Bars, black shoulder bag, subway poles, handrails, and seats",
+        "people": "Blonde woman in yellow top and glasses; other subway passengers including a dark-haired woman in a leather jacket, a woman in a white top with a studded belt, a seated woman with long brown hair, a bald bearded man with glasses, and a woman with long dark curly hair in a blue top and leather jacket, dancing and reacting",
+        "segments": [
+          {
+            "end_ms": 1000,
+            "on_screen": "Blonde woman in a yellow top stands in a subway train holding a HERSHEY'S bar near her black bag and looks toward the camera.",
+            "start_ms": 0
+          },
+          {
+            "end_ms": 2219,
+            "on_screen": "The blonde woman holds up a HERSHEY'S bar and smiles at the camera in the subway train.",
+            "start_ms": 1000
+          },
+          {
+            "end_ms": 2544,
+            "on_screen": "Extreme close-up of the blonde woman biting the HERSHEY'S chocolate bar.",
+            "start_ms": 2219
+          },
+          {
+            "end_ms": 3100,
+            "on_screen": "The blonde woman dances in the subway aisle holding the bar, flipping her hair as passengers move in the background.",
+            "start_ms": 2544
+          },
+          {
+            "end_ms": 6006,
+            "on_screen": "Other passengers dance in the train, including a dark-haired woman in a leather jacket and a woman in a white top with a studded belt holding an overhead rail, with a low-angle view of dancing in the aisle.",
+            "start_ms": 3100
+          },
+          {
+            "end_ms": 9009,
+            "on_screen": "A seated woman gestures beside a bald bearded man with glasses who holds a HERSHEY'S bar and makes a hand gesture.",
+            "start_ms": 6006
+          },
+          {
+            "end_ms": 12013,
+            "on_screen": "A woman appears upside down dancing, followed by a woman with long dark curly hair in a blue top and leather jacket on a station platform pointing upward and smiling.",
+            "start_ms": 9009
+          },
+          {
+            "end_ms": 15017,
+            "on_screen": "End card with two hands holding HERSHEY'S bars on either side of the readable text 'NEW HERSHEY'S Creme Bars' over a blurred subway background.",
+            "start_ms": 12013
+          }
+        ],
+        "visible_text": "HERSHEY'S NEW HERSHEY'S Creme Bars"
+      },
+      "sha256": "116610e31f2f5d22c3b6e6781e068460926638439a6e620c106fab9414bb4299"
+    },
+    "12af1ba85ebe371b4356165a317805f5e7af113a23e1a01d10037cc26efc2a16": {
+      "alignment": "ffmpeg-midpoints-v1",
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 2948,
+            "prompt_tokens": 1402,
+            "total_tokens": 4350
+          }
+        }
+      ],
+      "mode": "video",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Dark purple wall outside; interior sorting shelves with purple boxes and festive lights inside the window",
+        "cta": "Send a free gift secretly; Look out for posters where you live",
+        "objects": "Purple postal service window with fairy lights and garland, purple handheld signs, shelves with purple boxes, Christmas tree with lights",
+        "people": "One adult man with a beard wearing a purple shirt, grey vest and tie",
+        "segments": [
+          {
+            "end_ms": 1080,
+            "on_screen": "Closed purple window blind with 'Cadbury Secret Santa' text, top sign reading 'Cadbury Secret Santa Postal Service' with Santa face, fairy lights around frame, small legal text at bottom, no people visible.",
+            "start_ms": 0
+          },
+          {
+            "end_ms": 4470,
+            "on_screen": "Blind lifts revealing a man behind the window who raises his hand, then holds a purple sign reading 'Send a free gift secretly' and speaks to camera; shelves with purple boxes and a lit Christmas tree visible behind him.",
+            "start_ms": 1080
+          },
+          {
+            "end_ms": 7860,
+            "on_screen": "Man continues holding the 'Send a free gift secretly' sign, then turns to his right away from camera to retrieve another sign from the shelves.",
+            "start_ms": 4470
+          },
+          {
+            "end_ms": 11439,
+            "on_screen": "Man turns back to camera holding a purple sign reading 'Look out for posters where you live' and speaks while smiling.",
+            "start_ms": 7860
+          },
+          {
+            "end_ms": 15019,
+            "on_screen": "Man lowers the sign, raises his hand in a wave, and the purple blind lowers to close the window, ending on the 'Cadbury Secret Santa' blind and 'Cadbury Secret Santa Postal Service' top sign.",
+            "start_ms": 11439
+          }
+        ],
+        "visible_text": "Cadbury Secret Santa Postal Service; Cadbury Secret Santa; Send a free gift secretly; Look out for posters where you live; UK 18+. Ends 20/12/2026. Daily redemption cap applies. Scan QR code. Max 1 bar per mobile number. Visit www.cadbury.co.uk/terms-and-conditions for full T&Cs + privacy notice."
+      },
+      "sha256": "12af1ba85ebe371b4356165a317805f5e7af113a23e1a01d10037cc26efc2a16"
+    },
+    "18910fcb79c79eca313bab5e580bede1938df2591dd472538624b541a3bcfc86": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 633,
+            "prompt_tokens": 330,
+            "total_tokens": 963
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Plain light gray wall and floor in an indoor room",
+        "cta": "",
+        "objects": "Power drill, white dresser, lamp, colorful toy blocks",
+        "people": "Adult woman in red cardigan holding a power drill; young child sitting on floor playing with toys",
+        "segments": [],
+        "visible_text": "Anchoring furniture keeps homes safer"
+      },
+      "sha256": "18910fcb79c79eca313bab5e580bede1938df2591dd472538624b541a3bcfc86"
+    },
+    "2145ea5529d66cbf3c6d379bce3a999bf2058770bc6fcc5f65af4a89907e27b4": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 531,
+            "prompt_tokens": 344,
+            "total_tokens": 875
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "White",
+        "cta": "",
+        "objects": "Red short-sleeved top with gold embroidery, white skirt with red and gold border and red tassels, folded white cloth with gold border",
+        "people": "",
+        "segments": [],
+        "visible_text": "s-10022669"
+      },
+      "sha256": "2145ea5529d66cbf3c6d379bce3a999bf2058770bc6fcc5f65af4a89907e27b4"
+    },
+    "24dcb1dc7c3a13ee9bc232efc0e5181a6590c9436124182ac2cc628a6a5a3317": {
+      "alignment": "ffmpeg-midpoints-v1",
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 3008,
+            "prompt_tokens": 2797,
+            "total_tokens": 5805
+          }
+        }
+      ],
+      "mode": "video",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Red borders with white snowflakes at top and bottom throughout; indoor living room, snowy outdoor and night dollhouse scenes",
+        "cta": "",
+        "objects": "Calico Critters dollhouse with red roofs and hinged furnished interior, small animal figures including rabbits, koala, elephant, deer, cats and dog, wrapped gift boxes, miniature Christmas tree with tinsel, miniature black piano with sheet music, yellow toy, product box",
+        "people": "A young girl with long dark hair and a white headband wearing a white cardigan over a plaid dress; her hands move the toy figures",
+        "segments": [
+          {
+            "end_ms": 3080,
+            "on_screen": "Blurred then focusing toy dollhouse with red roof on a table, framed by red snowflake borders with 'Calico Critters®' at top; indoor living room background with star wall decor and window.",
+            "start_ms": 0
+          },
+          {
+            "end_ms": 5120,
+            "on_screen": "Child's hands open the hinged dollhouse to reveal furnished interior rooms with small animal figures; red snowflake borders and 'Calico Critters®' overlay remain.",
+            "start_ms": 3080
+          },
+          {
+            "end_ms": 8676,
+            "on_screen": "Girl plays beside the fully open dollhouse with multiple rooms, stairs and animal figures; a small rabbit figure in a red dress is in the foreground; text overlay 'Each set sold separately.' and 'Calico Critters®' at top.",
+            "start_ms": 5120
+          },
+          {
+            "end_ms": 12233,
+            "on_screen": "Close-ups of animal figures: koala on a yellow toy pushed by a white animal, a lit wall lamp by a door with 'Batteries not included.' text, and two rabbit figures in dresses facing each other; 'Calico Critters®' overlay.",
+            "start_ms": 8676
+          },
+          {
+            "end_ms": 15789,
+            "on_screen": "Group of small animal figures holding wrapped gifts outdoors in snow, then indoors carrying gifts toward a miniature Christmas tree; 'Calico Critters®' overlay.",
+            "start_ms": 12233
+          },
+          {
+            "end_ms": 19346,
+            "on_screen": "Animal figures gathered around a Christmas tree and black miniature piano; a human hand holds a rabbit in a red polka-dot dress in front of piano sheet music while other figures watch; 'Calico Critters®' overlay.",
+            "start_ms": 15789
+          },
+          {
+            "end_ms": 22902,
+            "on_screen": "Group of animal figures posed around the Christmas tree indoors, then wide night shot of the open snow-covered dollhouse filled with figures and tree under a starry sky; 'Calico Critters®' overlay.",
+            "start_ms": 19346
+          },
+          {
+            "end_ms": 26459,
+            "on_screen": "Two rabbit figures look out a window at a night moon and shooting stars with text 'Dramatization used for advertising purpose.'; then a young girl holds up a small rabbit figure in a red dress and smiles; 'Calico Critters®' overlay.",
+            "start_ms": 22902
+          },
+          {
+            "end_ms": 30016,
+            "on_screen": "Product box for the dollhouse centered against blurred lights, with oval text 'Red Roof Country Home Gift Set~Secret Attic Playroom~ Ensemble cadeau Maison de campagne au toit rouge ~ Salle de jeux secrète du grenier ~', green 'EPOCH' label, and 'Calico Critters®' overlay in red snowflake borders.",
+            "start_ms": 26459
+          }
+        ],
+        "visible_text": "Calico Critters® Each set sold separately. Batteries not included. Dramatization used for advertising purpose. Red Roof Country Home Gift Set~Secret Attic Playroom~ Ensemble cadeau Maison de campagne au toit rouge ~ Salle de jeux secrète du grenier ~ EPOCH"
+      },
+      "sha256": "24dcb1dc7c3a13ee9bc232efc0e5181a6590c9436124182ac2cc628a6a5a3317"
+    },
+    "2ac05aa5357c7cbc24c51e39e489ca95f87fa4299b39242773f5fce6fa94cf84": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 1216,
+            "prompt_tokens": 435,
+            "total_tokens": 1651
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Light blue upper background and dark blue lower background with pink, purple, and orange circular ice cream icons",
+        "cta": "",
+        "objects": "Amul ice-cream parlour storefront with glass facade, orange chairs, tables, ice cream icons, cloud graphics",
+        "people": "",
+        "segments": [],
+        "visible_text": "Amul\nReal Milk. Real Ice Cream.\nAmul अमूल\nIce-cream Parlour\nThe Taste of India\nReal Milk Real Ice-cream\nYOUR FAVOURITE FLAVOURS, NOW CLOSER TO YOU.\nPLOT NO.-29,GUTTA NO-170,MAHAVEER NAGAR CIDCO WALUJ MAHANAGAR ,SAMBHAJINAGAR,MAHARASHTRA-431136"
+      },
+      "sha256": "2ac05aa5357c7cbc24c51e39e489ca95f87fa4299b39242773f5fce6fa94cf84"
+    },
+    "46610e58607f57a96862153b7f4da939d22b9127288c64ecdc7800546e414e4d": {
+      "alignment": "ffmpeg-midpoints-v1",
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 1930,
+            "prompt_tokens": 685,
+            "total_tokens": 2615
+          }
+        }
+      ],
+      "mode": "video",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Plain white background",
+        "cta": "",
+        "objects": "Two dancing reindeer, a light reindeer with a pink striped scarf, Red Bull cans, a pink sleigh, musical notes, string lights",
+        "people": "Illustrated girl with braided hair, red antler headband and red jacket, and boy with brown hair in yellow sweater and blue pants holding a can, dancing; later a person in a blue hoodie",
+        "segments": [
+          {
+            "end_ms": 2680,
+            "on_screen": "Illustrated girl with red antler headband and red jacket and boy in yellow sweater holding a can dance with two reindeer under string lights amid musical notes.",
+            "start_ms": 0
+          },
+          {
+            "end_ms": 4260,
+            "on_screen": "Back view of a light reindeer wearing a pink striped scarf dancing near a person in a blue hoodie holding a can; the reindeer holds a Red Bull can as text 'Red Bull gives' appears.",
+            "start_ms": 2680
+          },
+          {
+            "end_ms": 6016,
+            "on_screen": "A pink sleigh holds a silver and blue Red Bull can and a pink Red Bull can labeled 'THE PINK EDITION SUGARFREE Forest Fruits'; text below reads 'Red Bull gives you wiiings.'",
+            "start_ms": 4260
+          }
+        ],
+        "visible_text": "Red Bull gives you wiiings. Red Bull ZERO CALORIES THE PINK EDITION SUGARFREE Forest Fruits"
+      },
+      "sha256": "46610e58607f57a96862153b7f4da939d22b9127288c64ecdc7800546e414e4d"
+    },
+    "4b736c58689f025cc7bbd5288845167dfdccc734f601bd87d1fef7f49fd187a6": {
+      "alignment": "ffmpeg-midpoints-v1",
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 5550,
+            "prompt_tokens": 3866,
+            "total_tokens": 9416
+          }
+        }
+      ],
+      "mode": "video",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Airport terminal, night parking lot and car interior, restaurant, hotel room, outdoor 5K street course, nighttime music festival and JBL activation tent",
+        "cta": "TAP TO START",
+        "objects": "Blue JBL Soundgear Clips case and earbuds, suitcases, smartphone showing a music app, JBL photo kiosk screen, tray of metal charms and keychains, festival wristband, DJ mixer",
+        "people": "Two women, sisters, one with curly light-brown hair and one with dark hair in a bun, seen in casual, athletic and festival outfits; a man briefly visible at the airport",
+        "segments": [
+          {
+            "end_ms": 2433,
+            "on_screen": "Airport terminal: curly-haired woman in dark t-shirt and jeans runs toward camera smiling, then hugs dark-haired woman in white top. Overlay text: 'Being a long' 'not for the weak'.",
+            "start_ms": 0
+          },
+          {
+            "end_ms": 4367,
+            "on_screen": "Night travel montage: view from car window at airport, hand pulling olive suitcase, woman in cream jacket selfie smiling in parking lot with cars and lights. Overlay: 'actually be illegal' 'ask her to do'.",
+            "start_ms": 2433
+          },
+          {
+            "end_ms": 8237,
+            "on_screen": "Inside vehicle looking out window, two women laughing in car, restaurant table with menus and water glasses, hand holding small blue JBL Soundgear Clips case. Overlay: 'the most random' 'things with me and you already' 'know I'm bringing' 'Soundgear Clips because'.",
+            "start_ms": 4367
+          },
+          {
+            "end_ms": 12108,
+            "on_screen": "Woman in striped shirt posing in floral-wallpaper doorway with reversed 'OPEN' sign, woman in black athletic wear under tent clapping, selfie running outdoors on tree-lined road. Overlay: 'with the sis time' 'let's go to Salt Lake City' 'and do a 5K'.",
+            "start_ms": 8237
+          },
+          {
+            "end_ms": 15978,
+            "on_screen": "Hands fastening white festival wristband, woman dancing at night festival under green lights, hotel room where standing woman applies makeup to seated woman in green-yellow 'BRAZIL' crochet top. Overlay: 'music festival after' 'She also cooked' 'with this hairstyle'.",
+            "start_ms": 12108
+          },
+          {
+            "end_ms": 19849,
+            "on_screen": "Hotel room close-ups: women applying makeup and inserting blue earbuds, holding blue JBL case to ear, smartphone music app on orange-lit surface. Overlay: 'Should I do' 'stuff like this more?' 'I feel like I'm so basic' 'with my hair'.",
+            "start_ms": 15978
+          },
+          {
+            "end_ms": 23719,
+            "on_screen": "Night festival selfie of two women, JBL kiosk screen reading 'JBL' 'TAP TO START', photo booth screen showing the women with fireworks, tray of gold and silver charms. Overlay: 'But JBL actually' 'had an activation' 'at the festival' 'We literally just'.",
+            "start_ms": 19849
+          },
+          {
+            "end_ms": 27590,
+            "on_screen": "Woman adjusting hair with pink clip at night festival, wide festival stage with lights and crowd dancing, hotel room next day with both women in athletic wear holding blue case and wearing earbuds. Overlay: 'played and quite literally' 'danced the night away' 'And then the next day' 'it was the 5K'.",
+            "start_ms": 23719
+          },
+          {
+            "end_ms": 31460,
+            "on_screen": "Outdoor selfie in hoodie, hands on DJ mixer labeled 'BREAKAWAY', woman smiling under tent, crowd under red 'JBL' tent, women running on street. Overlay: 'I was terrified' 'because my sister is' 'really good' 'and I'm definitely'.",
+            "start_ms": 27590
+          },
+          {
+            "end_ms": 35331,
+            "on_screen": "5K street run: runners and dog crossing road, side view of woman running, close-up of blue earbud in ear with hand raised, woman bent over catching breath, high-five. Overlay: 'a beginner' 'but we were able' 'listen to our music' 'open sound technology' 'on these Soundgear Clips'.",
+            "start_ms": 31460
+          },
+          {
+            "end_ms": 39201,
+            "on_screen": "Hands selecting colorful charms from compartment tray and holding finished keychain, crowd under JBL tent, two women in athletic wear hugging and laughing outdoors. Overlay: 'on these Soundgear Clips' 'I'm obsessed with them' 'And then sadly' 'it was time' 'to say goodbye'.",
+            "start_ms": 35331
+          },
+          {
+            "end_ms": 43072,
+            "on_screen": "Airport terminal: person pulling suitcase through doorway, selfie hug between woman in cream jacket and woman in green sweatshirt in terminal corridor. Overlay: 'My fiance picked' 'me up from' 'the airport' 'I'm just grateful for'.",
+            "start_ms": 39201
+          }
+        ],
+        "visible_text": "Being a long not for the weak actually be illegal ask her to do the most random things with me and you already know I'm bringing Soundgear Clips because with the sis time let's go to Salt Lake City and do a 5K music festival after She also cooked with this hairstyle Should I do stuff like this more? I feel like I'm so basic with my hair But JBL actually had an activation at the festival We literally just played and quite literally danced the night away And then the next day it was the 5K I was terrified because my sister is really good and I'm definitely a beginner but we were able listen to our music open sound technology on these Soundgear Clips I'm obsessed with them And then sadly it was time to say goodbye My fiance picked me up from the airport I'm just grateful for JBL TAP TO START BRAZIL OPEN SALTY BREAKAWAY"
+      },
+      "sha256": "4b736c58689f025cc7bbd5288845167dfdccc734f601bd87d1fef7f49fd187a6"
+    },
+    "4d4ffa953653f0c338b81774ad1360b25f5186e9999007dd8874d0af227369c2": {
+      "alignment": "ffmpeg-midpoints-v1",
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 2906,
+            "prompt_tokens": 3156,
+            "total_tokens": 6062
+          }
+        }
+      ],
+      "mode": "video",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Indoor room with blue wave line artwork on wall, bookshelf with books and trailing plant, soft purple ambient light",
+        "cta": "Build one on Lovable.",
+        "objects": "Laptop showing Lovable and Atelier Hair Studio website, red smartphone, pointer stick, laptop keyboard",
+        "people": "One man with short light hair and freckles wearing a black t-shirt, speaking and gesturing to camera and holding a red phone",
+        "segments": [
+          {
+            "end_ms": 3433,
+            "on_screen": "Man in black t-shirt speaks to camera gesturing with hand; overlays read 'if you run a salon', 'half of your clients', 'are trying to', 'book appointments'; wave artwork and bookshelf behind him.",
+            "start_ms": 0
+          },
+          {
+            "end_ms": 6867,
+            "on_screen": "Man continues speaking to camera; overlays read 'after you've closed.', 'And by morning', 'they've already booked', 'somewhere else.'",
+            "start_ms": 3433
+          },
+          {
+            "end_ms": 8667,
+            "on_screen": "Laptop screen shows Atelier Hair Studio website with 'AI Booking Assistant' popup reading 'Welcome to Atelier Hair Studio. How can I help with your appointment?' and 'Book an appointment' button; overlay reads 'So I built this on Lovable.'",
+            "start_ms": 6867
+          },
+          {
+            "end_ms": 12376,
+            "on_screen": "Laptop shows Lovable prompt page 'Ready to build, Harrison?' with text requesting a booking assistant for a hair salon that answers WhatsApp, checks calendar and sends deposit link, listing Women's cut £45, Men's cut £25, Full colour from £85; pointer stick points at screen; overlays read 'I asked it to build', 'a booking assistant', 'that can answer'.",
+            "start_ms": 8667
+          },
+          {
+            "end_ms": 16085,
+            "on_screen": "Man speaks to camera with overlays 'customers,', 'check availability,', 'and takes deposits.'; cut to laptop showing 'Salon Booking Assistant' build page and ATELIER site with overlays 'And I didn't set', 'anything up'.",
+            "start_ms": 12376
+          },
+          {
+            "end_ms": 19795,
+            "on_screen": "Laptop shows ATELIER website headline 'Beautiful Hair. Effortless Booking.' with salon interior photo; hand rests near keyboard; overlays read 'for the AI part,', 'I just asked for it.'",
+            "start_ms": 16085
+          },
+          {
+            "end_ms": 23504,
+            "on_screen": "Man holds red smartphone and speaks as customer; overlays read 'Now I'll be the customer.', 'Hi, how much is', 'a balayage and do', 'you have anything', 'for Thursday?'",
+            "start_ms": 19795
+          },
+          {
+            "end_ms": 27214,
+            "on_screen": "Laptop shows AI Booking Assistant chat confirming Thursday 12 November balayage for Alexandra, price £90 and £49 deposit needed, with 'Pay £49 deposit' button; overlays read 'It clearly understood', 'my voice note,', 'answered with prices,'.",
+            "start_ms": 23504
+          },
+          {
+            "end_ms": 30923,
+            "on_screen": "Laptop shows payment page 'Nearly there, Alexandra' with '£49.00' and pay buttons, then calendar for 'Thu 12 Nov' showing Alexandra booking; pointer stick points at calendar; overlays read 'and sent a deposit link.', 'And I just woke up', 'to the booking.'",
+            "start_ms": 27214
+          },
+          {
+            "end_ms": 34633,
+            "on_screen": "Man holds red smartphone up speaking to camera; overlays read 'Your phone should', 'not be your receptionist', 'Build one on Lovable.', 'The links down below.' and he points down.",
+            "start_ms": 30923
+          }
+        ],
+        "visible_text": "if you run a salon half of your clients are trying to book appointments after you've closed. And by morning they've already booked somewhere else. So I built this on Lovable. I asked it to build a booking assistant that can answer customers, check availability, and takes deposits. And I didn't set anything up for the AI part, I just asked for it. Now I'll be the customer. Hi, how much is a balayage and do you have anything for Thursday? It clearly understood my voice note, answered with prices, and sent a deposit link. And I just woke up to the booking. Your phone should not be your receptionist Build one on Lovable. The links down below. Welcome to Atelier Hair Studio. How can I help with your appointment? Ready to build, Harrison? Beautiful Hair. Effortless Booking. £49.00 Pay £49 deposit"
+      },
+      "sha256": "4d4ffa953653f0c338b81774ad1360b25f5186e9999007dd8874d0af227369c2"
+    },
+    "4d89c7306b0ab1fcb8847b9d7f18fb6b16f530e39adfe587e215def6095a5378": {
+      "alignment": "ffmpeg-midpoints-v1",
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 2507,
+            "prompt_tokens": 2308,
+            "total_tokens": 4815
+          }
+        }
+      ],
+      "mode": "video",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Solid vibrant purple-blue background transitioning to pale lavender-white UI background, then back to purple-blue",
+        "cta": "Create link",
+        "objects": "White line circles and dot animation; UI toolbar icons and purple plus button; dropdown menu; product selection card; Lora.app payment card with purple icon; Create link button; chat bubbles; payment received notification cards; mouse cursor",
+        "people": "",
+        "segments": [
+          {
+            "end_ms": 3950,
+            "on_screen": "Solid purple-blue background with white text 'Now that you can build faster' at top left; thin white circular lines animate and converge into concentric circles and a central white dot in the center.",
+            "start_ms": 0
+          },
+          {
+            "end_ms": 6300,
+            "on_screen": "Purple-blue background with white text changing to 'Launch sooner with Stripe'; a white dot sits on a thin horizontal line, then moves right and up along a curved line toward the upper right.",
+            "start_ms": 3950
+          },
+          {
+            "end_ms": 9900,
+            "on_screen": "Pale lavender-white background showing a row of dark UI icons (grid plus, question mark, bell, gear) and a purple circular plus button on the right; a cursor clicks the plus button, opening a dropdown with 'Invoice', 'Subscription', and 'Payment link', then highlights and selects 'Payment link'.",
+            "start_ms": 6300
+          },
+          {
+            "end_ms": 13500,
+            "on_screen": "White card on pale background with tabs 'Payment page' and 'After payment' and heading 'Product'; a field reads 'Choose existing or add new'; a cursor opens a dropdown showing '+ Add new product' and 'Lora.app $15.00 USD', highlighting the Lora.app option in purple.",
+            "start_ms": 9900
+          },
+          {
+            "end_ms": 17100,
+            "on_screen": "White payment card showing a purple square icon with white vertical bars and a star, text 'Lora.app $15.00', a dark 'Buy' button, and small payment icons including VISA; below, a purple button reads 'Create link' with a checkmark and a cursor clicks it.",
+            "start_ms": 13500
+          },
+          {
+            "end_ms": 20700,
+            "on_screen": "Pale background with chat bubbles reading 'do we have a link to share?' and 'here it is!'; below is a purple and white card with the same purple icon, text 'Lora.app' and 'https://buy.stripe.com/aF9Uk'.",
+            "start_ms": 17100
+          },
+          {
+            "end_ms": 21915,
+            "on_screen": "Purple-blue background with stacked white notification cards showing a purple wallet icon and text 'Payment Received! now' and 'Payment Received! 2 minutes ago', with additional faded cards below.",
+            "start_ms": 20700
+          },
+          {
+            "end_ms": 23397,
+            "on_screen": "Purple-blue background with centered white text animating in: 'Start selling in minutes with payment links'.",
+            "start_ms": 21915
+          },
+          {
+            "end_ms": 24500,
+            "on_screen": "Purple-blue background holding centered white text 'Start selling in minutes with payment links'.",
+            "start_ms": 23397
+          },
+          {
+            "end_ms": 25920,
+            "on_screen": "Purple-blue background as the previous text fades and partial white text 'Stri' appears in the center.",
+            "start_ms": 24500
+          }
+        ],
+        "visible_text": "Now that you can build faster; Launch sooner with Stripe; Invoice; Subscription; Payment link; Payment page; After payment; Product; Choose existing or add new; + Add new product; Lora.app; $15.00 USD; $15.00; Buy; Create link; do we have a link to share?; here it is!; https://buy.stripe.com/aF9Uk; Payment Received!; now; 2 minutes ago; Start selling in minutes with payment links"
+      },
+      "sha256": "4d89c7306b0ab1fcb8847b9d7f18fb6b16f530e39adfe587e215def6095a5378"
+    },
+    "4dca61a27eee7e046b4b507105a08c7e6799be52fab2d8199526250cea228891": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 2176,
+            "prompt_tokens": 435,
+            "total_tokens": 2611
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Data center interior with black server racks",
+        "cta": "",
+        "objects": "Stacked textured beige-gray rectangular server modules in a black rack, with dark server equipment with circular openings behind",
+        "people": "Woman in profile with long reddish-brown braids, wearing a black long-sleeve top and hoop earring, touching a server unit with both hands",
+        "segments": [],
+        "visible_text": "NVIDIA DGX"
+      },
+      "sha256": "4dca61a27eee7e046b4b507105a08c7e6799be52fab2d8199526250cea228891"
+    },
+    "5323eb9286a0ab649c8d3d11720c318541ad16b6c48bbf77cf75e57dad464807": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 443,
+            "prompt_tokens": 372,
+            "total_tokens": 815
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "plain white",
+        "cta": "",
+        "objects": "red circular twist exercise disc with textured footprint patterns and gray circular inserts, white base",
+        "people": "",
+        "segments": [],
+        "visible_text": ""
+      },
+      "sha256": "5323eb9286a0ab649c8d3d11720c318541ad16b6c48bbf77cf75e57dad464807"
+    },
+    "54c9fbf06c627531fa7a4b52a754c8ad416efc8b4ed2190eb8fdc20a3f2db9da": {
+      "alignment": "ffmpeg-midpoints-v1",
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 4085,
+            "prompt_tokens": 1390,
+            "total_tokens": 5475
+          }
+        }
+      ],
+      "mode": "video",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Living room interior with abstract wall art, wooden cabinet with spherical lamp, and blurred bookshelf in the final product shot",
+        "cta": "",
+        "objects": "Light purple foldable Samsung phone; dark foldable Samsung phone; blue velvet couch; phone held by the man",
+        "people": "A woman with long curly dark hair wearing a pale yellow cardigan and blue jeans; a man with dark hair wearing a green knit shirt over a white top and brown pants, later in a white tank top and shirtless; a woman with long brown highlighted hair wearing a dark sweater",
+        "segments": [
+          {
+            "end_ms": 1667,
+            "on_screen": "Woman with long curly dark hair in a yellow cardigan and jeans sits on a blue couch holding a light-colored foldable phone, looking toward a man beside her holding a phone; white overlay text reads 'SAMSUNG presents'.",
+            "start_ms": 0
+          },
+          {
+            "end_ms": 1835,
+            "on_screen": "Same couch scene with the woman holding the phone and the man beside her; white overlay text reads 'switchers'.",
+            "start_ms": 1667
+          },
+          {
+            "end_ms": 3700,
+            "on_screen": "Close-ups on the couch: the man in a green knit shirt over a white top speaking in profile, and the woman in the yellow cardigan reacting.",
+            "start_ms": 1835
+          },
+          {
+            "end_ms": 5200,
+            "on_screen": "Woman with long brown highlighted hair in a dark sweater speaks with a stern expression; intercut with the curly-haired woman and man seated together on the blue couch reacting.",
+            "start_ms": 3700
+          },
+          {
+            "end_ms": 7799,
+            "on_screen": "Brown-haired woman points forward while speaking; the man, now in a white tank top, leans forward from the couch speaking animatedly.",
+            "start_ms": 5200
+          },
+          {
+            "end_ms": 7800,
+            "on_screen": "Brief transition frame between the couch dialogue and the phone close-up.",
+            "start_ms": 7799
+          },
+          {
+            "end_ms": 9147,
+            "on_screen": "Close-up of the woman's hands holding a folded light purple Samsung foldable phone showing '12:45' on its cover screen; small disclaimer text at the bottom about Quick Share availability, Bluetooth connection, and AirDrop trademark.",
+            "start_ms": 7800
+          },
+          {
+            "end_ms": 10789,
+            "on_screen": "Hands hold the unfolded phone in tablet mode; overlay text 'Quick Share' at top left, a finger taps a shared photo thumbnail, and a photo of the curly-haired woman enlarges on screen; same small disclaimer at the bottom.",
+            "start_ms": 9147
+          },
+          {
+            "end_ms": 12000,
+            "on_screen": "Man sits shirtless on the blue couch wearing a thin necklace, smiling and speaking in profile.",
+            "start_ms": 10789
+          },
+          {
+            "end_ms": 15019,
+            "on_screen": "Product shot on a wooden table: a dark Galaxy phone and a light purple folded Galaxy phone standing upright, with another dark phone lying flat in the background; white text reads 'The all-new Galaxy Z Fold8 Ultra | Fold8 with Quick Share'.",
+            "start_ms": 12000
+          }
+        ],
+        "visible_text": "SAMSUNG presents; switchers; 12:45; Quick Share; Quick Share available between select Galaxy devices and compatible Apple devices, subj. to change without notice and provided by Google. Requires Bluetooth connection. AirDrop® is a registered trademark of Apple Inc.; The all-new Galaxy Z Fold8 Ultra | Fold8 with Quick Share"
+      },
+      "sha256": "54c9fbf06c627531fa7a4b52a754c8ad416efc8b4ed2190eb8fdc20a3f2db9da"
+    },
+    "555558fb98409d134305b82e0a97e9c6b32d1a08da4d2c454493972ef3d4e929": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 1021,
+            "prompt_tokens": 330,
+            "total_tokens": 1351
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Plain light gray studio wall and floor",
+        "cta": "",
+        "objects": "White four-drawer dresser with open drawers containing clothes, a light brown teddy bear on the top drawer, a white lamp, a small framed photo, dried decorative branches, and a green spherical vase on top",
+        "people": "One woman with short gray hair wearing a red cardigan, blue floral top, mauve pants, and black shoes, standing beside a dresser with one hand on it and the other raised",
+        "segments": [],
+        "visible_text": ""
+      },
+      "sha256": "555558fb98409d134305b82e0a97e9c6b32d1a08da4d2c454493972ef3d4e929"
+    },
+    "5b6f431ec2dc8feee49f76090b09d0d652b156dadb906102678a76a5aebbaf4b": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 1293,
+            "prompt_tokens": 519,
+            "total_tokens": 1812
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Plain white background",
+        "cta": "",
+        "objects": "One black lace-up athletic shoe in side profile",
+        "people": "",
+        "segments": [],
+        "visible_text": ""
+      },
+      "sha256": "5b6f431ec2dc8feee49f76090b09d0d652b156dadb906102678a76a5aebbaf4b"
+    },
+    "5ce51d7044dae70954f7043921ce3a854ea48aa4053c3a5a9d62b6a400413bdc": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 893,
+            "prompt_tokens": 435,
+            "total_tokens": 1328
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Blurred restaurant/cafe interior with kitchen equipment and metal shelving",
+        "cta": "",
+        "objects": "Wooden counter, tablet/card reader stand, tray with fries and red-and-white checkered paper containers, white card in hand",
+        "people": "Partial person in green shirt with back to camera in foreground left; woman with glasses and apron holding paper at counter in center; blurred smiling man in dark shirt behind counter; partial person in blue on right edge holding a card",
+        "segments": [],
+        "visible_text": "Easy to set up. Ready to sell."
+      },
+      "sha256": "5ce51d7044dae70954f7043921ce3a854ea48aa4053c3a5a9d62b6a400413bdc"
+    },
+    "5e0c05a82654b7e849ee608daa722e14d84a08e5d118cfaf3e4f3580008ce6d0": {
+      "alignment": "ffmpeg-midpoints-v1",
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 3895,
+            "prompt_tokens": 803,
+            "total_tokens": 4698
+          }
+        }
+      ],
+      "mode": "video",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "White background with soft pastel purple-green gradient behind the app window",
+        "cta": "New automation",
+        "objects": "GitHub Copilot app window with Automations page and sidebar, New automation modal dialog, green buttons, black cursor arrow",
+        "people": "",
+        "segments": [
+          {
+            "end_ms": 1250,
+            "on_screen": "Headline 'GITHUB COPILOT APP' and 'Put repetitive work on auto-repeat.' above a GitHub Copilot app window showing the Automations page with sidebar, 'Set up automations' heading, 'Start automating' button, and 'New automation' button at top right.",
+            "start_ms": 0
+          },
+          {
+            "end_ms": 2700,
+            "on_screen": "App window zooms in toward the top-right corner as a black cursor arrow moves to the green 'New automation' button and clicks it.",
+            "start_ms": 1250
+          },
+          {
+            "end_ms": 3090,
+            "on_screen": "A 'New automation' modal dialog opens over the app window showing Name 'Changing draft', Trigger 'Time of day' and 'Day of week', 'Weekly 10:00 AM Friday', 'Run in the cloud', and Prompt fields.",
+            "start_ms": 2700
+          },
+          {
+            "end_ms": 3819,
+            "on_screen": "The 'New automation' modal remains centered showing 'Summarize key merged PRs this week into a release-note draft.' in the Prompt field with 'Cancel' and 'Create' buttons at the bottom.",
+            "start_ms": 3090
+          },
+          {
+            "end_ms": 5184,
+            "on_screen": "Black cursor arrow moves to the green 'Create' button at the bottom right of the modal and clicks it.",
+            "start_ms": 3819
+          },
+          {
+            "end_ms": 6200,
+            "on_screen": "Modal closes to the 'Changing draft' automation page labeled 'Weekly' with 'Open as session', 'Edit', and 'Run automation' buttons and the prompt 'Summarize key merged PRs this week into a release-note draft.'",
+            "start_ms": 5184
+          },
+          {
+            "end_ms": 8700,
+            "on_screen": "Agent text appears below the prompt: 'I'll review PRs merged since Monday and distill the user-facing, high-impact changes into a concise release-note draft.' followed by a generating checklist of tasks.",
+            "start_ms": 6200
+          },
+          {
+            "end_ms": 9627,
+            "on_screen": "Checklist continues in the app window and a 'Highlights' section headed 'Release notes draft — August 17-21, 2026' begins to appear below it.",
+            "start_ms": 8700
+          },
+          {
+            "end_ms": 10758,
+            "on_screen": "The 'Highlights' section is visible in the app window with the 'Release notes draft — August 17-21, 2026' heading and bullet-point release note items.",
+            "start_ms": 9627
+          },
+          {
+            "end_ms": 11600,
+            "on_screen": "Bullet-point release note items under 'Highlights' remain visible in the app window beneath the headline 'Put repetitive work on auto-repeat.'",
+            "start_ms": 10758
+          },
+          {
+            "end_ms": 11968,
+            "on_screen": "Final hold on the app window showing the completed Highlights release notes draft under the headline.",
+            "start_ms": 11600
+          }
+        ],
+        "visible_text": "GITHUB COPILOT APP Put repetitive work on auto-repeat. Automations Set up automations Use agents to handle recurring work on a cadence you choose or triggered by events. You can start from scratch or turn an existing agent skill into an automation. Start automating New automation New automation Name Changing draft Trigger Time of day Day of week Weekly 10:00 AM Friday Run in the cloud Prompt Summarize key merged PRs this week into a release-note draft. Cancel Create Changing draft Weekly Open as session Edit Run automation Summarize key merged PRs this week into a release-note draft. I'll review PRs merged since Monday and distill the user-facing, high-impact changes into a concise release-note draft. Highlights Release notes draft — August 17-21, 2026"
+      },
+      "sha256": "5e0c05a82654b7e849ee608daa722e14d84a08e5d118cfaf3e4f3580008ce6d0"
+    },
+    "5f5dc21e8c6925dad8cd04a84ce4e2d41fc129476507396210f61b27bc8a14ae": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 777,
+            "prompt_tokens": 330,
+            "total_tokens": 1107
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Blue sky, blue brick building on right, green building on left, paved street in shadow",
+        "cta": "",
+        "objects": "White van, white diamond-shaped logo",
+        "people": "",
+        "segments": [],
+        "visible_text": "RENAULT KANGOO E-TECH ELECTRIC"
+      },
+      "sha256": "5f5dc21e8c6925dad8cd04a84ce4e2d41fc129476507396210f61b27bc8a14ae"
+    },
+    "662b7620fa7162aa9448c4ef9bd165ee6b99edd7f7bae5715f85ce963925a6dc": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 905,
+            "prompt_tokens": 519,
+            "total_tokens": 1424
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "White to light peach gradient",
+        "cta": "Read the guide",
+        "objects": "Orange Postman logo, orange button, guide booklet illustration with browser windows, bank building icon, hexagon icon, dollar coin, bar chart, and platform with levers",
+        "people": "",
+        "segments": [],
+        "visible_text": "POSTMAN A faster way to tame API sprawl. Platform engineering tips for a growing API footprint. Read the guide POSTMAN API Platform Engineering: From API Sprawl to Governed by Default"
+      },
+      "sha256": "662b7620fa7162aa9448c4ef9bd165ee6b99edd7f7bae5715f85ce963925a6dc"
+    },
+    "675195c2cee0da7203f326f271a0c349f4ca1180d344e294f5f83c8ba9a2c58b": {
+      "alignment": "ffmpeg-midpoints-v1",
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 2899,
+            "prompt_tokens": 1402,
+            "total_tokens": 4301
+          }
+        }
+      ],
+      "mode": "video",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "White top section, pastel blue-green-purple gradient middle, light purple dotted grid pattern at bottom",
+        "cta": "Create PR",
+        "objects": "GitHub Copilot App window, GitHub octocat logo icon, mouse cursor arrow, text input field, repository selector dropdown, send button, sidebar navigation, pull request list, session progress list, code files and diff panel",
+        "people": "",
+        "segments": [
+          {
+            "end_ms": 1170,
+            "on_screen": "Title text 'GITHUB COPILOT APP' and 'A single change, scaled across the stack.' appears above a small centered GitHub Copilot App window showing the octocat logo, sidebar, input field with 'Ask anything, paste a URL, type / for commands', and 'Up next' pull request list.",
+            "start_ms": 0
+          },
+          {
+            "end_ms": 4160,
+            "on_screen": "Zoomed app input area. Cursor clicks 'Select repositories', opening a dropdown with 'Chat', 'github/release-dashboard', and 'github/release-api'. Cursor checks both repositories, and the bar updates to '2 repositories'. Visible controls include '+ Interactive GPT-5.6 Sol Medium • 400k', 'New worktree', and 'main'.",
+            "start_ms": 1170
+          },
+          {
+            "end_ms": 7779,
+            "on_screen": "Prompt is typed in the input: 'Add saved views to the release dashboard. Let users save, rename, and delete views. Make frontend and backend changes, add tests, and land the updates in both repos.' Cursor clicks the send arrow button. Below reads '2 repositories Starts an orchestrate session on the selected repositories. + Add project' above the 'Up next' list.",
+            "start_ms": 4160
+          },
+          {
+            "end_ms": 11399,
+            "on_screen": "Expanded app window shows running session 'Saved dashboard views'. Left sidebar lists Home, My work, Automations, Customize, Search, Sessions, Pinned, Saved dashboard views, Saved views UI, Saved views API, Chats, release-dashboard, release-api, Rod Botas. Main pane shows progress steps completing, coordinating the feature across both repositories and creating separate sessions for Release Dashboard and Release API.",
+            "start_ms": 7779
+          },
+          {
+            "end_ms": 15019,
+            "on_screen": "Session detail for 'Saved views UI' with green 'Create PR' button at top right. Main pane shows summary text about saved views APIs and UI, a files list and code diff panel on the right, and bottom input 'Describe a task to run autonomously. Type / for commands, @ for files, # for issues or & for...'.",
+            "start_ms": 11399
+          }
+        ],
+        "visible_text": "GITHUB COPILOT APP A single change, scaled across the stack. Ask anything, paste a URL, type / for commands, or # for issues Interactive GPT-5.6 Sol Medium • 400k Select repositories New worktree main Chat github/release-dashboard github/release-api 2 repositories Starts an orchestrate session on the selected repositories. + Add project Add saved views to the release dashboard. Let users save, rename, and delete views. Make frontend and backend changes, add tests, and land the updates in both repos. Up next Recently updated pull requests and issues across your connected repos. View all Replace static GitHub logo with waving octocat in session empty state #4705 github/github-app · RodBotas · 1 hour ago +41 -8 Harden invertocat home UI coupling contract #5776 github/github-app · RodBotas · 1 day ago +811 -124 skip-changelog Home My work Automations Customize Search Sessions Pinned Saved dashboard views Saved views UI Saved views API Chats release-dashboard release-api Rod Botas Saved dashboard views Saved views UI Create PR Describe a task to run autonomously. Type / for commands, @ for files, # for issues"
+      },
+      "sha256": "675195c2cee0da7203f326f271a0c349f4ca1180d344e294f5f83c8ba9a2c58b"
+    },
+    "6caf158879b1636c06a7a09665b487bc46880665ec43348208c4edf8c6ed411b": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 611,
+            "prompt_tokens": 519,
+            "total_tokens": 1130
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Long data center corridor extending to dark glass doors at the far end",
+        "cta": "",
+        "objects": "Rows of black server racks with beige panels and cables on the left, white grated raised floor, overhead fluorescent lights",
+        "people": "",
+        "segments": [],
+        "visible_text": ""
+      },
+      "sha256": "6caf158879b1636c06a7a09665b487bc46880665ec43348208c4edf8c6ed411b"
+    },
+    "6ebe1c340744153d76f7b3c8d9a82fbbe4f24ec6645b6c19e44430104c2c7a24": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 1057,
+            "prompt_tokens": 519,
+            "total_tokens": 1576
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "White to light peach gradient",
+        "cta": "Read the guide",
+        "objects": "Orange circular logo, orange button, illustrated guide cover with bank icon, hexagon icon, dollar coin icon, bar chart icon, and central circular icon",
+        "people": "",
+        "segments": [],
+        "visible_text": "POSTMAN\nA faster way to tame API sprawl.\nPlatform engineering tips for a growing API footprint.\nRead the guide\nPOSTMAN\nPlatform Engineering for Financial Services:\nFrom API Sprawl to Governed by Default"
+      },
+      "sha256": "6ebe1c340744153d76f7b3c8d9a82fbbe4f24ec6645b6c19e44430104c2c7a24"
+    },
+    "713748e3c48917125058f67d6c095d058d8f9be80f7a2190f2f5b30c7dacbbc5": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 1095,
+            "prompt_tokens": 519,
+            "total_tokens": 1614
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Plain light beige background",
+        "cta": "",
+        "objects": "Three shopping bags with tissue paper: white bag with red tissue, red bag with white tissue, gray bag with white tissue",
+        "people": "",
+        "segments": [],
+        "visible_text": "Up to 40% off select styles new balance new balance new balance Offer is valid on newbalance.com and in participating stores from November 19, 2026 through December 28, 2026. Exclusions apply. Can't be applied to previous purchases or purchase of gift cards and cannot be redeemed for cash or used in combination with any other offer."
+      },
+      "sha256": "713748e3c48917125058f67d6c095d058d8f9be80f7a2190f2f5b30c7dacbbc5"
+    },
+    "7999716b2a3f99e5164a14b123ecd51f92bcbd6ee43fb1a3d0a50b5bf7928cb3": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 1404,
+            "prompt_tokens": 435,
+            "total_tokens": 1839
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Plain light gray gradient studio background with a white surface",
+        "cta": "",
+        "objects": "Five smartphones with modular cases and accessories: dark blue case with light blue camera panel and blue strap standing left; red case standing; beige case hanging from a green lanyard at top center; black case lying down with an orange grip; black case with an open silver wallet attachment on the right",
+        "people": "",
+        "segments": [],
+        "visible_text": "Do More With Stack\nMix. Match. Make It Yours!"
+      },
+      "sha256": "7999716b2a3f99e5164a14b123ecd51f92bcbd6ee43fb1a3d0a50b5bf7928cb3"
+    },
+    "7b7320fd2f14dcc723438f5b8254759cc2cc4be4d7c6f519fd823e148af2f990": {
+      "alignment": "ffmpeg-midpoints-v1",
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 2818,
+            "prompt_tokens": 1360,
+            "total_tokens": 4178
+          }
+        }
+      ],
+      "mode": "video",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Indoor room with bookshelves, wooden cabinets, a lamp with a gold base, and framed artwork; blurred bookshelf in the final product shot",
+        "cta": "",
+        "objects": "Light-colored chair, blue couch, smartphones, black and white Galaxy Z Fold8 phones on a wooden table",
+        "people": "A woman with long brown hair wearing a dark sweater; a man with slicked-back hair wearing a gray shirt and jeans; a man with short hair and a beard wearing a green pullover holding a phone",
+        "segments": [
+          {
+            "end_ms": 3462,
+            "on_screen": "Woman seated in a light chair gesturing while speaking with overlay 'SAMSUNG presents'; two men on a blue couch, one holding a phone with a hand on the other's shoulder, overlay 'switchers'",
+            "start_ms": 0
+          },
+          {
+            "end_ms": 4963,
+            "on_screen": "Woman speaking with a serious expression; man in a green pullover holding a phone and gesturing while speaking",
+            "start_ms": 3462
+          },
+          {
+            "end_ms": 8315,
+            "on_screen": "Man in a gray shirt gesturing while speaking; man in a green pullover giving a thumbs up while holding a phone showing '12:45'; small RCS disclaimer text at the bottom",
+            "start_ms": 4963
+          },
+          {
+            "end_ms": 11667,
+            "on_screen": "Man in a gray shirt pointing and speaking; man in a green pullover holding a phone, then handing a white folded phone to him with a hand on his shoulder; small RCS disclaimer text at the bottom",
+            "start_ms": 8315
+          },
+          {
+            "end_ms": 15019,
+            "on_screen": "Black and white Galaxy Z Fold8 phones standing on a wooden table with another phone lying blurred to the right; overlay 'The all-new Galaxy Z Fold8 Ultra | Fold8 with RCS Messaging'",
+            "start_ms": 11667
+          }
+        ],
+        "visible_text": "SAMSUNG presents; switchers; 12:45; Availability of RCS and features may vary by device model, region and carrier. All members of a group chat must have RCS enabled. High-resolution transfers are limited to files of up to 100MB per transfer. For Android, requires latest version of Google Messages. For iPhone, requires iOS 18.1 or later with supported carrier. Image quality may vary. Within Google Messages, select the HD option in the image preview and choose 'Original quality' to send higher resolution images.; The all-new Galaxy Z Fold8 Ultra | Fold8 with RCS Messaging"
+      },
+      "sha256": "7b7320fd2f14dcc723438f5b8254759cc2cc4be4d7c6f519fd823e148af2f990"
+    },
+    "80d3f98ee75ce4d4fa4b71cf8deee248966c7fd0279ff36cbbb6a1424ac9dcde": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 1049,
+            "prompt_tokens": 519,
+            "total_tokens": 1568
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Urban street at dusk with buildings, sidewalk and storefronts",
+        "cta": "Discover more today",
+        "objects": "White van with open rear doors and illuminated interior containing stacked boxes",
+        "people": "Two people standing at the open rear of the van, one in a dark vest over a red top and grey trousers, the other in a white shirt and blue jeans",
+        "segments": [],
+        "visible_text": "CLOCK IN,\nFULLY CHARGED\nDiscover more today\nALL-ELECTRIC FORD\nE-TRANSIT® CUSTOM™\nREADY SET Ford™"
+      },
+      "sha256": "80d3f98ee75ce4d4fa4b71cf8deee248966c7fd0279ff36cbbb6a1424ac9dcde"
+    },
+    "839b3cad17a961f1a5c10ff2384af13cab0d05c8695c50530e16f360e20b1690": {
+      "alignment": "ffmpeg-midpoints-v1",
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 2838,
+            "prompt_tokens": 667,
+            "total_tokens": 3505
+          }
+        }
+      ],
+      "mode": "video",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Plain white background with a string of colorful lights across the top",
+        "cta": "",
+        "objects": "Two dancing reindeer, Red Bull cans, colorful Christmas string lights, musical notes, a red-and-white striped scarf, and a pink sleigh",
+        "people": "A woman wearing a reindeer antler headband, red jacket and yellow boots, and a man in a yellow sweater and blue pants holding a can, dancing",
+        "segments": [
+          {
+            "end_ms": 2680,
+            "on_screen": "Animated illustration of the woman and man dancing on two reindeer under Christmas lights with musical notes; the man holds a silver and blue Red Bull can and the reindeer dance with moving arms and legs.",
+            "start_ms": 0
+          },
+          {
+            "end_ms": 4260,
+            "on_screen": "Close-up of a light-colored reindeer from behind wearing a red-and-white striped scarf and holding a silver and blue Red Bull can; a hand reaches toward the can and partial text 'Red Bull gives you wiings.' appears at the bottom.",
+            "start_ms": 2680
+          },
+          {
+            "end_ms": 6016,
+            "on_screen": "Two open Red Bull cans in a pink sleigh: a silver and blue can with 'ZERO CALORIES' and a pink can with 'THE PINK EDITION SUGARFREE' and 'Forest Fruits'; text at the bottom reads 'Red Bull gives you wiiings.'",
+            "start_ms": 4260
+          }
+        ],
+        "visible_text": "Red Bull; ZERO CALORIES; THE PINK EDITION SUGARFREE; Forest Fruits; Red Bull gives you wiiings."
+      },
+      "sha256": "839b3cad17a961f1a5c10ff2384af13cab0d05c8695c50530e16f360e20b1690"
+    },
+    "83c6a6d2a9d4afcc1fc16e1727ed7c1b2d18167623720097c9c91e581af98d2f": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 783,
+            "prompt_tokens": 2106,
+            "total_tokens": 2889
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Beige paneled building doors",
+        "cta": "",
+        "objects": "Croissant sandwich in a paper wrapper in one hand; clear plastic cup of iced brown drink with orange straw labeled DUNKIN. in the other hand",
+        "people": "One young man with dark hair and beard wearing a blue shirt and necklace, eyes looking down",
+        "segments": [],
+        "visible_text": "trying Dunkin’s $6 Meal Deal DUNKIN."
+      },
+      "sha256": "83c6a6d2a9d4afcc1fc16e1727ed7c1b2d18167623720097c9c91e581af98d2f"
+    },
+    "84641d7970479c13e695d05abef4b0bb6d8c64a00998f6b15059df7952253009": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 829,
+            "prompt_tokens": 435,
+            "total_tokens": 1264
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Plain light off-white background",
+        "cta": "",
+        "objects": "Several smartphones in colored cases (blue, red, beige, black) arranged diagonally, showing rear triple-camera modules",
+        "people": "",
+        "segments": [],
+        "visible_text": "Stack Leatherette\nA Finer Way To Stack"
+      },
+      "sha256": "84641d7970479c13e695d05abef4b0bb6d8c64a00998f6b15059df7952253009"
+    },
+    "869e6a69e8571ad6eb748102ef91bf9dced9531971b6b808edfc743379d7406a": {
+      "alignment": "ffmpeg-midpoints-v1",
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 2332,
+            "prompt_tokens": 1031,
+            "total_tokens": 3363
+          }
+        }
+      ],
+      "mode": "video",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Light beige with gold starburst decorations",
+        "cta": "Order in the app & pay your way",
+        "objects": "Smartphone with Starbucks app; Starbucks holiday cups; silver tray; snowman cookie",
+        "people": "",
+        "segments": [
+          {
+            "end_ms": 3100,
+            "on_screen": "Beige background with gold stars and text 'STARBUCKS REWARDS [HAPPY MUSIC] Order in the app & pay your way'. A smartphone shows '485★ Review order (2)', 'Circle C Ecarpment 1.5 mi', 'In store', '5-8 mins or reschedule', 'Iced Gingerbread Chai Latte Grande 16 fl oz 310 calories 200★ item $5.45' and 'Iced Caffé Latte Grande 16 fl oz 350 calories 200★ item $5.25'.",
+            "start_ms": 0
+          },
+          {
+            "end_ms": 6400,
+            "on_screen": "Beige background with gold stars and text 'STARBUCKS REWARDS [HAPPY MUSIC] Pay with cash, card or the app'. Three Starbucks holiday drinks with whipped cream and logos on a reflective surface: a red cup on the left, a tall cup with chocolate sprinkles and green straw in the center, and an iced cup with cinnamon topping on the right.",
+            "start_ms": 3100
+          },
+          {
+            "end_ms": 10005,
+            "on_screen": "Beige background with gold stars and text 'STARBUCKS REWARDS [HAPPY MUSIC] Whatever you use, earn Rewards' plus disclaimer 'Must be a Starbucks Rewards member to earn benefits. At participating stores. Restrictions apply. See Starbucks.com/rewards/terms for program details.' Two Starbucks iced drinks and a snowman-shaped cookie with red scarf on a silver tray are shown.",
+            "start_ms": 6400
+          }
+        ],
+        "visible_text": "STARBUCKS REWARDS [HAPPY MUSIC] Order in the app & pay your way 485★ Review order (2) Circle C Ecarpment 1.5 mi In store 5-8 mins or reschedule Iced Gingerbread Chai Latte Grande 16 fl oz 310 calories 200★ item $5.45 Iced Caffé Latte Grande 16 fl oz 350 calories 200★ item $5.25 Pay with cash, card or the app Whatever you use, earn Rewards Must be a Starbucks Rewards member to earn benefits. At participating stores. Restrictions apply. See Starbucks.com/rewards/terms for program details."
+      },
+      "sha256": "869e6a69e8571ad6eb748102ef91bf9dced9531971b6b808edfc743379d7406a"
+    },
+    "878f16afcef82c3dd2fd85f6b7746b0a410f691d714c8952da2b36ae4c7458c2": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 392,
+            "prompt_tokens": 519,
+            "total_tokens": 911
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Plain white",
+        "cta": "",
+        "objects": "Two white wireless earbuds with black mesh grilles",
+        "people": "",
+        "segments": [],
+        "visible_text": "R"
+      },
+      "sha256": "878f16afcef82c3dd2fd85f6b7746b0a410f691d714c8952da2b36ae4c7458c2"
+    },
+    "884ef45ff76ae0fbcfbc14214a35d04346f57c4d3525d8c43cc3f8cf1177f47f": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 756,
+            "prompt_tokens": 435,
+            "total_tokens": 1191
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Plain light gray to white studio background",
+        "cta": "",
+        "objects": "Black smartphone with silver camera module, edge of red chair",
+        "people": "Seated person cropped at torso, wearing beige blazer, dark brown wide-leg trousers and black Chelsea boots, hand holding phone on knee",
+        "segments": [],
+        "visible_text": ""
+      },
+      "sha256": "884ef45ff76ae0fbcfbc14214a35d04346f57c4d3525d8c43cc3f8cf1177f47f"
+    },
+    "8cb7d7203b3bbdac35a47a4a9ddc0f239b4279b04f3c8df212de08aea75f4108": {
+      "alignment": "ffmpeg-midpoints-v1",
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 1881,
+            "prompt_tokens": 1188,
+            "total_tokens": 3069
+          }
+        }
+      ],
+      "mode": "video",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Solid blue studio background with reflective surface in the product shot; plain light blue/gray background in other shots",
+        "cta": "Soak up epic sound",
+        "objects": "Light blue Bose over-ear headphones, Bose earbuds and charging cases in white, dark blue and light blue with orange accents, folded denim clothing",
+        "people": "Young woman with long light brown hair wearing a denim jacket and light blue/white over-ear headphones",
+        "segments": [
+          {
+            "end_ms": 1700,
+            "on_screen": "Product shot on a blue reflective background: light blue over-ear Bose headphones on the right and stacked Bose earbud cases with earbuds on the left. Text top right: 'BOSE'. Text bottom center: 'COASTAL LIMITED-EDITION COLLECTION'.",
+            "start_ms": 0
+          },
+          {
+            "end_ms": 5533,
+            "on_screen": "Woman front-facing wearing white/light blue headphones and a denim jacket, adjusting her collar, then raising her arms overhead and dancing. Text bottom left: 'Soak up epic sound'. Text top right: 'BOSE'.",
+            "start_ms": 1700
+          },
+          {
+            "end_ms": 9337,
+            "on_screen": "Close-up side view of the woman wearing light blue headphones holding her denim collar, with text bottom left: 'QuietComfort Headphones (2nd Gen)' and top right: 'BOSE'; then light blue headphones resting on folded blue denim against a light background with 'BOSE' top right.",
+            "start_ms": 5533
+          },
+          {
+            "end_ms": 13141,
+            "on_screen": "Side profile of the woman with eyes closed and hair blowing, wearing light blue headphones and a denim jacket. Large text across the middle: 'BOSE' with horizontal lines. Text top right: 'BOSE'.",
+            "start_ms": 9337
+          }
+        ],
+        "visible_text": "BOSE COASTAL LIMITED-EDITION COLLECTION Soak up epic sound QuietComfort Headphones (2nd Gen) BOSE"
+      },
+      "sha256": "8cb7d7203b3bbdac35a47a4a9ddc0f239b4279b04f3c8df212de08aea75f4108"
+    },
+    "8f8286d80b648766fcab7d8ff07627f511356f1cd05ffc18fbbdb550243bf95d": {
+      "alignment": "ffmpeg-midpoints-v1",
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 10018,
+            "prompt_tokens": 1378,
+            "total_tokens": 11396
+          }
+        }
+      ],
+      "mode": "video",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "A house front porch with a door and potted plant, followed by a bright kitchen interior with windows showing green foliage outside.",
+        "cta": "",
+        "objects": "Brown Amazon Grocery paper bags, a smartphone in a light green case, a white mug, a glass of green juice, fresh produce including carrots, tomatoes and leafy greens, bread, and a wooden table.",
+        "people": "A woman with long wavy brown hair wearing a dark navy collared shirt, jeans and a belt; a man with short brown hair wearing a light grey sweatshirt.",
+        "segments": [
+          {
+            "end_ms": 2669,
+            "on_screen": "A woman opens a front door, steps onto the porch past three brown paper bags marked 'amazon grocery', walks toward the camera and speaks smiling.",
+            "start_ms": 0
+          },
+          {
+            "end_ms": 4838,
+            "on_screen": "A hand holds a smartphone showing the Amazon app with 'amazon' at the top, a green screen reading 'Low prices, every day.' and an 'amazon grocery' bag filled with produce.",
+            "start_ms": 2669
+          },
+          {
+            "end_ms": 4900,
+            "on_screen": "A brief transition frame cutting from the smartphone close-up to the kitchen interior.",
+            "start_ms": 4838
+          },
+          {
+            "end_ms": 6700,
+            "on_screen": "The woman sits at a wooden kitchen table holding a white mug, speaking to the camera and smiling, with windows and greenery behind her.",
+            "start_ms": 4900
+          },
+          {
+            "end_ms": 8895,
+            "on_screen": "The man stands in the kitchen holding a glass of green juice, raises it and drinks, with strawberries and sliced produce on the counter beside him.",
+            "start_ms": 6700
+          },
+          {
+            "end_ms": 10500,
+            "on_screen": "The woman at the table lifts the white mug, drinks from it, and reacts with a disgusted side-eyed expression.",
+            "start_ms": 8895
+          },
+          {
+            "end_ms": 12759,
+            "on_screen": "A brown 'amazon grocery' paper bag filled with carrots, tomatoes, leafy greens and bread sits on a wooden table.",
+            "start_ms": 10500
+          },
+          {
+            "end_ms": 15019,
+            "on_screen": "The 'amazon grocery' bag filled with produce and bread remains on the table with the white overlay text 'Spend less. Smile more.' above it.",
+            "start_ms": 12759
+          }
+        ],
+        "visible_text": "amazon; amazon grocery; Low prices, every day.; Spend less. Smile more."
+      },
+      "sha256": "8f8286d80b648766fcab7d8ff07627f511356f1cd05ffc18fbbdb550243bf95d"
+    },
+    "92e01a8abb7320e4d6b83290a9a3ab34dc833a8659e0e5aa9bd7739dde492268": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 1340,
+            "prompt_tokens": 330,
+            "total_tokens": 1670
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "An office interior with glass walls, tables, chairs, and ceiling lights",
+        "cta": "Cut the bull$pend.",
+        "objects": "A white mug, a round wooden tray with coffee beans and a smoking glass vessel, and a stone slab with a small yellow item on a countertop",
+        "people": "A woman with shoulder-length blonde hair wearing a red sweater and layered gold necklaces, looking up to her right; a blurred person seated in the background on the left",
+        "segments": [],
+        "visible_text": "Cut the bull$pend. LinkedIn"
+      },
+      "sha256": "92e01a8abb7320e4d6b83290a9a3ab34dc833a8659e0e5aa9bd7739dde492268"
+    },
+    "93190b1a7435793a009ea549e5861dd38d7b35e0797f9ff82e76d9b57576cbd1": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 2019,
+            "prompt_tokens": 330,
+            "total_tokens": 2349
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Black background with white football field yard lines at bottom",
+        "cta": "Play for BIG weekly prizes.",
+        "objects": "DraftKings logo, NFL logo, winning lineup leaderboard panel on right",
+        "people": "",
+        "segments": [],
+        "visible_text": "DRAFT KINGS NFL Official Daily Fantasy Partner of the NFL THIS PLAYER WON $50,000 WITH ONE $3 LINEUP Could your lineup be next? Play for BIG weekly prizes. Winning lineup for NFL Play Action contest NFL $700K Play Action Contest WINNING LINEUP! PLAYER PTS 29.76 22.70 17.30 35.30 32.10 23.30 FANTASY POINTS 243.64 GAMBLING PROBLEM? CALL 1-800-GAMBLER or 877-8-HOPENY/text HOPENY (467369) (NY). Help is available for problem gambling. Call (888) 789-7777 or visit ccpg.org (CT)."
+      },
+      "sha256": "93190b1a7435793a009ea549e5861dd38d7b35e0797f9ff82e76d9b57576cbd1"
+    },
+    "9414d653e524076b956c1c3d8d7ae76eb603e9555f6ec33fefab3b640895a415": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 1097,
+            "prompt_tokens": 435,
+            "total_tokens": 1532
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Plain light gray background",
+        "cta": "",
+        "objects": "Exploded reddish-pink phone case camera control components and partial phone case in bottom right",
+        "people": "",
+        "segments": [],
+        "visible_text": "Always In Control\nIntuitive Camera Control For Effortless Interaction.\nMatte Glass\nMetal Frame\nSilicone\nPrinted Circuit Board\nSilicone Coating"
+      },
+      "sha256": "9414d653e524076b956c1c3d8d7ae76eb603e9555f6ec33fefab3b640895a415"
+    },
+    "951577ec4a09c80896815c7ecc31426eec6dad24ec2edc789a2f4c88dbdb4578": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 1005,
+            "prompt_tokens": 435,
+            "total_tokens": 1440
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Light textured off-white surface; dark brown backdrop inside the main photo",
+        "cta": "",
+        "objects": "A tall plastic cup of light brown milk tea with a dark brown cap labeled CHAGEE in a white-bordered polaroid-style photo; a smaller polaroid-style photo with orange marbled pattern",
+        "people": "",
+        "segments": [],
+        "visible_text": "CHAGEE; layered, creamy, indulgent; Silky cap & cocoa dusting; tiramisu Base; Da Hong Pao tea; tea'ramisu Da Hong Pao Milk tea with Cap; CHAGEE"
+      },
+      "sha256": "951577ec4a09c80896815c7ecc31426eec6dad24ec2edc789a2f4c88dbdb4578"
+    },
+    "97fc0040e019dde6053f5809e248de1be5fc3563eb7cf8f606527a2af0b54449": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 496,
+            "prompt_tokens": 2769,
+            "total_tokens": 3265
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Blurred, out-of-focus close-up of skin and hair",
+        "cta": "",
+        "objects": "Dark purple earbud with a sparkling crystal star decoration held between fingers",
+        "people": "Close-up of a person's ear and hand",
+        "segments": [],
+        "visible_text": "ANKER"
+      },
+      "sha256": "97fc0040e019dde6053f5809e248de1be5fc3563eb7cf8f606527a2af0b54449"
+    },
+    "9c4da10e0beca1b0b9a2e599e97571a2522e463030147905b445d904bdb1e0ec": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 1406,
+            "prompt_tokens": 519,
+            "total_tokens": 1925
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Light blue sky with two small blue clouds; white curved foreground with red polka dots along the bottom",
+        "cta": "",
+        "objects": "Red Amul parlour storefront with red-and-white striped awning, interior shelves stocked with products, refrigerated display case, red location pin icon",
+        "people": "Two staff members in red shirts and red caps behind the counter inside the parlour; cartoon Amul girl mascot on the store sign",
+        "segments": [],
+        "visible_text": "ALL OF AMUL. ALL IN ONE PLACE. Amul Amul Milk AMUL PARLOUR NOW OPEN AT VIDYA NAGAR, NANDKHEDA ROAD, PARBHANI, MAHARASHTRA -431401"
+      },
+      "sha256": "9c4da10e0beca1b0b9a2e599e97571a2522e463030147905b445d904bdb1e0ec"
+    },
+    "9ca1992e45a042047f27da99b46e4973bcd38536222882194b446ad2dce296df": {
+      "alignment": "ffmpeg-midpoints-v1",
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 4614,
+            "prompt_tokens": 4226,
+            "total_tokens": 8840
+          }
+        }
+      ],
+      "mode": "video",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Indoor room with warm lighting and a blurred white shelf with a red object; later plain white and black UI backgrounds",
+        "cta": "Create payment link",
+        "objects": "Stripe Payment Links dashboard UI, checkout page, buy button embed code, smartphone Instagram Add link screen, payment method selection screen, dashboard graphs, purple stripe logo",
+        "people": "A man wearing a dark cap with 'ORIGINAL' text, clear glasses, and a black shirt speaking to camera",
+        "segments": [
+          {
+            "end_ms": 3086,
+            "on_screen": "Man in cap and glasses speaking to camera indoors; black caption overlays read 'I WAS', 'TESTING', 'COUNTLESS', 'SYSTEMS', 'FOR MY', 'CONSULTING', 'BUSINESS,'",
+            "start_ms": 0
+          },
+          {
+            "end_ms": 6173,
+            "on_screen": "Same man speaking to camera; overlays read 'AND', 'I FINALLY', 'FOUND', 'SOMETHING', 'THAT ACTUALLY', 'CHANGED', 'HOW', 'I WORK.'",
+            "start_ms": 3086
+          },
+          {
+            "end_ms": 8133,
+            "on_screen": "Split screen: top shows Stripe 'Payment Links' UI with 'Create a checkout page in a few clicks' and 'Create payment link' button; bottom man speaking; overlay 'STRIPE'S'",
+            "start_ms": 6173
+          },
+          {
+            "end_ms": 11349,
+            "on_screen": "Split screen: top shows 'Add a product' form for 'Consulting Session - 60 Minutes' with pricing '$299.00 AUD' and preview 'A$299.00'; bottom man speaking; overlays 'PAYMENT', 'LINKS', 'AND IT', 'LITERALLY', 'TAKES', 'LIKE', '30', 'SECONDS.', 'SIMPLY', 'CREATE A LINK,'",
+            "start_ms": 8133
+          },
+          {
+            "end_ms": 14566,
+            "on_screen": "Split screen: top shows checkout preview 'A$299.00', payment link URL 'buy.stripe.com/test_...', and 'Buy button' option; bottom man speaking; overlays 'SEND IT TO', 'THE CLIENT', 'AND GET PAID', 'INSTANTLY.', 'BUT HERE'S', 'A HIDDEN', 'FEATURE', 'I DISCOVERED.'",
+            "start_ms": 11349
+          },
+          {
+            "end_ms": 17783,
+            "on_screen": "Split screen showing 'Buy button' embed code with 'Copy code' and configuration for 'Card' 'A$299'; then website example 'Helping Businesses Leverage AI & Automation to Scale Winning Ad Campaigns' with 'Book a Consultation' 'A$299' button; overlays 'YOU CAN', 'EMBED', 'THESE', 'PAYMENT', 'LINKS', 'ANYWHERE', 'YOUR WEBSITE,'",
+            "start_ms": 14566
+          },
+          {
+            "end_ms": 21000,
+            "on_screen": "Phone screen showing Instagram 'Add link' with 'Add WhatsApp link' and 'Book Consultation' 'buy.stripe.com/test_cNiaEP9ur8Tp4781b4grS00'; overlays 'EMAIL', 'SIGNATURE,', 'OR EVEN', 'SOCIAL', 'BIOS.'",
+            "start_ms": 17783
+          },
+          {
+            "end_ms": 22547,
+            "on_screen": "Checkout screen 'Pay with link', email field, 'Payment method' options 'Card', 'AU BECS Direct Debit', 'WeChat', 'Alipay'; overlays 'CLIENTS', 'CAN PAY', 'WITH', 'WHATEVER', 'METHOD', 'THEY', 'PREFER.'",
+            "start_ms": 21000
+          },
+          {
+            "end_ms": 24433,
+            "on_screen": "Payment method selection continues with cursor selecting 'WeChat' and 'Alipay', buttons 'Generate QR code' and 'Continue with Alipay', 'Powered by stripe'; overlays 'CARDS,', 'WALLETS,', 'OR EVEN', 'LOCAL', 'PAYMENT', 'METHODS.'",
+            "start_ms": 22547
+          },
+          {
+            "end_ms": 25800,
+            "on_screen": "Split screen: top shows Stripe dashboard 'Your overview' with graphs and amounts 'A$498.00', 'A$479.97'; bottom man speaking; overlays 'THE', 'DASHBOARD', 'SHOWS', 'EVERYTHING', 'IN REAL', 'TIME.'",
+            "start_ms": 24433
+          },
+          {
+            "end_ms": 29219,
+            "on_screen": "Split screen dashboard graphs continue; bottom man speaking; overlays 'WHO PAID,', 'WHEN,', 'FROM', 'WHERE?', 'ALL THE', 'COMPLIANCE', 'AND', 'SECURITY', 'STUFF', 'ALREADY', 'BUILT', 'IN.'",
+            "start_ms": 25800
+          },
+          {
+            "end_ms": 32638,
+            "on_screen": "Man full-screen speaking to camera indoors; overlays 'I WENT', 'FROM', 'CHASING', 'PAYMENTS', 'TO JUST', 'RECEIVING', 'THEM.'",
+            "start_ms": 29219
+          },
+          {
+            "end_ms": 36057,
+            "on_screen": "Man speaking to camera; overlays 'LAST', 'QUARTER', 'I PROCESSED', 'PAYMENTS', 'FROM', '12', 'DIFFERENT', 'COUNTRIES.', 'SAME', 'SIMPLE', 'WORKFLOW', 'FOR', 'EACH', 'ONE.'",
+            "start_ms": 32638
+          },
+          {
+            "end_ms": 39476,
+            "on_screen": "Man speaking to camera; overlays 'IF YOU'RE', 'STILL', 'JUGGLING', 'MULTIPLE', 'PAYMENT', 'TOOLS,', 'YOU'RE', 'MAKING', 'IT', 'HARDER', 'THAN IT', 'NEEDS', 'TO BE.'",
+            "start_ms": 36057
+          },
+          {
+            "end_ms": 42895,
+            "on_screen": "Man speaking to camera smiling; overlay 'CHECK OUT', 'STRIPE', 'TODAY.'",
+            "start_ms": 39476
+          },
+          {
+            "end_ms": 46315,
+            "on_screen": "Plain white background with centered purple lowercase text 'stripe'",
+            "start_ms": 42895
+          }
+        ],
+        "visible_text": "I WAS TESTING COUNTLESS SYSTEMS FOR MY CONSULTING BUSINESS AND I FINALLY FOUND SOMETHING THAT ACTUALLY CHANGED HOW I WORK STRIPE'S PAYMENT LINKS Create a checkout page in a few clicks Create payment link Add a product Consulting Session - 60 Minutes $299.00 AUD A$299.00 Buy button Book a Consultation A$299 Helping Businesses Leverage AI & Automation to Scale Winning Ad Campaigns Add link Add WhatsApp link Book Consultation Pay with link Card AU BECS Direct Debit WeChat Alipay Continue with Alipay Powered by stripe stripe"
+      },
+      "sha256": "9ca1992e45a042047f27da99b46e4973bcd38536222882194b446ad2dce296df"
+    },
+    "9cbb12cb2f6e639f51b6b21e70e61bf560bd34804bf26165ff4c13316f29eca5": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 1156,
+            "prompt_tokens": 330,
+            "total_tokens": 1486
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Light beige background with two dark green panels at bottom",
+        "cta": "Give the gift of whoa!",
+        "objects": "Three smartphones in orange, black, and yellow-green cases with apple logos; a white laptop with yellow and pink shapes on screen; a round white and black disc with apple logo",
+        "people": "",
+        "segments": [],
+        "visible_text": "Give the gift of whoa!"
+      },
+      "sha256": "9cbb12cb2f6e639f51b6b21e70e61bf560bd34804bf26165ff4c13316f29eca5"
+    },
+    "a2487de8a1e335f3be547e45f1481804f8bc7f77a7b70be5c4aa6a3ab4f9a376": {
+      "calls": [
+        {
+          "error": "HTTP 503"
+        },
+        {
+          "usage": {
+            "completion_tokens": 1152,
+            "prompt_tokens": 330,
+            "total_tokens": 1482
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Modern indoor office with light wood floor, windows, and light walls",
+        "cta": "Cut the bull$pend.",
+        "objects": "Large curved sage-green chair with a round cushion, laptop",
+        "people": "One man with short dark hair wearing a red sweater and dark pants, reclining while holding a laptop",
+        "segments": [],
+        "visible_text": "Cut the bull$pend. Linked in"
+      },
+      "sha256": "a2487de8a1e335f3be547e45f1481804f8bc7f77a7b70be5c4aa6a3ab4f9a376"
+    },
+    "a2c0f2e9db3a343a229702acd63eec41c26b1064ea705d48218886d8cbf7944f": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 1272,
+            "prompt_tokens": 330,
+            "total_tokens": 1602
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Misty mountains under overcast sky",
+        "cta": "BOOK A 72HR TEST DRIVE.",
+        "objects": "Orange Ford Ranger plug-in hybrid pickup truck on wet reflective ground",
+        "people": "",
+        "segments": [],
+        "visible_text": "DO MORE. BOOK A 72HR TEST DRIVE. FORD RANGER® PLUG-IN HYBRID Colour coded door handles not UK specification READY SET Ford®"
+      },
+      "sha256": "a2c0f2e9db3a343a229702acd63eec41c26b1064ea705d48218886d8cbf7944f"
+    },
+    "a2df500572ea8c0ce9c336acfbc6d9ef93f4d2ad3a80897f7fb1cb822d1217c3": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 1018,
+            "prompt_tokens": 330,
+            "total_tokens": 1348
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Plain white background",
+        "cta": "",
+        "objects": "Five over-ear headphones in cream, orange, white, dark gray, and black nested together",
+        "people": "",
+        "segments": [],
+        "visible_text": "AirPods Max 2"
+      },
+      "sha256": "a2df500572ea8c0ce9c336acfbc6d9ef93f4d2ad3a80897f7fb1cb822d1217c3"
+    },
+    "a450e4b6986e41abbc189f42bc1f6349a63299963027c97182cbab11582fe971": {
+      "alignment": "ffmpeg-midpoints-v1",
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 2235,
+            "prompt_tokens": 2484,
+            "total_tokens": 4719
+          }
+        }
+      ],
+      "mode": "video",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Indoor room with white walls, framed artwork and a dark chalkboard with faint diagrams behind the subjects",
+        "cta": "",
+        "objects": "Wooden table, dark laptop with Apple logo on lid, framed artwork, chalkboard with diagrams",
+        "people": "A man with light brown hair in an olive green sweater seated at a table; a man with dark curly hair in a navy sweater speaking and gesturing",
+        "segments": [
+          {
+            "end_ms": 933,
+            "on_screen": "Man in olive green sweater seated at wooden table, looking down and to the side speaking, framed artwork and chalkboard visible behind him",
+            "start_ms": 0
+          },
+          {
+            "end_ms": 2071,
+            "on_screen": "Same man in olive green sweater continues speaking with mouth open and slight head movement, seated at table with artwork and chalkboard behind",
+            "start_ms": 933
+          },
+          {
+            "end_ms": 2900,
+            "on_screen": "Same man in olive green sweater continues speaking looking to the side, seated at wooden table",
+            "start_ms": 2071
+          },
+          {
+            "end_ms": 3212,
+            "on_screen": "Man in olive green sweater still seated at table speaking, before cut to next speaker",
+            "start_ms": 2900
+          },
+          {
+            "end_ms": 7132,
+            "on_screen": "Close-up of man with dark curly hair in navy sweater speaking and gesturing with hands against plain light background",
+            "start_ms": 3212
+          },
+          {
+            "end_ms": 10586,
+            "on_screen": "Medium shot of man in navy sweater seated behind dark laptop with Apple logo on lid on wooden table, gesturing while speaking, chalkboard behind",
+            "start_ms": 7132
+          },
+          {
+            "end_ms": 14041,
+            "on_screen": "Close-up of man in navy sweater speaking with expressive facial movements and hand gestures against plain light background",
+            "start_ms": 10586
+          },
+          {
+            "end_ms": 17496,
+            "on_screen": "Medium shot of man in navy sweater behind laptop on wooden table speaking and looking down toward laptop, chalkboard and framed artwork behind",
+            "start_ms": 14041
+          },
+          {
+            "end_ms": 20951,
+            "on_screen": "Close-up of man in navy sweater speaking animatedly, turning head and gesturing with hand against plain light background",
+            "start_ms": 17496
+          },
+          {
+            "end_ms": 24406,
+            "on_screen": "Medium shot of man in navy sweater behind laptop in profile looking to the side speaking and smiling, chalkboard and framed artwork behind",
+            "start_ms": 20951
+          },
+          {
+            "end_ms": 27861,
+            "on_screen": "Plain white background with black geometric cube logo animating and transforming, followed by the text CURSOR appearing beside the logo",
+            "start_ms": 24406
+          }
+        ],
+        "visible_text": "CURSOR"
+      },
+      "sha256": "a450e4b6986e41abbc189f42bc1f6349a63299963027c97182cbab11582fe971"
+    },
+    "a4d3551494c54f0db28d09441429f55cd8dd47d4da786a878d9c89125c7fbd53": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 1266,
+            "prompt_tokens": 435,
+            "total_tokens": 1701
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Blurred dark green gradient",
+        "cta": "",
+        "objects": "White UI dashboard cards showing AI token spend insights, a Cursor spend card with progress bar, and an output tokens card",
+        "people": "",
+        "segments": [],
+        "visible_text": "ramp\nAI spend changed.\nKnow why.\nTrace changes by provider and model.\nInsights\nAI token spend\nOverview Briefing API keys People\nCursor $1,090\n2.46B\nOutput tokens\nTotal spend\n$106K →\nPrice per million tokens\n$9.51 →"
+      },
+      "sha256": "a4d3551494c54f0db28d09441429f55cd8dd47d4da786a878d9c89125c7fbd53"
+    },
+    "a7f489037b04d0d37a31522f3389085f535b1490e7f547ff6242e343a4e43279": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 809,
+            "prompt_tokens": 435,
+            "total_tokens": 1244
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Red paneled wall and red curtain, light reflective floor, green garland with ornaments on the right",
+        "cta": "",
+        "objects": "Christmas tree with gold star topper, red and gold ornaments, red ribbon, wrapped gift boxes in red, green and gold with red bows",
+        "people": "",
+        "segments": [],
+        "visible_text": "Lindt Chocolate Gifts Delivered to your Door"
+      },
+      "sha256": "a7f489037b04d0d37a31522f3389085f535b1490e7f547ff6242e343a4e43279"
+    },
+    "a925d723be15e7bac58cd50eb04752cc723566b143d35be4b5ef65165f2a620d": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 979,
+            "prompt_tokens": 330,
+            "total_tokens": 1309
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Plain light gray wall and floor",
+        "cta": "",
+        "objects": "White chest of drawers with four open drawers containing clothes, teddy bear, table lamp, small framed photo, green spherical object and dried plant on top",
+        "people": "One adult woman on the right wearing a red cardigan, blue floral top, mauve trousers and black shoes, one hand on the dresser and the other raised",
+        "segments": [],
+        "visible_text": "Anchoring furniture keeps homes safer"
+      },
+      "sha256": "a925d723be15e7bac58cd50eb04752cc723566b143d35be4b5ef65165f2a620d"
+    },
+    "a92f1ba9e1a3db4ebc15e0053fc2cae7af5c3bc5e84a3b3cedd7a7efaa7ef669": {
+      "alignment": "ffmpeg-midpoints-v1",
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 5314,
+            "prompt_tokens": 1390,
+            "total_tokens": 6704
+          }
+        }
+      ],
+      "mode": "video",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Black at top fading to blue and pink-purple gradient at bottom; final segment solid black",
+        "cta": "Ask Lovable...",
+        "objects": "White group chat card, dark text input box with plus, microphone and send arrow icons, white shift schedule UI card with Today and Time off sections, Check in, Decline and Approve buttons, cursor pointer, heart icon",
+        "people": "No full people shown; small circular avatar headshots for Maya, Sam, Priya, Maya Chen, Leo Ramos, Sam Whitfield, and Priya Nair in chat and schedule UI",
+        "segments": [
+          {
+            "end_ms": 1000,
+            "on_screen": "Headline 'Still sorting shifts in the group chat?' above a white group chat card for 'Damson & Rye crew · 10' showing Maya 'Anyone take my Thu close?', Sam 'Running 10 late', and Priya 'Off Fri–Mon?' on a black-to-blue-pink gradient.",
+            "start_ms": 0
+          },
+          {
+            "end_ms": 1663,
+            "on_screen": "The group chat card is replaced by a dark input box with placeholder 'Ask Lovable...' and plus, microphone and send arrow icons, under the headline 'Still sorting shifts in the group chat?'",
+            "start_ms": 1000
+          },
+          {
+            "end_ms": 3691,
+            "on_screen": "Text is typed into the dark input box, progressing to 'Create a shared shift schedule with attendance and leave', under the headline 'Still sorting shifts in the group chat?'",
+            "start_ms": 1663
+          },
+          {
+            "end_ms": 5200,
+            "on_screen": "The completed prompt 'Create a shared shift schedule with attendance and leave' is visible in the input box as the cursor clicks the white send arrow button.",
+            "start_ms": 3691
+          },
+          {
+            "end_ms": 5733,
+            "on_screen": "The input box fades out on the gradient background, transitioning after the prompt is sent toward the schedule UI.",
+            "start_ms": 5200
+          },
+          {
+            "end_ms": 6300,
+            "on_screen": "A white schedule UI card appears titled 'Damson & Rye Shifts' and 'This week Thu, Nov 12 to Sun, Nov 15', showing crew shifts for Maya Chen, Leo Ramos, Sam Whitfield and Priya Nair from Thu 12 to Sun 15.",
+            "start_ms": 5733
+          },
+          {
+            "end_ms": 7963,
+            "on_screen": "Schedule UI shows 'Today 1 of 2 in' with Priya Nair 'In 5:58a' and Sam Whitfield 'Check in' button, and 'Time off 1 request' for Priya Nair 'Fri, Nov 13 to Mon, Nov 16 · 4 days' with 'Decline' and 'Approve' buttons.",
+            "start_ms": 6300
+          },
+          {
+            "end_ms": 9991,
+            "on_screen": "The schedule updates to 'Today 2 of 2 in' with Sam Whitfield 'In 9:10a' alongside Priya Nair 'In 5:58a', while the Time off request section remains visible.",
+            "start_ms": 7963
+          },
+          {
+            "end_ms": 11500,
+            "on_screen": "Headline 'One schedule the whole team can see' appears above the schedule; Priya Nair's shifts show 'Off Leave', and 'Time off' shows 'All caught up' with 'Approved'.",
+            "start_ms": 9991
+          },
+          {
+            "end_ms": 15019,
+            "on_screen": "The schedule fades to a solid black background with white text 'Build what you need with' followed by a heart icon and 'Lovable'.",
+            "start_ms": 11500
+          }
+        ],
+        "visible_text": "Still sorting shifts in the group chat? Damson & Rye crew · 10 Maya Anyone take my Thu close? Sam Running 10 late Priya Off Fri–Mon? Ask Lovable... Create a shared shift schedule with attendance and leave Damson & Rye Shifts Shared with 10 This week Thu, Nov 12 to Sun, Nov 15 Crew Thu 12 Today Fri 13 Sat 14 Sun 15 Maya Chen Shift lead 3-10p Close 6a-1p Open 10a-4p Mid Leo Ramos Shift lead 3-10p Close 6a-1p Open Sam Whitfield Barista 9a-3p Mid 10a-4p Mid 7a-2p Open Priya Nair Front of house 6a-1p Open 10a-4p Mid 3-10p Close Off Leave Today 1 of 2 in 2 of 2 in Priya Nair 6a-1p In 5:58a Sam Whitfield 9a-3p Check in In 9:10a Time off 1 request All caught up Priya Nair Fri, Nov 13 to Mon, Nov 16 · 4 days Decline Approve Approved One schedule the whole team can see Build what you need with Lovable"
+      },
+      "sha256": "a92f1ba9e1a3db4ebc15e0053fc2cae7af5c3bc5e84a3b3cedd7a7efaa7ef669"
+    },
+    "b277ccf313c8c81b782781f03ace008b55ac56a9fc0bdd637f546ffddf7272ef": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 875,
+            "prompt_tokens": 330,
+            "total_tokens": 1205
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Indoor studio with white backdrop, purple-pink lighting, and dark ceiling",
+        "cta": "",
+        "objects": "Black smartphone; white rectangular block; white leaping animal logo in upper right and on jacket chest",
+        "people": "One woman with hair pulled back, wearing a black jacket with white sleeve stripes over a white shirt, leaning on a white block and holding a smartphone, mouth open",
+        "segments": [],
+        "visible_text": ""
+      },
+      "sha256": "b277ccf313c8c81b782781f03ace008b55ac56a9fc0bdd637f546ffddf7272ef"
+    },
+    "bc48b62056e162a1f0544210309bbb1f4ee10de0aa98268d96493ab2a8e10dac": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 1208,
+            "prompt_tokens": 435,
+            "total_tokens": 1643
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Light textured off-white background with small blue marks; dark brown background inside the photo",
+        "cta": "",
+        "objects": "Two CHAGEE plastic cups in a polaroid-style photo: left cup with green ice and layered green and beige drink, right cup with brown cap and layered beige and green drink",
+        "people": "",
+        "segments": [],
+        "visible_text": "CHAGEE\n① tea'ramisu Matcha Latte\n(earthy, creamy, smooth)\n①\n②\ntiramisu base\nCHAGEE\nCHAGEE\nMatcha tea base\nsilky cap\n② tea'ramisu Matcha Latte with Cap\n(layered, creamy, indulgent)"
+      },
+      "sha256": "bc48b62056e162a1f0544210309bbb1f4ee10de0aa98268d96493ab2a8e10dac"
+    },
+    "c021e5978c8fe6187f158eaabfed8836b9d3366dcaeb6012b95a94f7592bf8ce": {
+      "alignment": "ffmpeg-midpoints-v1",
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 3189,
+            "prompt_tokens": 1378,
+            "total_tokens": 4567
+          }
+        }
+      ],
+      "mode": "video",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "House exterior porch with a dark door, light-colored wall, doormat, and potted bush; interior dining room with a wooden table and a framed landscape painting on the wall.",
+        "cta": "",
+        "objects": "Brown paper 'amazon grocery' bags, a smartphone with a light green case showing the Amazon app, a dining table with sandwiches, strawberries, oranges, grapes, apples, cucumber, and juice boxes, and a grocery bag filled with carrots, cherry tomatoes, basil, leafy greens, and bread.",
+        "people": "A woman with long wavy brown hair wearing a black long-sleeve top, blue jeans, and a brown belt with a gold buckle; two young girls in light blue and white sports jerseys seated at a table.",
+        "segments": [
+          {
+            "end_ms": 2669,
+            "on_screen": "Woman with long wavy brown hair in a black top and jeans opens a front door and steps onto a porch where three brown paper bags labeled 'amazon grocery' sit on the ground beside a potted bush.",
+            "start_ms": 0
+          },
+          {
+            "end_ms": 4900,
+            "on_screen": "Close-up of the woman facing the camera, smiling and speaking, wearing a black buttoned top and a brown belt with a gold buckle, with a dark door behind her.",
+            "start_ms": 2669
+          },
+          {
+            "end_ms": 5339,
+            "on_screen": "A hand holds a smartphone with a light green case against a blurred background, beginning to show the Amazon app screen.",
+            "start_ms": 4900
+          },
+          {
+            "end_ms": 6700,
+            "on_screen": "Close-up of the smartphone screen showing the 'amazon' logo, a green banner with 'Low prices, every day.' and an 'amazon grocery' bag with vegetables, with app navigation icons at the bottom.",
+            "start_ms": 5339
+          },
+          {
+            "end_ms": 8895,
+            "on_screen": "The woman sits at a dining table laden with sandwiches, strawberries, oranges, grapes, apples, and juice boxes, speaking and gesturing, flanked by two girls in light blue and white jerseys.",
+            "start_ms": 6700
+          },
+          {
+            "end_ms": 10500,
+            "on_screen": "At the same table, the girls eat and reach for food while the woman looks at them and reacts; plates of fruit and sandwiches remain visible.",
+            "start_ms": 8895
+          },
+          {
+            "end_ms": 12759,
+            "on_screen": "A brown paper bag labeled 'amazon grocery' filled with carrots, cherry tomatoes, basil, leafy greens, and a loaf of bread sits on a wooden table; white text overlay reads 'Spend less.'",
+            "start_ms": 10500
+          },
+          {
+            "end_ms": 15019,
+            "on_screen": "The same 'amazon grocery' bag with vegetables and bread on the wooden table; white text overlay reads 'Spend less. Smile more.'",
+            "start_ms": 12759
+          }
+        ],
+        "visible_text": "amazon grocery; amazon; Low prices, every day.; Spend less.; Spend less. Smile more."
+      },
+      "sha256": "c021e5978c8fe6187f158eaabfed8836b9d3366dcaeb6012b95a94f7592bf8ce"
+    },
+    "c1a24b1e5c84ac351dd72523cd33c556bc1c53755c5777cd244c6b90b0cf2643": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 729,
+            "prompt_tokens": 519,
+            "total_tokens": 1248
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Plain white background with shadow beneath shoe",
+        "cta": "",
+        "objects": "Single white athletic shoe with navy accents in side profile",
+        "people": "",
+        "segments": [],
+        "visible_text": "AIR"
+      },
+      "sha256": "c1a24b1e5c84ac351dd72523cd33c556bc1c53755c5777cd244c6b90b0cf2643"
+    },
+    "c2fac568b18be67d284b1f300305940ec01b44f6c8aca29526007bf164430411": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 697,
+            "prompt_tokens": 1274,
+            "total_tokens": 1971
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Solid light turquoise surface",
+        "cta": "",
+        "objects": "Three mint drinks in glasses with cookie crumb topping, ice and boba pearls; chocolate sandwich cookies; teal glitter bauble; red ribbed bauble; blue star ornament; red ribbon; red paper decoration; mint sprig",
+        "people": "",
+        "segments": [],
+        "visible_text": "Mint"
+      },
+      "sha256": "c2fac568b18be67d284b1f300305940ec01b44f6c8aca29526007bf164430411"
+    },
+    "c73eeb90b9393caca7372697777019d19b84211e37c38349ddc7308bb369f92f": {
+      "alignment": "ffmpeg-midpoints-v1",
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 2348,
+            "prompt_tokens": 686,
+            "total_tokens": 3034
+          }
+        }
+      ],
+      "mode": "video",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Blurred moving train exterior in close-ups; subway train interior with windows, poles, and overhead lights",
+        "cta": "",
+        "objects": "HERSHEY'S Salted Caramel Creme bar, HERSHEY'S Affogato bar, train poles and seats",
+        "people": "Manicured hands holding bars; multiple women dancing in a train car",
+        "segments": [
+          {
+            "end_ms": 1000,
+            "on_screen": "A hand with black and white manicured nails holds a HERSHEY'S Salted Caramel Creme bar against a blurred moving background; index finger raised.",
+            "start_ms": 0
+          },
+          {
+            "end_ms": 2220,
+            "on_screen": "A hand with light purple manicured nails holds a HERSHEY'S Affogato KING SIZE bar against a blurred moving background; index finger raised.",
+            "start_ms": 1000
+          },
+          {
+            "end_ms": 2753,
+            "on_screen": "Three women dance inside a train car holding poles; center woman in teal dress and white sneakers, left woman in black skirt, right woman in red skirt with arm raised.",
+            "start_ms": 2220
+          },
+          {
+            "end_ms": 3100,
+            "on_screen": "A woman in a white top and light skirt dances in a train car with arm raised; overlay text reads 'NEW HERSHEY'S Creme Bars'.",
+            "start_ms": 2753
+          },
+          {
+            "end_ms": 4213,
+            "on_screen": "A blonde woman in a yellow crop top dances in a train car beside another woman; overlay text reads 'NEW HERSHEY'S Creme Bars'.",
+            "start_ms": 3100
+          },
+          {
+            "end_ms": 6057,
+            "on_screen": "Three women dance and pose inside a train car; overlay text reads 'NEW HERSHEY'S Creme Bars'.",
+            "start_ms": 4213
+          }
+        ],
+        "visible_text": "HERSHEY'S Salted Caramel Creme HERSHEY'S Affogato KING SIZE NEW HERSHEY'S Creme Bars"
+      },
+      "sha256": "c73eeb90b9393caca7372697777019d19b84211e37c38349ddc7308bb369f92f"
+    },
+    "c926cfa439764c5913253a374d8002cf8c819f0d08738139107c6aabb9858c55": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 1160,
+            "prompt_tokens": 309,
+            "total_tokens": 1469
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Indoor room with plain beige walls and floor",
+        "cta": "",
+        "objects": "White leaping cat graphic on the left wall, boombox on a wooden table, posters on the back wall, metal cart with an electric fan on the right",
+        "people": "A woman standing and a man sitting on a red block, both wearing patterned athletic clothing with red accents and red sneakers",
+        "segments": [],
+        "visible_text": ""
+      },
+      "sha256": "c926cfa439764c5913253a374d8002cf8c819f0d08738139107c6aabb9858c55"
+    },
+    "c98aa2ebd9fec44106ddb0b71b151e803eb2f856af7aac38ce7a1b1c6343baea": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 1778,
+            "prompt_tokens": 330,
+            "total_tokens": 2108
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Solid bright blue",
+        "cta": "",
+        "objects": "Four smartphones in yellow, white, teal, and orange",
+        "people": "Four hands with different skin tones holding phones; no faces visible",
+        "segments": [],
+        "visible_text": "AT&T\nLearn how to get\nAT&T unlimited starting at\n$25 mo per line\nfor 4 lines\nAT&T may temporarily slow data speeds if the network is busy.\nTaxes & fees extra. Terms & rest's apply."
+      },
+      "sha256": "c98aa2ebd9fec44106ddb0b71b151e803eb2f856af7aac38ce7a1b1c6343baea"
+    },
+    "cc7fbf414be9686ee6f6a51276213423eaaecf140a49e4e2444ab51e493e1b46": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 812,
+            "prompt_tokens": 519,
+            "total_tokens": 1331
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Plain white studio background",
+        "cta": "",
+        "objects": "Black short-sleeve polo shirt with small white Nike logo on left chest",
+        "people": "One man with short dreadlocks wearing a black polo shirt and black pants, standing with right hand in pocket, looking to the side",
+        "segments": [],
+        "visible_text": "NIKE"
+      },
+      "sha256": "cc7fbf414be9686ee6f6a51276213423eaaecf140a49e4e2444ab51e493e1b46"
+    },
+    "d62dd3a0d7a83e5c4386a8aa57b28d848fc784f9b945acee81fc02c7a673e5db": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 916,
+            "prompt_tokens": 435,
+            "total_tokens": 1351
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Light textured off-white surface with embossed pattern; dark brown background inside the polaroid photos",
+        "cta": "",
+        "objects": "Takeaway cup with black lid and orange-brown honeycomb pattern with CHAGEE branding, in stacked polaroid-style photos",
+        "people": "",
+        "segments": [],
+        "visible_text": "CHAGEE velvety, full-bodied, smooth CHAGEE tiramisu Base Da Hong Pao tea tearamisu Da Hong Pao Milk tea"
+      },
+      "sha256": "d62dd3a0d7a83e5c4386a8aa57b28d848fc784f9b945acee81fc02c7a673e5db"
+    },
+    "d871dc58520cee09a5db94284bd8bab01f98e8884a62142641932dc3b0bfca68": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 667,
+            "prompt_tokens": 2769,
+            "total_tokens": 3436
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Plain light-colored wall with a large circular illuminated decoration behind the man",
+        "cta": "",
+        "objects": "Small black C-shaped earbud held between fingers in foreground; orange wristband; circular gold-lit wall decoration",
+        "people": "One man with short dark hair and beard, smiling, wearing a dark t-shirt, holding an object toward the camera",
+        "segments": [],
+        "visible_text": "The Anker"
+      },
+      "sha256": "d871dc58520cee09a5db94284bd8bab01f98e8884a62142641932dc3b0bfca68"
+    },
+    "dfa18a3ed786bd348178ee9d297675d1d49fd56f2c39fdc5e79dc8c2d9e87291": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 627,
+            "prompt_tokens": 519,
+            "total_tokens": 1146
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Plain white",
+        "cta": "",
+        "objects": "Two white smartphones side by side, rear view with three camera lenses and apple-shaped logo, front view with abstract white screen wallpaper and black pill-shaped cutout",
+        "people": "",
+        "segments": [],
+        "visible_text": ""
+      },
+      "sha256": "dfa18a3ed786bd348178ee9d297675d1d49fd56f2c39fdc5e79dc8c2d9e87291"
+    },
+    "e47e8774b9d1cbdabbbac1aae158265b39e4bcfcf1b9834c13ca4d5617160b8f": {
+      "alignment": "ffmpeg-midpoints-v1",
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 2112,
+            "prompt_tokens": 702,
+            "total_tokens": 2814
+          }
+        }
+      ],
+      "mode": "video",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Purple Cadbury Secret Santa Postal Service storefront window with interior shelving and festive decorations",
+        "cta": "Send a free gift secretly",
+        "objects": "Purple card reading 'Send a free gift secretly', window counter, shelves with purple boxes, Christmas tree with lights and festive string lights",
+        "people": "One man behind the window counter wearing a grey vest over a purple sweater and collared shirt",
+        "segments": [
+          {
+            "end_ms": 550,
+            "on_screen": "Closed purple window shutter displaying 'Cadbury Secret Santa' in white and gold script. Above, sign reads 'Cadbury Secret Santa Postal Service' with a Santa face icon. Small legal text at bottom. Festive lights at window edges. No person visible.",
+            "start_ms": 0
+          },
+          {
+            "end_ms": 1500,
+            "on_screen": "Shutter opens upward revealing the interior. A man appears behind the counter holding a purple card. Christmas tree with lights on the left and shelves with purple boxes behind him. Top sign reads 'Cadbury Secret Santa Postal Service'.",
+            "start_ms": 550
+          },
+          {
+            "end_ms": 3300,
+            "on_screen": "Man centered in the window holding the purple card toward camera with text 'Send a free gift secretly'. He looks at camera and speaks with mouth open. Shelves, tree and lights visible behind him. Legal text at bottom.",
+            "start_ms": 1500
+          },
+          {
+            "end_ms": 4700,
+            "on_screen": "Man continues holding the purple card steady facing camera, text 'Send a free gift secretly' clearly visible. His facial expression changes slightly while speaking. Background shelves and festive lights remain.",
+            "start_ms": 3300
+          },
+          {
+            "end_ms": 4800,
+            "on_screen": "Man moves away with motion blur as the purple shutter begins to close over the window. The card and 'Cadbury Secret Santa' text on the shutter become partially visible.",
+            "start_ms": 4700
+          },
+          {
+            "end_ms": 6059,
+            "on_screen": "Window shutter fully closed again showing 'Cadbury Secret Santa' in white and gold script. Top sign reads 'Cadbury Secret Santa Postal Service' with Santa icon. Small legal text at bottom. No person visible.",
+            "start_ms": 4800
+          }
+        ],
+        "visible_text": "Cadbury Secret Santa Postal Service Send a free gift secretly UK 18+ Ends 25/12/2026. Daily redemption cap applies. Scan QR code. Max 1 bar per mobile number. Visit www.cadbury.co.uk/terms-and-conditions for full T&Cs + privacy notice."
+      },
+      "sha256": "e47e8774b9d1cbdabbbac1aae158265b39e4bcfcf1b9834c13ca4d5617160b8f"
+    },
+    "e800580c8f71544240a20d229a49fc1e23c3746bc4bad96c4450549f72e0906f": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 1588,
+            "prompt_tokens": 330,
+            "total_tokens": 1918
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "black background with dark overlapping scale texture and orange horizontal bar at top",
+        "cta": "",
+        "objects": "orange crown icon, orange corner brackets, DraftKings logo, NFL shield logo",
+        "people": "",
+        "segments": [],
+        "visible_text": "INTRODUCING BATTLE ROYALE GAMBLING PROBLEM? CALL 1-800-GAMBLER or 877-8-HOPENY/text HOPENY (467369) (NY). Help is available for problem gambling. Call (888) 789-7777 or visit ccpg.org (CT). 18+ in most eligible states, but age varies by jurisdiction. Eligibility restrictions apply. Void where prohibited. See terms at draftkings.com. DRAFT KINGS NFL"
+      },
+      "sha256": "e800580c8f71544240a20d229a49fc1e23c3746bc4bad96c4450549f72e0906f"
+    },
+    "ec49adf55a0bb8fd3909f1a644a63b9ef5e7ff88ba9f06535c49ca80f28147a0": {
+      "alignment": "ffmpeg-midpoints-v1",
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 2870,
+            "prompt_tokens": 892,
+            "total_tokens": 3762
+          }
+        }
+      ],
+      "mode": "video",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Solid bright blue, with a lighter blue curved wave near the bottom in the later scenes.",
+        "cta": "",
+        "objects": "White AT&T globe logo; multiple smartphones in yellow, blue, white, green, checkered, orange and teal cases.",
+        "people": "A hand with pink nail polish and a ring holding phones; multiple hands and forearms from the frame edges holding phones toward the center, including a tattooed arm on the left and a patterned sleeve on the right.",
+        "segments": [
+          {
+            "end_ms": 1267,
+            "on_screen": "Solid bright blue background; a white AT&T globe logo appears in the center. No text.",
+            "start_ms": 0
+          },
+          {
+            "end_ms": 1700,
+            "on_screen": "Bright blue background with centered white text: 'Same phones. New plan.'",
+            "start_ms": 1267
+          },
+          {
+            "end_ms": 2883,
+            "on_screen": "Bright blue background with centered text: 'Same phones.' in white and 'New plan.' in dark blue.",
+            "start_ms": 1700
+          },
+          {
+            "end_ms": 4133,
+            "on_screen": "A hand with pink nail polish and a ring holds a fanned stack of smartphones in yellow, blue, white and green cases over the blue background; the 'Same phones. New plan.' text is partially visible behind the phones.",
+            "start_ms": 2883
+          },
+          {
+            "end_ms": 4326,
+            "on_screen": "Solid bright blue background as the hand and phones exit; no text or objects visible.",
+            "start_ms": 4133
+          },
+          {
+            "end_ms": 5400,
+            "on_screen": "Bright blue background with a lighter blue curved wave at the bottom; white AT&T globe logo and 'AT&T' at top center, with white text below: 'Learn how to get AT&T unlimited starting at'",
+            "start_ms": 4326
+          },
+          {
+            "end_ms": 7200,
+            "on_screen": "Same blue background and top text; large dark blue '$25' with 'mo per line' and 'for 4 lines' below appears, and hands holding smartphones begin entering from the bottom and sides.",
+            "start_ms": 5400
+          },
+          {
+            "end_ms": 8607,
+            "on_screen": "Multiple hands hold smartphones toward the center over the blue background; visible phones include checkered, orange/teal, and yellow cases. Text reads: 'AT&T Learn how to get AT&T unlimited starting at $25 mo per line for 4 lines' with small disclaimer text at the bottom: 'AT&T may temporarily slow data speeds if the network is busy. Taxes & fees extra. Terms & rest's apply.'",
+            "start_ms": 7200
+          },
+          {
+            "end_ms": 10323,
+            "on_screen": "Multiple hands continue holding smartphones toward the center, including checkered, orange/teal, and yellow cases, over the blue background with the same AT&T offer text and disclaimer visible.",
+            "start_ms": 8607
+          },
+          {
+            "end_ms": 11600,
+            "on_screen": "Hands and smartphones remain held toward the center over the blue background with the AT&T logo, offer text '$25 mo per line for 4 lines', and disclaimer visible.",
+            "start_ms": 10323
+          },
+          {
+            "end_ms": 12005,
+            "on_screen": "Hands and smartphones move out of frame, leaving the bright blue background with the AT&T logo and offer text: 'Learn how to get AT&T unlimited starting at $25 mo per line for 4 lines'",
+            "start_ms": 11600
+          }
+        ],
+        "visible_text": "Same phones. New plan. AT&T Learn how to get AT&T unlimited starting at $25 mo per line for 4 lines AT&T may temporarily slow data speeds if the network is busy. Taxes & fees extra. Terms & rest's apply."
+      },
+      "sha256": "ec49adf55a0bb8fd3909f1a644a63b9ef5e7ff88ba9f06535c49ca80f28147a0"
+    },
+    "ec83bda8a98502fabaaee871c05d1130a55c3dd1cadb47668f8a8b4f521ff1b3": {
+      "alignment": "ffmpeg-midpoints-v1",
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 2502,
+            "prompt_tokens": 1402,
+            "total_tokens": 3904
+          }
+        }
+      ],
+      "mode": "video",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Miniature outdoor landscape with green grass, trees, wooden fence and blue sky, and a bright indoor room",
+        "cta": "",
+        "objects": "Two-story dollhouse with red roof, small animal figures including rabbits in dresses, miniature trees, fence, sofa, bed, bathtub, mailbox, and retail product box",
+        "people": "A young girl with long curly dark hair and a young boy with short light brown hair in a light green shirt",
+        "segments": [
+          {
+            "end_ms": 1635,
+            "on_screen": "Static hero shot of a two-story dollhouse with red roof outdoors among miniature trees, fence and grass, surrounded by multiple small animal figures in clothing; wooden sign overlay at upper left reads 'Calico Critters®'.",
+            "start_ms": 0
+          },
+          {
+            "end_ms": 5105,
+            "on_screen": "Indoors, a curly-haired girl and a boy in a green shirt react while playing with the dollhouse on a white table; the boy opens the front door to reveal a rabbit figure in a red dress, and the rabbit appears on the balcony as the girl laughs; small text at lower left reads '*Actual product may differ in design and specifications'.",
+            "start_ms": 1635
+          },
+          {
+            "end_ms": 8409,
+            "on_screen": "Miniature outdoor scene of the dollhouse with a rabbit figure in a red polka-dot dress at the front door, followed by split-screen interior views: the rabbit by the open door and pink mailbox on the left, and seated on a sofa beside a table on the right.",
+            "start_ms": 5105
+          },
+          {
+            "end_ms": 11714,
+            "on_screen": "Split-screen interior views show the rabbit in bed under the red roof on the left and a rabbit in a blue dress beside a white bathtub on the right; then a close-up of the smiling curly-haired girl holding the rabbit figure in a red dress against her cheek with eyes closed; small text at lower left reads '*Actual product may differ in design and specifications'.",
+            "start_ms": 8409
+          },
+          {
+            "end_ms": 15019,
+            "on_screen": "Final product shot outdoors showing the retail box on the left and the open dollhouse with visible interior furniture on the right; overlays read 'Calico Critters®' and 'Red Roof Cozy Cottage Starter Home Premier chalet douillet au toit rouge'.",
+            "start_ms": 11714
+          }
+        ],
+        "visible_text": "Calico Critters®; *Actual product may differ in design and specifications; Red Roof Cozy Cottage Starter Home; Premier chalet douillet au toit rouge"
+      },
+      "sha256": "ec83bda8a98502fabaaee871c05d1130a55c3dd1cadb47668f8a8b4f521ff1b3"
+    },
+    "ed212e2f50c41f0e578bb2216f518f11baaf5faa44a54157422d616297410221": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 1547,
+            "prompt_tokens": 330,
+            "total_tokens": 1877
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Plain light gray background",
+        "cta": "Visit http://apple.com/HRAccuracy",
+        "objects": "Two smartwatches with dark mesh bands; front watch displays a red heart graphic with 62 on screen, rear watch shows green-lit back sensor",
+        "people": "",
+        "segments": [],
+        "visible_text": "New\nThe most accurate heart rate sensing in a wearable.\nWATCH SERIES 12\nApple Watch Series 12 requires iPhone 11 or later with iOS 27 or later. Apple-conducted study of heart rate accuracy, July-Aug 2026, using wearables commercially available as of June 2026. Visit http://apple.com/HRAccuracy"
+      },
+      "sha256": "ed212e2f50c41f0e578bb2216f518f11baaf5faa44a54157422d616297410221"
+    },
+    "ed3d55f6e5c9ea4656bbd0a4962a2d7398817a4ec9e5b9f5407b3eb97405ef52": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 594,
+            "prompt_tokens": 435,
+            "total_tokens": 1029
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Plain light off-white background",
+        "cta": "",
+        "objects": "Three phone cases in dark blue, black, and red on a round red table",
+        "people": "",
+        "segments": [],
+        "visible_text": ""
+      },
+      "sha256": "ed3d55f6e5c9ea4656bbd0a4962a2d7398817a4ec9e5b9f5407b3eb97405ef52"
+    },
+    "f0a4bc247d0af219b41aa76311d3e308f0666a8fb0b948a66885bd867a777cd6": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 1267,
+            "prompt_tokens": 435,
+            "total_tokens": 1702
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Light blue backdrop and white fabric",
+        "cta": "",
+        "objects": "Blue Bose Sport Open Earbuds, dark blue jacket, green shirt with yellow trim",
+        "people": "Young man with brown hair and freckles, shown in profile and in ear close-up",
+        "segments": [],
+        "visible_text": "Flex a cool hue BOSE Sport Open Earbuds"
+      },
+      "sha256": "f0a4bc247d0af219b41aa76311d3e308f0666a8fb0b948a66885bd867a777cd6"
+    },
+    "f0e7995f3fa212d1dbe2885fc8222d190445a6b52516460651399e0acfb32705": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 703,
+            "prompt_tokens": 519,
+            "total_tokens": 1222
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "plain white",
+        "cta": "",
+        "objects": "Two black smartphones overlapping; left rear view with three camera lenses, flash, sensor holes, and apple-shaped logo; right front view with dark screen showing abstract light-gray curved shapes and pill-shaped top cutout",
+        "people": "",
+        "segments": [],
+        "visible_text": ""
+      },
+      "sha256": "f0e7995f3fa212d1dbe2885fc8222d190445a6b52516460651399e0acfb32705"
+    },
+    "f21501e9763fb79e3b19fd88fe0ca703b52cf007172433f9d3d14953a656a36c": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 523,
+            "prompt_tokens": 366,
+            "total_tokens": 889
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Plain white",
+        "cta": "",
+        "objects": "Cluster of shiny metallic purple and gold balloons",
+        "people": "",
+        "segments": [],
+        "visible_text": "s-100691401"
+      },
+      "sha256": "f21501e9763fb79e3b19fd88fe0ca703b52cf007172433f9d3d14953a656a36c"
+    },
+    "f31d59750c2a81ecd72adf8eeb96e7d20540c0842b98a027084a6bec569dcfc7": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 587,
+            "prompt_tokens": 1021,
+            "total_tokens": 1608
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Pink and dark maroon abstract background",
+        "cta": "",
+        "objects": "Square smartwatch with black screen, glowing teal oval light, and brown strap",
+        "people": "",
+        "segments": [],
+        "visible_text": "You're glowing 10:01 AM"
+      },
+      "sha256": "f31d59750c2a81ecd72adf8eeb96e7d20540c0842b98a027084a6bec569dcfc7"
+    },
+    "f5ee817aff5b5f85ed1ec9e50216cd99e9d1e5ef70a92f80224cd283325d1f22": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 878,
+            "prompt_tokens": 435,
+            "total_tokens": 1313
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Plain off-white",
+        "cta": "",
+        "objects": "Close-up of smartphone rear camera module with three lenses in silver rings, tan leather-textured phone case",
+        "people": "",
+        "segments": [],
+        "visible_text": "Elevated Protection\nRaised Camera Bezel For Everyday Protection."
+      },
+      "sha256": "f5ee817aff5b5f85ed1ec9e50216cd99e9d1e5ef70a92f80224cd283325d1f22"
+    },
+    "f8e86ffa7faf2ddccf268ec497521a7b6d40e9245ce1b2f4d88befaac126c79d": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 1219,
+            "prompt_tokens": 435,
+            "total_tokens": 1654
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Blurred dark green gradient",
+        "cta": "",
+        "objects": "Three overlapping white rectangular UI cards with rounded corners showing AI spend data and a blue progress bar",
+        "people": "",
+        "segments": [],
+        "visible_text": "ramp\nAI costs.\nClearer ownership.\nSee spend by team, project or key where available.\n$884K spent this week\nClaude Opus 4.6\n$598,400\nOpus 4.6\nHighest spend\n984M\nTotal tokens consumed"
+      },
+      "sha256": "f8e86ffa7faf2ddccf268ec497521a7b6d40e9245ce1b2f4d88befaac126c79d"
+    },
+    "fe24acda3831e505153c723d89e9e56fa6adddc9e090254ba65a2d2d8404466b": {
+      "calls": [
+        {
+          "usage": {
+            "completion_tokens": 1115,
+            "prompt_tokens": 330,
+            "total_tokens": 1445
+          }
+        }
+      ],
+      "mode": "image",
+      "model": "muse-ember-1.1",
+      "observation": {
+        "background": "Grey gradient studio background",
+        "cta": "",
+        "objects": "White van with black trim and a white diamond-shaped graphic in the lower right",
+        "people": "",
+        "segments": [],
+        "visible_text": "RENAULT KANGOO VAN KANGOO VAN"
+      },
+      "sha256": "fe24acda3831e505153c723d89e9e56fa6adddc9e090254ba65a2d2d8404466b"
+    }
+  },
+  "paths": {
+    "media/amazon/grocery-feeding-a-household-1075967455322605.mp4": "c021e5978c8fe6187f158eaabfed8836b9d3366dcaeb6012b95a94f7592bf8ce",
+    "media/amazon/grocery-fiber-staples-1651592216504856.mp4": "8f8286d80b648766fcab7d8ff07627f511356f1cd05ffc18fbbdb550243bf95d",
+    "media/amul/nashik-scooping-parlour-1931441694681199.jpg": "2ac05aa5357c7cbc24c51e39e489ca95f87fa4299b39242773f5fce6fa94cf84",
+    "media/amul/parbhani-parlour-1705825387657865.jpg": "9c4da10e0beca1b0b9a2e599e97571a2522e463030147905b445d904bdb1e0ec",
+    "media/anker-soundcore/aeroclip-open-ear-lifestyle-preview-1018299103893792.jpg": "97fc0040e019dde6053f5809e248de1be5fc3563eb7cf8f606527a2af0b54449",
+    "media/anker-soundcore/aeroclip-reviewer-call-clarity-preview-2595000334340609.jpg": "d871dc58520cee09a5db94284bd8bab01f98e8884a62142641932dc3b0bfca68",
+    "media/apple/android-trade-in-1059952120380116.jpg": "f0e7995f3fa212d1dbe2885fc8222d190445a6b52516460651399e0acfb32705",
+    "media/apple/iphone-trade-in-1446205074020714.jpg": "dfa18a3ed786bd348178ee9d297675d1d49fd56f2c39fdc5e79dc8c2d9e87291",
+    "media/att/bring-your-phone-still-1448495016928983.jpg": "c98aa2ebd9fec44106ddb0b71b151e803eb2f856af7aac38ce7a1b1c6343baea",
+    "media/att/bring-your-phone-video-1001434886017838.mp4": "ec49adf55a0bb8fd3909f1a644a63b9ef5e7ff88ba9f06535c49ca80f28147a0",
+    "media/barnes-and-noble/calico-critters-country-home-1589523562945412.mp4": "24dcb1dc7c3a13ee9bc232efc0e5181a6590c9436124182ac2cc628a6a5a3317",
+    "media/barnes-and-noble/calico-critters-cozy-cottage-1540755104503237.mp4": "ec83bda8a98502fabaaee871c05d1130a55c3dd1cadb47668f8a8b4f521ff1b3",
+    "media/best-buy/garmin-holiday-smartwatch-gift-2496253980905304.jpg": "10b79cc11851e39309cf8db67df3abeb926e9064dc9c4115307782921ade4d91",
+    "media/bose/coastal-quietcomfort-headphones-4530401040552792.mp4": "8cb7d7203b3bbdac35a47a4a9ddc0f239b4279b04f3c8df212de08aea75f4108",
+    "media/bose/coastal-sport-open-earbuds-2400310990780695.jpg": "f0a4bc247d0af219b41aa76311d3e308f0666a8fb0b948a66885bd867a777cd6",
+    "media/cadbury/secret-santa-jeff-15s-1869056634436699.mp4": "12af1ba85ebe371b4356165a317805f5e7af113a23e1a01d10037cc26efc2a16",
+    "media/cadbury/secret-santa-jeff-6s-1654608049659933.mp4": "e47e8774b9d1cbdabbbac1aae158265b39e4bcfcf1b9834c13ca4d5617160b8f",
+    "media/cadbury/secret-santa-shushing-santa-10s-4489686971290814.mp4": "0f208dc3891e03ea92f3716ff3e1435044383fc7f8a93c04929cf004a8ba8824",
+    "media/chagee/tiramisu-teas-1-1714832280077078-01.jpg": "951577ec4a09c80896815c7ecc31426eec6dad24ec2edc789a2f4c88dbdb4578",
+    "media/chagee/tiramisu-teas-1-1714832280077078-02.jpg": "bc48b62056e162a1f0544210309bbb1f4ee10de0aa98268d96493ab2a8e10dac",
+    "media/chagee/tiramisu-teas-1-1714832280077078-03.jpg": "d62dd3a0d7a83e5c4386a8aa57b28d848fc784f9b945acee81fc02c7a673e5db",
+    "media/chagee/tiramisu-teas-2-1891550318706123-01.jpg": "951577ec4a09c80896815c7ecc31426eec6dad24ec2edc789a2f4c88dbdb4578",
+    "media/chagee/tiramisu-teas-2-1891550318706123-02.jpg": "bc48b62056e162a1f0544210309bbb1f4ee10de0aa98268d96493ab2a8e10dac",
+    "media/chagee/tiramisu-teas-2-1891550318706123-03.jpg": "d62dd3a0d7a83e5c4386a8aa57b28d848fc784f9b945acee81fc02c7a673e5db",
+    "media/cursor/demo-first-review-1533986461599660.mp4": "10992cfb1827925cf34289d6e01a79e6822657451ac396ec366e75e441a21367",
+    "media/cursor/review-agent-work-faster-1594766782215046.mp4": "a450e4b6986e41abbc189f42bc1f6349a63299963027c97182cbab11582fe971",
+    "media/dailyobjects/stack-leatherette-camera-control-1737526587462512.mp4": "0bb5980ebb8ecd6ab90d6a18b0fa9778d97421cef638836192f6cf65fda084e6",
+    "media/dailyobjects/stack-leatherette-fit-and-finish-2566306807184176-01.jpg": "84641d7970479c13e695d05abef4b0bb6d8c64a00998f6b15059df7952253009",
+    "media/dailyobjects/stack-leatherette-fit-and-finish-2566306807184176-02.jpg": "0d227245fcc86225e28241b211894a9f5a5676819dad57b005e7756cc2893983",
+    "media/dailyobjects/stack-leatherette-fit-and-finish-2566306807184176-03.jpg": "05e4be2f1dbec68878f5411224639ada6a65303067f853fdf3c183b93ec07953",
+    "media/dailyobjects/stack-leatherette-fit-and-finish-2566306807184176-04.jpg": "f5ee817aff5b5f85ed1ec9e50216cd99e9d1e5ef70a92f80224cd283325d1f22",
+    "media/dailyobjects/stack-leatherette-fit-and-finish-2566306807184176-05.jpg": "9414d653e524076b956c1c3d8d7ae76eb603e9555f6ec33fefab3b640895a415",
+    "media/dailyobjects/stack-leatherette-fit-and-finish-2566306807184176-06.jpg": "884ef45ff76ae0fbcfbc14214a35d04346f57c4d3525d8c43cc3f8cf1177f47f",
+    "media/dailyobjects/stack-leatherette-fit-and-finish-2566306807184176-07.jpg": "7999716b2a3f99e5164a14b123ecd51f92bcbd6ee43fb1a3d0a50b5bf7928cb3",
+    "media/dailyobjects/stack-leatherette-fit-and-finish-2566306807184176-08.jpg": "ed3d55f6e5c9ea4656bbd0a4962a2d7398817a4ec9e5b9f5407b3eb97405ef52",
+    "media/draftkings/battle-royale-app-1697032385453118.jpg": "e800580c8f71544240a20d229a49fc1e23c3746bc4bad96c4450549f72e0906f",
+    "media/draftkings/football-season-app-1321092556798997.jpg": "93190b1a7435793a009ea549e5861dd38d7b35e0797f9ff82e76d9b57576cbd1",
+    "media/dunkin/app-linked-breakfast-bundle-preview-3066598337020872.jpg": "83c6a6d2a9d4afcc1fc16e1727ed7c1b2d18167623720097c9c91e581af98d2f",
+    "media/flipkart/apparel-first-order-2747340085716616.jpg": "cc7fbf414be9686ee6f6a51276213423eaaecf140a49e4e2444ab51e493e1b46",
+    "media/flipkart/pet-accessory-first-order-4829636330599991.jpg": "5323eb9286a0ab649c8d3d11720c318541ad16b6c48bbf77cf75e57dad464807",
+    "media/ford-pro-uk/e-transit-custom-grant-1446723580690528.jpg": "80d3f98ee75ce4d4fa4b71cf8deee248966c7fd0279ff36cbbb6a1424ac9dcde",
+    "media/ford-pro-uk/ranger-72-hour-test-drive-1346224535237521.jpg": "a2c0f2e9db3a343a229702acd63eec41c26b1064ea705d48218886d8cbf7944f",
+    "media/github/automate-release-notes-1123269653856922.mp4": "5e0c05a82654b7e849ee608daa722e14d84a08e5d118cfaf3e4f3580008ce6d0",
+    "media/github/one-patch-every-repo-1029248403561261.mp4": "675195c2cee0da7203f326f271a0c349f4ca1180d344e294f5f83c8ba9a2c58b",
+    "media/gong-cha-vietnam/mint-series-drinks-preview-1803877917548951.jpg": "c2fac568b18be67d284b1f300305940ec01b44f6c8aca29526007bf164430411",
+    "media/google-pixel/hilight-messaging-feature-preview-1961730711459941.jpg": "f31d59750c2a81ecd72adf8eeb96e7d20540c0842b98a027084a6bec569dcfc7",
+    "media/hersheys/creme-bars-15s-1419606686685883.mp4": "116610e31f2f5d22c3b6e6781e068460926638439a6e620c106fab9414bb4299",
+    "media/hersheys/creme-bars-6s-1071196952278470.mp4": "c73eeb90b9393caca7372697777019d19b84211e37c38349ddc7308bb369f92f",
+    "media/ikea/free-kit-family-context-1336231831609815.jpg": "18910fcb79c79eca313bab5e580bede1938df2591dd472538624b541a3bcfc86",
+    "media/ikea/wall-anchoring-dresser-1642332730796213.jpg": "a925d723be15e7bac58cd50eb04752cc723566b143d35be4b5ef65165f2a620d",
+    "media/ikea/wall-anchoring-family-safety-1471885648118788-preview-1642332730796213.jpg": "a925d723be15e7bac58cd50eb04752cc723566b143d35be4b5ef65165f2a620d",
+    "media/ikea/wall-anchoring-general-959169843241535-preview-1881889356124209.jpg": "555558fb98409d134305b82e0a97e9c6b32d1a08da4d2c454493972ef3d4e929",
+    "media/jbl/soundgear-sisters-getaway-1148597707925628.mp4": "4b736c58689f025cc7bbd5288845167dfdccc734f601bd87d1fef7f49fd187a6",
+    "media/jbl/soundgear-sisters-training-1022795287549995.mp4": "091501a2a5173d7235facd65a23b7415700d96cecfc9ac07d485c5f61906bca5",
+    "media/lindt/christmas-gifts-delivered-1155160400293009.jpg": "a7f489037b04d0d37a31522f3389085f535b1490e7f547ff6242e343a4e43279",
+    "media/linkedin/designed-to-work-1117316390974202.jpg": "a2487de8a1e335f3be547e45f1481804f8bc7f77a7b70be5c4aa6a3ab4f9a376",
+    "media/linkedin/views-without-conversions-1132163459198338.jpg": "92e01a8abb7320e4d6b83290a9a3ab34dc833a8659e0e5aa9bd7739dde492268",
+    "media/lovable/tools-that-fit-15s-2671352843267916.mp4": "a92f1ba9e1a3db4ebc15e0053fc2cae7af5c3bc5e84a3b3cedd7a7efaa7ef669",
+    "media/lovable/tools-that-fit-35s-1553684446562893.mp4": "4d4ffa953653f0c338b81774ad1360b25f5186e9999007dd8874d0af227369c2",
+    "media/meesho/first-order-offer-953573607005202.jpg": "2145ea5529d66cbf3c6d379bce3a999bf2058770bc6fcc5f65af4a89907e27b4",
+    "media/meesho/returning-shopper-offer-1452758810354364.jpg": "f21501e9763fb79e3b19fd88fe0ca703b52cf007172433f9d3d14953a656a36c",
+    "media/new-balance/holiday-footwear-in-store-29554070647538336.jpg": "713748e3c48917125058f67d6c095d058d8f9be80f7a2190f2f5b30c7dacbbc5",
+    "media/nike/air-monarch-on-and-off-field-1362780035846833.jpg": "c1a24b1e5c84ac351dd72523cd33c556bc1c53755c5777cd244c6b90b0cf2643",
+    "media/nike/air-monarch-work-3422506447952881.jpg": "5b6f431ec2dc8feee49f76090b09d0d652b156dadb906102678a76a5aebbaf4b",
+    "media/nvidia/ai-factory-build-1713723466935127.jpg": "4dca61a27eee7e046b4b507105a08c7e6799be52fab2d8199526250cea228891",
+    "media/nvidia/ai-factory-roi-1124811817134233.jpg": "6caf158879b1636c06a7a09665b487bc46880665ec43348208c4edf8c6ed411b",
+    "media/postman/api-platform-finserv-guide-4126846444292440.jpg": "6ebe1c340744153d76f7b3c8d9a82fbbe4f24ec6645b6c19e44430104c2c7a24",
+    "media/postman/api-platform-guide-908447204974668.jpg": "662b7620fa7162aa9448c4ef9bd165ee6b99edd7f7bae5715f85ce963925a6dc",
+    "media/puma/app-early-access-1829335934289583.jpg": "c926cfa439764c5913253a374d8002cf8c819f0d08738139107c6aabb9858c55",
+    "media/puma/app-exclusive-drops-1080446293931056.jpg": "b277ccf313c8c81b782781f03ace008b55ac56a9fc0bdd637f546ffddf7272ef",
+    "media/ramp/ai-cost-ownership-2699190287187759.jpg": "f8e86ffa7faf2ddccf268ec497521a7b6d40e9245ce1b2f4d88befaac126c79d",
+    "media/ramp/ai-spend-visibility-29895819873336825.jpg": "a4d3551494c54f0db28d09441429f55cd8dd47d4da786a878d9c89125c7fbd53",
+    "media/red-bull/festive-plans-1-1141689365129194.mp4": "46610e58607f57a96862153b7f4da939d22b9127288c64ecdc7800546e414e4d",
+    "media/red-bull/festive-plans-2-4732549503647523.mp4": "839b3cad17a961f1a5c10ff2384af13cab0d05c8695c50530e16f360e20b1690",
+    "media/renault/discover-kangoo-28046608111677272.jpg": "fe24acda3831e505153c723d89e9e56fa6adddc9e090254ba65a2d2d8404466b",
+    "media/renault/kangoo-electric-test-drive-958576530566999.jpg": "5f5dc21e8c6925dad8cd04a84ce4e2d41fc129476507396210f61b27bc8a14ae",
+    "media/samsung/fold8-keep-group-chats-1127073049896464.mp4": "7b7320fd2f14dcc723438f5b8254759cc2cc4be4d7c6f519fd823e148af2f990",
+    "media/samsung/fold8-quick-share-2640137879781161.mp4": "54c9fbf06c627531fa7a4b52a754c8ad416efc8b4ed2190eb8fdc20a3f2db9da",
+    "media/square/merchant-payment-setup-1430259711995845.jpg": "5ce51d7044dae70954f7043921ce3a854ea48aa4053c3a5a9d62b6a400413bdc",
+    "media/square/stored-card-invoice-workflow-1035355455972728.jpg": "0c838cfe50bb1b91dac4d6ae4e04742eea47e40449b3be613cec1e03a90a22b6",
+    "media/starbucks/payment-and-rewards-1154833236943632.mp4": "869e6a69e8571ad6eb748102ef91bf9dced9531971b6b808edfc743379d7406a",
+    "media/starbucks/scheduled-pickup-1094349916323568.mp4": "08d02f11cb52ac9dce6da9fce9ba23812b932fb6633b96cbd634d91009188d23",
+    "media/stripe/get-paid-without-code-956203527035969.mp4": "4d89c7306b0ab1fcb8847b9d7f18fb6b16f530e39adfe587e215def6095a5378",
+    "media/stripe/share-a-payment-link-1683921193299585.mp4": "9ca1992e45a042047f27da99b46e4973bcd38536222882194b446ad2dce296df",
+    "media/target/airpods-max-product-still-1136690552479592.jpg": "878f16afcef82c3dd2fd85f6b7746b0a410f691d714c8952da2b36ae4c7458c2",
+    "media/target/airpods-max-sound-waves-3648227128660176.jpg": "a2df500572ea8c0ce9c336acfbc6d9ef93f4d2ad3a80897f7fb1cb822d1217c3",
+    "media/target/apple-holiday-assortment-1332346628909092.jpg": "9cbb12cb2f6e639f51b6b21e70e61bf560bd34804bf26165ff4c13316f29eca5",
+    "media/target/apple-watch-series-12-1413050974101019.jpg": "ed212e2f50c41f0e578bb2216f518f11baaf5faa44a54157422d616297410221"
+  }
+}

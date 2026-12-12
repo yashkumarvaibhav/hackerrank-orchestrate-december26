@@ -8,6 +8,7 @@ from pathlib import Path
 from contract import HEADER
 from evidence import Catalog, ROOT, requests
 from solver import solve
+from providers import PRODUCTION, Client, WORK
 from spec import cents, default_spec
 
 
@@ -57,20 +58,21 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--samples", action="store_true")
     parser.add_argument("--output", type=Path, default=ROOT / "output.csv")
-    parser.add_argument("--models", help="Comma-separated provider model priority, default deterministic")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--models", default=",".join(PRODUCTION), help="Comma-separated provider priority")
+    mode.add_argument("--baseline", action="store_true", help="Use deterministic builder only")
     parser.add_argument("--offline", action="store_true", help="Use only cached planner calls")
     parser.add_argument("--traces", type=Path)
     args = parser.parse_args()
     planner = plan
-    if args.models:
+    if not args.baseline:
         from functools import partial
         from planner import Planner
-        from providers import Client, WORK
         client = Client(args.models.split(","), offline=args.offline)
         builder = Planner(client, args.traces or WORK / "traces" / args.models.replace("/", "_"))
         planner = partial(plan, builder=builder)
     batch = requests(args.samples)
     failures = run(batch, args.output, planner)
-    if args.models:
+    if not args.baseline:
         print(f"{len(builder.fallbacks)} planner fallbacks to default builder")
     print(f"{len(batch)} cases, {len(failures)} runner fallbacks. {args.output}")

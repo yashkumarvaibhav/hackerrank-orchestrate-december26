@@ -22,6 +22,9 @@ MODELS = {
 }
 
 
+PRODUCTION = (META, GEMINI, "gemini-3.1-flash-lite", "openai/gpt-oss-120b")
+
+
 def compact(obj):
     return json.dumps(obj, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
 
@@ -78,8 +81,10 @@ class Client:
             self.next_at[model] = start + (0.43 if model == META else 4.2)
         time.sleep(start - now)
 
-    def complete(self, messages, schema, calls):
-        for model in self.models:
+    def complete(self, messages, schema, calls, *, only=None):
+        if only is not None and only not in self.models:
+            raise ValueError("Model outside configured chain")
+        for model in self.models if only is None else [only]:
             url, name = MODELS[model]
             body = dict(model=model, messages=messages, temperature=0,
                         response_format={"type": "json_object"})

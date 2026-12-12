@@ -1,6 +1,6 @@
 # Decision log · 12 December 2026
 
-The [planner update](#grounded-planner-pilot) supersedes the original foundation notes below.
+The [production chain and media index](#production-chain-and-media-index) supersede the historical foundation and pilot notes below. The default command now uses the model chain. Use `--samples` for the 37-case set and `--baseline` for the deterministic builder.
 
 ## Foundation today
 
@@ -111,3 +111,45 @@ Meta returned valid choices more consistently in this pilot. Gemini used fewer t
 ### Not built
 
 No second writing call, media interpretation, general semantic quote verifier, extra evidence lookup, exhaustive portfolio optimization or full 500-case model run. The first planner only handles the supported fields and quoted term formats. Unambiguous data remain fixed by the builder. Some valid responses leave optional choices empty. A grounded quote can still be irrelevant, and the checks do not independently verify all question-specific constraints or creative judgments. The root scored CSV remains the earlier baseline. Pilot outputs, summaries and final traces live under code/.planner/benchmark/ by model. Raw acquisition timings and transport attempts are separate under code/.planner/ by model. Running the benchmark again reports replay time on a warm cache.
+
+## Production chain and media index
+
+### Today
+
+The default CLI uses **muse-ember-1.1 → gemini-3.5-flash-lite → gemini-3.1-flash-lite → openai/gpt-oss-120b**. Each provider receives the original prompt and at most one repair prompt for an invalid response. An invalid repair moves to the next provider with fresh history. Transport backoff stays local to that provider. The trace names the accepted model and counts repair attempts. Exhaustion falls back to the default builder. The planner also enforces the recognized dated shared cap independently when the model omits it or all providers fail. A fixture for case_82 leaves $15 of $125 unallocated after applying the current $110 cap under both failure paths.
+
+Numeric evidence must carry its value. For ambiguous snapshots the packet renders an exact quote from the visible record with count or numerator/denominator, including nulls, and the definition or metric. The validator reconstructs that quote before accepting a choice. Price, minimum, fee, contribution and dated cap checks require the actual terms. The digits in a source ID or a truncated amount cannot supply them. A focus delivery still cites the ad ID because it identifies a record and makes no numeric claim. Updated snapshot prompts have different cache keys for ambiguous cases.
+
+[Media indexing](../media_index.py) uses the typed image_url and video_url content parts from [Meta's Chat Completions schema](https://dev.meta.ai/docs/api-reference/chat-completions/schemas) with inline base64 data URLs. Only Ember receives media. All ad paths are resolved against the dataset, grouped by SHA-256, and mapped to [portable observations](../media/observations.json). There is no case prompt, gold data or performance count in the media call. A hash hit reuses the observation. Raw completions and runtime caches remain ignored locally.
+
+Each observation includes visible text, CTA, people, objects and background. Video segments cover the original duration in half-open millisecond intervals. Their boundaries combine the source report windows across uses of the asset and subdivide gaps longer than four seconds. These are visual sampling windows only. An individual case still needs its cutoff-filtered reports to make engagement claims. On a failed or unusable video response, the fallback sends timestamped ffmpeg stills from the starts and midpoints of those intervals. A separate local check compares 64×64 RGB midpoint frames for short report windows split across multiple subdivisions. If every sample is within five mean absolute levels of the first frame, the index uses the first description for that stable window and keeps the inspected timestamps. This is a heuristic and can miss small overlay changes.
+
+### Measured
+
+The default planner passed **37/37 samples, 270/270 metric pairs**, with zero planner or runner fallbacks. All 37 selected Ember. There were 36 cache hits and one new response for the revised ambiguous snapshot prompt. Evidence precision was 98.64% and recall 96.68%. A clean copy with the planner cache, no .env and no credentials reproduced the sample CSV byte for byte.
+
+| Media pass | Paths | Unique assets | Successful responses | HTTP attempts | Input tokens | Output tokens | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| JPEG | 60 | 56 | 56 | 57 | 31,292 | 56,749 | 88,041 |
+| MP4 | 28 | 28 | 28 | 28 | 50,976 | 93,428 | 144,404 |
+| Total | 88 | 84 | 84 | 85 | 82,268 | 150,177 | 232,445 |
+| Rerun, new work | 88 | 84 | 0 | 0 | 0 | 0 | 0 |
+
+One image request returned HTTP 503 before succeeding on retry. No usage was reported for that failed attempt. All videos accepted native input. The 239 indexed intervals are contiguous within each original video. No files were missing. A clean copy with only the portable index and dataset also made zero media calls. The summary distinguishes acquisition history from new calls and tokens.
+
+In case_01 the raw model description advanced to a coffee close-up too early. The local alignment check consolidated the subdivisions of video-segment_02 using frames at 3100, 3550 and 3950 ms. I also inspected a five-frames-per-second contact sheet. The final 3000–4000 ms entry shows a smartphone and keys outdoors with “Order ahead in the app”. The raw response remains in the local provider cache.
+
+Run the sample and index checks without touching the scored CSV:
+
+```sh
+python3 code/main.py --samples --output /tmp/production-samples.csv
+python3 code/evaluation/main.py --samples /tmp/production-samples.csv
+python3 code/media_index.py --offline
+(cd code && python3 -m unittest test_media test_planner test_foundation.Foundation.test_sample_parity)
+```
+
+The 14 selected tests cover provider progression after two invalid answers, cap preservation after exhaustion, numeric citation checks, forced frame fallback, portable hash reuse, and sample parity. Use `python3 code/media_index.py --export` to refresh the portable index for new assets. New video processing requires ffprobe and ffmpeg. Use `media_index.lookup(relative_path, start_ms, end_ms)` for the overlapping visual evidence. The raw planner cache is separate from the bundled media observations.
+
+### Not built
+
+The second writing call and creative decision integration remain separate work. The planner does not automatically inject the whole media index into prompts. The catalog was fully indexed, but the 500 scored cases were not run in this step. Other free-form business restrictions still require appropriate planner support. The image and video observations are model descriptions and have not all been independently verified frame by frame.

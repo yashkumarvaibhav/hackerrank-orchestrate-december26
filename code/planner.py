@@ -1,4 +1,4 @@
-"""One grounded planner pass and at most one corrective pass per request."""
+"""Grounded planning with one corrective pass per provider."""
 import json
 import re
 from dataclasses import asdict, dataclass, replace
@@ -56,6 +56,16 @@ one quote per item. Do not cite unrelated budgets or suggest new tests.
 Every citation must identify a key of sources. Return JSON with all six fields."""
 
 
+def report_quote(row):
+    # Render the measured fields of the visible record, never the digits in its ID.
+    if "count" in row:
+        key = "count=" + compact(row["count"])
+    else:
+        key = "review=" + compact(row["numerator"]) + "/" + compact(row["denominator"])
+    definition = row.get("measurement_definition") or row.get("event") or row["metric"]
+    return (key + " " + definition)[:200]
+
+
 def packet(e):
     sources = {}
     for key, obj in e.sources.items():
@@ -70,11 +80,18 @@ def packet(e):
             ids = [r["report_id"] for r in matching(e, snap.delivery_id, kind)]
             if len(ids) > 1:
                 ambiguous.append(ids)
+                for key in ids:
+                    row = sources[key]
+                    sources[key] = dict(row, report_quote=report_quote(row))
     return {"request_id": e.request["case_id"], "ambiguous": ambiguous, "sources": sources}
 
 
 def messages(data):
-    return [{"role": "system", "content": SYSTEM + "\nSchema: " + compact(schema(CitedSpec))},
+    system = SYSTEM
+    if data["ambiguous"]:
+        system = system.replace("Quote its measurement_definition (or event/metric if absent).",
+                                "Copy its exact report_quote field including the count or review fraction.")
+    return [{"role": "system", "content": system + "\nSchema: " + compact(schema(CitedSpec))},
             {"role": "user", "content": compact(data)}]
 
 
@@ -111,6 +128,13 @@ def contribution(c, e, base):
     return Value("outcome", cents(match[1]), c.source_id, ad)
 
 
+def current_shared_cap(request):
+    terms = re.finditer(r"shared cap published and effective on (\d{4}-\d\d-\d\d) "
+                        r"(?:is|was) " + MONEY, request["question"], re.I)
+    return max((m for m in terms if m[1] <= request["as_of"]),
+               key=lambda m: m[1], default=None)
+
+
 def restriction(rule, e, base):
     question = e.request["question"]
     check(rule.source_id == e.request["case_id"] and rule.quote in question,
@@ -120,14 +144,13 @@ def restriction(rule, e, base):
         match = re.search(r"at least (\d+) confirmed outcomes", question, re.I)
         check(match and match[0] in rule.quote, "Quote at least N confirmed outcomes")
         return Constraint(rule.kind, int(match[1]), rule.source_id, ids)
-    terms = re.findall(r"shared cap published and effective on (\d{4}-\d\d-\d\d) (?:is|was) " + MONEY,
-                       question, re.I)
-    active = max((term for term in terms if term[0] <= e.request["as_of"]), default=None)
+    active = current_shared_cap(e.request)
     targets = re.search(r"shared cap covers (ad_\d+) and (ad_\d+)", question, re.I)
-    check(active and targets and active[0] in rule.quote and "$"+active[1] in rule.quote,
+    check(active and targets and active[1] in rule.quote and
+          re.findall(MONEY, rule.quote) == [active[2]],
           "Quote latest applicable dated shared cap and amount")
     ids = [did for did in ids if e.deliveries[did]["ad_id"] in targets.groups()]
-    return Constraint("max_spend_cents", cents(active[1]), rule.source_id, ids)
+    return Constraint("max_spend_cents", cents(active[2]), rule.source_id, ids)
 
 
 def pricing(quotes, e, base):
@@ -165,8 +188,7 @@ def compile_spec(raw, e, data):
             for row in matching(e, x.delivery_id, kind):
                 c = selected.get(row["report_id"])
                 if c:
-                    desc = row.get("measurement_definition") or row.get("event") or row.get("metric")
-                    check(c.quote in desc, "Quote the selected report definition, event or metric")
+                    check(c.quote == report_quote(row), "Copy the full report_quote, including the value")
                     updates[field] = c.source_id
         snapshots.append(replace(x, **updates))
     values = list(base.values)
@@ -209,28 +231,42 @@ class Planner:
 
     def __call__(self, e):
         data = packet(e)
-        turns = messages(data)
         trace = dict(evidence_ids=sorted(data["sources"]), calls=[], validation_errors=[],
                      repair_retries=0, fallback=False)
         spec = None
-        for attempt in range(2):
-            trace["repair_retries"] = attempt
-            raw = self.client.complete(turns, schema(CitedSpec), trace["calls"])
-            if raw is None:
+        for model in self.client.models:
+            turns = messages(data)
+            for attempt in range(2):
+                if attempt:
+                    trace["repair_retries"] += 1
+                raw = self.client.complete(turns, schema(CitedSpec), trace["calls"], only=model)
+                if raw is None:
+                    break
+                try:
+                    spec = compile_spec(raw, e, data)
+                    trace["accepted_model"] = model
+                    break
+                except (ValueError, TypeError, ArithmeticError, KeyError, RecursionError) as exc:
+                    msg = str(exc)[:300]
+                    trace["validation_errors"].append(msg)
+                    turns = turns + [{"role": "assistant", "content": raw},
+                                  {"role": "user", "content": "Validation error: " + msg +
+                                   ". Return the entire corrected JSON. Omit unsupported optional choices."}]
+            if spec is not None:
                 break
-            try:
-                spec = compile_spec(raw, e, data)
-                break
-            except (ValueError, TypeError, ArithmeticError, KeyError, RecursionError) as exc:
-                msg = str(exc)[:300]
-                trace["validation_errors"].append(msg)
-                turns.extend([{"role":"assistant", "content":raw},
-                              {"role":"user", "content":"Validation error: "+msg+
-                               ". Return the entire corrected JSON. Omit unsupported optional choices."}])
         if spec is None:
             trace["fallback"] = True
             self.fallbacks.append(e.request["case_id"])
             spec = default_spec(e)
+        # Enforce the dated shared ceiling even after exhaustion or an omitted optional rule.
+        question = e.request["question"]
+        if "shared cap covers" in question.lower() and not any(
+                c.kind == "max_spend_cents" for c in spec.constraints):
+            current = current_shared_cap(e.request)
+            if current:
+                rule = Rule(e.request["case_id"], current[0], "shared_cap")
+                spec = replace(spec, constraints=[*spec.constraints, restriction(rule, e, spec)])
+                trace["enforced_cap"] = asdict(rule)
         trace["final_spec"] = asdict(spec)
         if not trace["fallback"]:
             trace["validated_choices"] = json.loads(raw)

@@ -7,7 +7,7 @@ from urllib.error import HTTPError
 
 from evidence import Catalog, requests
 from main import plan, run
-from planner import Planner, compile_spec, packet
+from planner import Planner, compile_spec, packet, report_quote
 from providers import Client, GEMINI, META, compact
 from solver import solve
 from spec import default_spec
@@ -93,7 +93,7 @@ class PlannerTests(unittest.TestCase):
         e = self.catalog.packet(self.scored["case_164"])
         data = packet(e)
         self.assertNotIn("outcome-report_1882", data["sources"])
-        citation = dict(source_id="outcome-report_1879", quote="Signed seven-day reconciliation")
+        citation = dict(source_id="outcome-report_1879", quote=report_quote(e.sources["outcome-report_1879"]))
         obj = dict(EMPTY, snapshots=[citation])
         spec = compile_spec(compact(obj), e, data)
         self.assertIn("outcome-report_1879", [s.outcome_id for s in spec.snapshots])
@@ -120,7 +120,7 @@ class PlannerTests(unittest.TestCase):
 
     def test_signed_indivisible_block(self):
         e = self.catalog.packet(self.scored["case_54"])
-        selected = dict(source_id="outcome-report_1654", quote="Signed review")
+        selected = dict(source_id="outcome-report_1654", quote=report_quote(e.sources["outcome-report_1654"]))
         spec = compile_spec(compact(dict(EMPTY, snapshots=[selected])), e, packet(e))
         result = solve(e, spec)
         self.assertEqual(len(result["allocations"]), 1)
@@ -141,3 +141,41 @@ class PlannerTests(unittest.TestCase):
         rule["quote"] = "shared cap published and effective on 2026-09-29 was $133"
         with self.assertRaises(ValueError):
             compile_spec(compact(dict(EMPTY, constraints=[rule])), e, packet(e))
+
+    def test_two_invalid_responses_try_next_provider(self):
+        self.client.models.append(GEMINI)
+        self.client.keys["GEMINI_API_KEY"] = "fixture-fallback"
+        invalid = compact(dict(EMPTY, allocations=[{"ad_id": "unauthorized"}]))
+        req = self.scored["case_82"]
+        answer = dict(EMPTY, constraints=[dict(kind="shared_cap", source_id=req["case_id"],
+                      quote="shared cap published and effective on 2026-10-05 is $110")])
+        with patch("providers.time.sleep"), patch("providers.post", side_effect=[
+                (invalid, USAGE), (invalid, USAGE), (compact(answer), USAGE)]) as post:
+            result = plan(self.catalog.packet(req), self.planner)
+        trace = self.trace(req)
+        self.assertEqual([c["model"] for c in trace["calls"]], [META, META, GEMINI])
+        self.assertEqual(trace["accepted_model"], GEMINI)
+        self.assertEqual(len(trace["validation_errors"]), 2)
+        self.assertEqual(trace["repair_retries"], 1)
+        self.assertEqual(post.call_args_list[0].args[2]["messages"], post.call_args.args[2]["messages"])
+        self.assertFalse(trace["fallback"])
+        self.assertEqual(result["unallocated_cents"], 1500)
+
+    def test_cap_survives_provider_exhaustion(self):
+        req = self.scored["case_82"]
+        self.client.keys = {}
+        result = plan(self.catalog.packet(req), self.planner)
+        self.assertTrue(self.trace(req)["fallback"])
+        self.assertEqual(result["unallocated_cents"], 1500)
+
+    def test_numeric_quotes_require_the_value(self):
+        for key, field, citation in [
+            ("case_82", "constraints", dict(source_id="case_82", quote="ad_135", kind="shared_cap")),
+            ("case_82", "constraints", dict(source_id="case_82",
+             quote="shared cap published and effective on 2026-10-05 is $11", kind="shared_cap")),
+            ("case_164", "snapshots", dict(source_id="outcome-report_1879", quote="Signed seven-day reconciliation")),
+            ("case_59", "values", dict(source_id="ad-limit_737", quote="ad_101")),
+        ]:
+            e = self.catalog.packet(self.scored[key])
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                compile_spec(compact({**EMPTY, field:[citation]}), e, packet(e))

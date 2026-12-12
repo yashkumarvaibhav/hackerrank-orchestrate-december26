@@ -40,6 +40,7 @@ class Catalog:
 
     def __init__(self, root=DATA):
         root = root.resolve()
+        self.root = root
         self.briefs = {}
         for path in (root / "campaign_briefs").glob("*.md"):
             text = path.read_text(encoding="utf-8")
