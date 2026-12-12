@@ -1,6 +1,6 @@
 # Model usage and cost
 
-The final 500-request CSV has SHA-256 `1642ef56aa9be49c163ac955dcc464b8ee4997dac095477bbcf0e8fb36b9b779`. The generation total covers the planner and writer response chains that produced it, including repairs and locally reused responses. The judge ran after the CSV was frozen. It is shown separately and in the end-to-end total. All per-request averages use 500 requests.
+The final 500-request CSV has SHA-256 `5b35c221bb80446b41388448a2a310934b7ace6bf4608d53d6d6078303c57e04`. The generation total covers the intent (including proposal routing), creative review (including question selection), inspection, planner and writer response chains that produced it, including repairs and locally reused responses. Final evaluation verifies each frozen answer against an exact judge input signature. Cached judgments can predate the final export. It is shown separately and in the end-to-end total. All per-request averages use 500 requests.
 
 ## Scored workload
 
@@ -8,33 +8,34 @@ Responses include successful provider returns with usage even when output valida
 
 | Stage | Provider | Model | Responses | Cache hits | Live attempts | Errors | Input | Output | Total | List USD |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| planner | Google | gemini-3.1-flash-lite | 2 | 2 | 0 | 0 | 9,503 | 1,121 | 10,624 | 0.004057 |
-| planner | Google | gemini-3.5-flash-lite | 2 | 2 | 0 | 0 | 9,482 | 1,094 | 10,576 | 0.005580 |
-| planner | Meta | muse-ember-1.1 | 1299 | 1299 | 0 | 0 | 2,296,013 | 3,844,516 | 6,140,529 | 1.506302 |
-| planner | Groq | openai/gpt-oss-120b | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0.000000 |
-| writer | Meta | muse-ember-1.1 | 585 | 585 | 0 | 0 | 1,271,396 | 3,877,357 | 5,148,753 | 1.446073 |
-| judge | Google | gemini-3.1-flash-lite | 216 | 215 | 1 | 0 | 785,789 | 40,116 | 825,905 | 0.256621 |
-| judge | Google | gemini-3.5-flash-lite | 284 | 284 | 0 | 0 | 1,002,771 | 44,693 | 1,047,464 | 0.412564 |
+| intent | Meta | muse-ember-1.1 | 662 | 662 | 0 | 0 | 291,269 | 1,094,843 | 1,386,112 | 0.403584 |
+| creative review | Meta | muse-ember-1.1 | 267 | 267 | 0 | 0 | 284,187 | 1,042,217 | 1,326,404 | 0.384669 |
+| inspection | Meta | muse-ember-1.1 | 193 | 193 | 0 | 0 | 162,241 | 759,643 | 921,884 | 0.277232 |
+| planner | Meta | muse-ember-1.1 | 506 | 506 | 0 | 0 | 1,877,388 | 2,195,690 | 4,073,078 | 0.899909 |
+| writer | Meta | muse-ember-1.1 | 591 | 591 | 0 | 0 | 1,318,566 | 3,778,275 | 5,096,841 | 1.414696 |
+| judge | Google | gemini-3.1-flash-lite | 252 | 242 | 10 | 0 | 981,373 | 46,582 | 1,027,955 | 0.315216 |
+| judge | Google | gemini-3.5-flash-lite | 248 | 248 | 0 | 0 | 852,174 | 39,300 | 891,474 | 0.353902 |
+| media | Meta | muse-ember-1.1 | 84 | 0 | 0 | 1 | 82,268 | 150,177 | 232,445 | 0.058321 |
 
 | Scope | Responses | Live attempts | Input | Output | Total | Tokens/request | List USD | USD/request |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Generation | 1888 | 0 | 3,586,394 | 7,724,088 | 11,310,482 | 22,620.96 | 2.962011 | 0.00592402 |
-| Judge | 500 | 1 | 1,788,560 | 84,809 | 1,873,369 | 3,746.74 | 0.669185 | 0.00133837 |
-| Generation and judge | 2388 | 1 | 5,374,954 | 7,808,897 | 13,183,851 | 26,367.70 | 3.631196 | 0.00726239 |
+| Generation | 2219 | 0 | 3,933,651 | 8,870,668 | 12,804,319 | 25,608.64 | 3.380089 | 0.00676018 |
+| Judge | 500 | 10 | 1,833,547 | 85,882 | 1,919,429 | 3,838.86 | 0.669118 | 0.00133824 |
+| Generation and judge | 2719 | 10 | 5,767,198 | 8,956,550 | 14,723,748 | 29,447.50 | 4.049208 | 0.00809842 |
 | Live generation only | 0 | 0 | 0 | 0 | 0 | 0.00 | 0.000000 | 0.00000000 |
-| Live generation and judge | 1 | 1 | 4,999 | 229 | 5,228 | 10.46 | 0.001593 | 0.00000319 |
-| Including one full media index | 2472 | 1 | 5,457,222 | 7,959,074 | 13,416,296 | 26,832.59 | 3.689517 | 0.00737903 |
+| Live generation and judge | 10 | 10 | 45,383 | 1,798 | 47,181 | 94.36 | 0.014043 | 0.00002809 |
+| Including one full media index | 2803 | 10 | 5,849,466 | 9,106,727 | 14,956,193 | 29,912.39 | 4.107529 | 0.00821506 |
 
-## Separate prior indexing and sample calibration
+## Indexing and sample calibration
 
-Local media observations were read without an API request during generation. The packaged index records one historical error and 84 responses. The final sample calibration calls below are excluded from the 500-request totals, as are earlier development pilots, superseded drafts, sample generation and offline verification.
+The media row above accounts for prior indexing once, separately from on-demand inspection. The generation total excludes prior indexing. The packaged index records one historical error and 84 responses. The final sample calibration calls below are excluded from the 500-request totals, as are earlier development pilots, superseded drafts, sample generation and offline verification.
 
 | Stage | Provider | Model | Responses | Cache hits | Live attempts | Errors | Input | Output | Total | List USD |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| generated calibration | Google | gemini-3.1-flash-lite | 1 | 0 | 1 | 0 | 10,188 | 199 | 10,387 | 0.002845 |
-| generated calibration | Google | gemini-3.5-flash-lite | 36 | 36 | 0 | 0 | 240,103 | 4,926 | 245,029 | 0.084346 |
-| media | Meta | muse-ember-1.1 | 84 | 0 | 0 | 1 | 82,268 | 150,177 | 232,445 | 0.058321 |
-| worked calibration | Google | gemini-3.5-flash-lite | 37 | 37 | 0 | 0 | 239,875 | 5,044 | 244,919 | 0.084572 |
+| generated calibration | Google | gemini-3.1-flash-lite | 5 | 5 | 0 | 0 | 36,670 | 857 | 37,527 | 0.010453 |
+| generated calibration | Google | gemini-3.5-flash-lite | 32 | 32 | 0 | 0 | 216,554 | 4,390 | 220,944 | 0.075941 |
+| worked calibration | Google | gemini-3.1-flash-lite | 4 | 0 | 4 | 0 | 24,016 | 783 | 24,799 | 0.007178 |
+| worked calibration | Google | gemini-3.5-flash-lite | 33 | 33 | 1 | 1 | 217,220 | 4,494 | 221,714 | 0.076401 |
 
 ## Price basis
 

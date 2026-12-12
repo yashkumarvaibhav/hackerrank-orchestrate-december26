@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from contract import HEADER, parse_row, placements, validate_row
 from evaluation.run_report import TRACES
 from evidence import DATA, ROOT, Catalog, read_csv, requests
+from inspection import audit_tools
 from providers import GEMINI, WORK, Client, compact, save
 from solver import solve
 from spec import DecisionSpec, cents, final_outcome
@@ -307,9 +308,9 @@ def prepare(mode, path, traces):
         key = req["case_id"]
         e = catalog.packet(req)
         row = parse_row(indexed[key])
-        spec = DecisionSpec.parse(
-            json.loads((traces / "planner" / (key + ".json")).read_text())["final_spec"], e
-        )
+        trace = json.loads((traces / "planner" / (key + ".json")).read_text())
+        spec = DecisionSpec.parse(trace["final_spec"], e)
+        audit_tools(e, spec, trace, None if mode == "gold" else row["evidence_refs"])
         replay = solve(e, spec)
         facts = packet(e, spec, replay)
         errors = checks(e, row, spec, facts, replay)

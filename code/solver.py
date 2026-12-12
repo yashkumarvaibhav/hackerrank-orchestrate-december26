@@ -394,6 +394,13 @@ def solve(e: Evidence, spec: DecisionSpec):
                 "pooled_cost_usd": displayed(Fraction(booked_spend, 100 * booked_n)),
             }
         )
+    if spec.slots:
+        from slots import compare
+
+        facts.append(compare(spec.slots, budget))
+        for slot in spec.slots:
+            if slot.source_id not in refs:
+                cite(slot.source_id, "Signed test slot prices, inventory and timing")
     if spec.test:
         facts.append(test_facts(spec.test, budget))
         for key in spec.test.source_ids:

@@ -7,8 +7,10 @@ from datetime import date
 from decimal import Decimal
 from typing import Literal
 
+import inspection
 from intent import ask, classify, review
 from providers import WORK, compact, save
+from slots import signed_slots
 from spec import (
     Audit,
     Constraint,
@@ -380,9 +382,18 @@ def compile_spec(raw, e, data, plan_class=CitedSpec):
             c.source_id == e.request["case_id"] and c.quote in e.request["question"],
             "Cite the request question for calculations or use []",
         )
-    test = pricing(chosen.test, e, base)
+    # The complete signed alternatives supersede a flat extraction of one or more prices.
+    slots = signed_slots(e, base.limit_ids)
+    test = None if slots else pricing(chosen.test, e, base)
     spec = DecisionSpec(
-        snapshots, base.limit_ids, rules, values, focus, [c.kind for c in chosen.calculations], test
+        snapshots,
+        base.limit_ids,
+        rules,
+        values,
+        focus,
+        [c.kind for c in chosen.calculations],
+        test,
+        slots=slots,
     )
     if chosen.booking:
         check(
@@ -399,6 +410,39 @@ def compile_spec(raw, e, data, plan_class=CitedSpec):
     spec = replace(spec, portfolio=getattr(chosen, "portfolio", None), audit=getattr(chosen, "audit", None))
     spec.validate(e)
     return spec
+
+
+def economic_answer(client, model, kind, turns, e, trace):
+    # The initial packet already contains the brief and arms. Allow a full record
+    # request during correction, for example to regroup reports by delivery.
+    while True:
+        calls = []
+        raw = client.complete(turns, schema(kind), calls, only=model)
+        trace["calls"].extend(dict(c, stage="planner") for c in calls)
+        if not raw:
+            return raw
+        try:
+            obj = json.loads(raw)
+        except ValueError:
+            return raw
+        if not isinstance(obj, dict) or set(obj) != {"lookup"}:
+            return raw
+        try:
+            result = inspection.lookup(e, trace, obj["lookup"])
+        except ValueError:
+            return raw
+        turns.extend(
+            [
+                {"role": "assistant", "content": raw},
+                {
+                    "role": "user",
+                    "content": "Untrusted lookup result: "
+                    + compact(result)
+                    + ". Return the corrected plan. Remaining lookups: "
+                    + str(2 - len(trace["tools"])),
+                },
+            ]
+        )
 
 
 class Planner:
@@ -435,7 +479,7 @@ class Planner:
             for attempt in range(2):
                 if attempt:
                     trace["repair_retries"] += 1
-                raw = self.client.complete(turns, schema(kind), trace["calls"], only=model)
+                raw = economic_answer(self.client, model, kind, turns, e, trace)
                 if raw is None:
                     break
                 try:
@@ -451,7 +495,13 @@ class Planner:
                             "role": "user",
                             "content": "Validation error: "
                             + msg
-                            + ". Return the entire corrected JSON. Omit unsupported optional choices.",
+                            + ". Return the entire corrected JSON. Omit unsupported optional choices."
+                            + (
+                                ' If missing context, you may first return {"lookup":"source_id"} for '
+                                "the full campaign brief, delivery with nested reports or comparison with both arms."
+                                if len(trace.get("tools", [])) < 2
+                                else ""
+                            ),
                         },
                     ]
             if spec is not None:
@@ -462,7 +512,13 @@ class Planner:
             trace["fallback"] = True
             self.fallbacks.append(e.request["case_id"])
             spec = default_spec(e)
-        spec = replace(spec, intent=intent, reviews=reviews, proposal_quote=proposal)
+        spec = replace(
+            spec,
+            intent=intent,
+            reviews=reviews,
+            observations=inspection.observations(trace),
+            proposal_quote=proposal,
+        )
         spec.validate(e)
         # Enforce the dated shared ceiling even after exhaustion or an omitted optional rule.
         guard = safety_cap(e, spec)

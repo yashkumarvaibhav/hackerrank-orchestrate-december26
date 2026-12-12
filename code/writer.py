@@ -159,6 +159,13 @@ def packet(e, spec, result):
         and e.ads[d["ad_id"]]["brand"].lower() in req["question"].lower()
     }
     ads, clips = visual_facts(e, ds)
+    if spec.observations:
+        from inspection import bindings
+
+        for ad, field, answer in bindings(e, spec.observations):
+            ads[ad][field] = answer
+        for review in spec.reviews.ads:
+            ads[review.ad_id]["approval"] = dict(decision=review.decision, reason=review.why)
     summaries = {}
     for k, d in ds.items():
         summaries[k] = {
@@ -288,6 +295,11 @@ Return all five fields. Shape: """ + compact(FORMAT)
 
 def messages(facts):
     instructions = INSTRUCTIONS
+    if any("slot_options" in x for x in facts["calculations"]):
+        instructions += """
+Use the signed slot_options and selected_slot. Explain both total prices, capacity and
+result dates. If neither qualifies, state what must change. Propose one controlled
+follow-up, conditional on feasibility. Do not spend the held balance today."""
     if any("settled_zero" in x for x in facts["calculations"]):
         instructions += """
 A final reconciled zero supersedes earlier pending notices. Cost per outcome is undefined
@@ -325,6 +337,10 @@ class NumericAudit:
     """Separate units and identifiers. No digits from prompts, IDs or prose become scalar facts."""
 
     def __init__(self, facts):
+        self.inspection_quotes = {
+            f"Visual inspection ({field}): «{value}»"
+            for ad in facts["ads"].values() for field, value in ad.items() if ".inspection" in field
+        }
         self.approved_labels = facts.get("_approved_labels", [])
         self.ids = set(
             ID.findall(compact({k: v for k, v in facts.items() if k not in ("request", "ads", "evidence")}))
@@ -403,6 +419,9 @@ class NumericAudit:
     def unmatched(self, obj):
         bad = set()
         for text in strings(obj):
+            # Only exact, delimited tool citations can contain OCR numbers outside the metric ledger.
+            for quote in self.inspection_quotes:
+                text = text.replace(quote, "")
             bad.update({x.lower() for x in ID.findall(text)} - self.ids)
             rest = ID.sub(" ", text)
             for label in self.approved_labels:
@@ -491,7 +510,7 @@ def comparisons(obj, facts):
                 **comparison_fields(item),
             )
         )
-    prices = next((x for x in facts["calculations"] if "estimated_cost_usd" in x), {})
+    prices = next((x for x in facts["calculations"] if "estimated_cost_usd" in x or "slot_options" in x), {})
     check(len(obj["proposed"]) <= 1 and (not prices or obj["proposed"]), "Supply one priced proposal")
     for item in obj["proposed"]:
         arms = item["arms"]
@@ -637,6 +656,15 @@ def render(draft, facts):
             draft["proposed"],
             "Supply one proposed randomized comparison for the requested change, pending approval, outside today's rollout.",
         )
+    for calculation in facts["calculations"]:
+        for option in calculation.get("slot_options", []):
+            # A date can be valid for another slot and still be wrong in this sentence.
+            name, day = option["slot"], option["result_date"]
+            check(
+                re.search(rf"\b{re.escape(name)}\b(?:(?![.!?]\s).)*{day}", draft["rationale"], re.IGNORECASE),
+                f"Give each slot its own sentence with its exact result date. {name} settles on {day}. "
+                "State the deadline separately. Use plain language, no raw field names.",
+            )
     creative = creative_items(draft, facts)
     condition = facts.get("_condition")
     if condition:
@@ -851,6 +879,15 @@ class Writer:
                 elif key in e.ads:
                     detail = "Ad named in the request for the booking or creative decision."
                 output["evidence_refs"].append({"source_id": key, "detail": detail})
+        if spec.observations:
+            from inspection import bindings
+
+            refs = {r["source_id"]: r for r in output["evidence_refs"]}
+            for ad, field, answer in bindings(e, spec.observations):
+                if ad not in refs:
+                    refs[ad] = {"source_id": ad, "detail": ""}
+                    output["evidence_refs"].append(refs[ad])
+                refs[ad]["detail"] = (refs[ad]["detail"] + f" Visual inspection ({field}): «{answer}»").strip()
         trace["unmatched"] = NumericAudit(facts).unmatched(narrative(output))
         check(not trace["unmatched"], "Unsafe template")
         save(self.traces / (e.request["case_id"] + ".json"), trace)

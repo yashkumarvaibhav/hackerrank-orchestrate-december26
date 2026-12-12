@@ -93,7 +93,7 @@ def results_report(gold, samples, scored):
         "",
         "The evaluator reads the frozen CSV and checks exact coverage, header, JSON, budget, current caps, scope and ad eligibility, cutoff, visible and explicitly requested citations, and numeric references. It replays the saved plan against the cutoff catalog and independently recomputes placement metrics from source counts, including whole bookings, net contribution, portfolio forecasts and pending audit bounds. The worked and generated samples use the same cutoff evidence and sample planner selections. The worked answer is never shown to the judge of a generated answer.",
         "",
-        "Each answer then receives one structured model review of its request, answer, brief, linked records, visible limits, trial assignments and local media observations. Gemini 3.5 Flash-Lite is first, followed by Gemini 3.1 Flash-Lite and Groq openai/gpt-oss-120b on transport failure. The reviewer has no tool for changing any allocation. It judges citation support, coverage of every requested part and consistency of the decision. Any deterministic violation or any FLAG produces one overall FLAG. Reasons below are model judgments and may be wrong. A PASS cannot establish scored accuracy. Observations are derived from the original media and are not a fresh visual inspection by Gemini.",
+        "Each answer then receives one structured model review of its request, answer, brief, linked records, visible limits, trial assignments and local media observations. Gemini 3.5 Flash-Lite is first, followed by Gemini 3.1 Flash-Lite and Groq openai/gpt-oss-120b on transport failure. The reviewer has no tool for changing any allocation. It judges citation support, coverage of every requested part and consistency of the decision. Any deterministic violation or any FLAG produces one overall FLAG. Reasons below are model judgments and may be wrong. A PASS cannot establish scored accuracy. The evaluator verifies inspection response text, source digests, call budget and exported citations against the case traces. Gemini reads the observations and does not view the raw media.",
         "",
         "## Calibration and totals",
         "",
@@ -186,6 +186,7 @@ def cost(model, u):
 
 
 def usage_report(gold, samples, scored):
+    generation = ["intent", "creative review", "inspection", "planner", "writer"]
     stats = defaultdict(Counter)
     live = defaultdict(Counter)
 
@@ -203,7 +204,8 @@ def usage_report(gold, samples, scored):
 
     for key, t in scored.items():
         for stage in ["planner", "writer"]:
-            add(stage, json.loads((TRACES / stage / (key + ".json")).read_text())["calls"])
+            for call in json.loads((TRACES / stage / (key + ".json")).read_text())["calls"]:
+                add(call.get("stage", stage), [call])
         add("judge", verdict_calls(t))
     for name, group in [("worked calibration", gold), ("generated calibration", samples)]:
         for t in group.values():
@@ -213,7 +215,7 @@ def usage_report(gold, samples, scored):
     lines = [
         "# Model usage and cost",
         "",
-        f"The final 500-request CSV has SHA-256 `{sha256((ROOT / 'output.csv').read_bytes()).hexdigest()}`. The generation total covers the planner and writer response chains that produced it, including repairs and locally reused responses. The judge ran after the CSV was frozen. It is shown separately and in the end-to-end total. All per-request averages use 500 requests.",
+        f"The final 500-request CSV has SHA-256 `{sha256((ROOT / 'output.csv').read_bytes()).hexdigest()}`. The generation total covers the intent (including proposal routing), creative review (including question selection), inspection, planner and writer response chains that produced it, including repairs and locally reused responses. Final evaluation verifies each frozen answer against an exact judge input signature. Cached judgments can predate the final export. It is shown separately and in the end-to-end total. All per-request averages use 500 requests.",
         "",
         "## Scored workload",
         "",
@@ -230,7 +232,7 @@ def usage_report(gold, samples, scored):
             f"{u['errors']} | {u['prompt_tokens']:,} | {u['completion_tokens']:,} | {u['total_tokens']:,} | {cost(m, u):.6f} |"
         )
 
-    for stage in ["planner", "writer", "judge"]:
+    for stage in generation + ["judge", "media"]:
         lines.extend(line(stage, m) for s, m in sorted(stats) if s == stage)
     lines += [
         "",
@@ -238,12 +240,12 @@ def usage_report(gold, samples, scored):
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for label, stages, data in [
-        ("Generation", ["planner", "writer"], stats),
+        ("Generation", generation, stats),
         ("Judge", ["judge"], stats),
-        ("Generation and judge", ["planner", "writer", "judge"], stats),
-        ("Live generation only", ["planner", "writer"], live),
-        ("Live generation and judge", ["planner", "writer", "judge"], live),
-        ("Including one full media index", ["planner", "writer", "judge", "media"], stats),
+        ("Generation and judge", generation + ["judge"], stats),
+        ("Live generation only", generation, live),
+        ("Live generation and judge", generation + ["judge"], live),
+        ("Including one full media index", generation + ["judge", "media"], stats),
     ]:
         keys = [k for k in data if k[0] in stages]
         u = sum((data[k] for k in keys), Counter())
@@ -255,14 +257,14 @@ def usage_report(gold, samples, scored):
         )
     lines += [
         "",
-        "## Separate prior indexing and sample calibration",
+        "## Indexing and sample calibration",
         "",
-        "Local media observations were read without an API request during generation. The packaged index records one historical error and 84 responses. The final sample calibration calls below are excluded from the 500-request totals, as are earlier development pilots, superseded drafts, sample generation and offline verification.",
+        "The media row above accounts for prior indexing once, separately from on-demand inspection. The generation total excludes prior indexing. The packaged index records one historical error and 84 responses. The final sample calibration calls below are excluded from the 500-request totals, as are earlier development pilots, superseded drafts, sample generation and offline verification.",
         "",
         *lines[8:10],
     ]
     for s, m in sorted(stats):
-        if s not in ("planner", "writer", "judge"):
+        if s not in generation + ["judge", "media"]:
             lines.append(line(s, m))
     lines += [
         "",

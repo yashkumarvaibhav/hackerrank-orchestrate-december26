@@ -38,6 +38,20 @@ class Constraint:
 
 
 @dataclass(frozen=True)
+class Slot:
+    source_id: str
+    quote: str
+    name: str
+    total_cents: int
+    required_per_arm: int
+    available_per_arm: int
+    daily_per_arm: int
+    start: str
+    reporting_days: int
+    deadline: str
+
+
+@dataclass(frozen=True)
 class TestInputs:
     media_per_arm_cents: int
     setup_cents: int
@@ -122,6 +136,16 @@ class Reviews:
 
 
 @dataclass(frozen=True)
+class Observation:
+    asset: str
+    sha256: str
+    question: str
+    answer: str
+    start_ms: int | None
+    end_ms: int | None
+
+
+@dataclass(frozen=True)
 class DecisionSpec:
     snapshots: list[Snapshot]
     limit_ids: list[str]
@@ -139,6 +163,8 @@ class DecisionSpec:
     intent: Intent | None = None
     reviews: Reviews | None = None
     proposal_quote: str | None = None
+    observations: list[Observation] | None = None
+    slots: list[Slot] | None = None
 
     def blocked_placements(self, e):
         """A signed placement note governs its own scope, not every use of the same ad."""
@@ -176,6 +202,8 @@ class DecisionSpec:
 
     def validate(self, e):
         decode(DecisionSpec, asdict(self))
+        if self.observations and not self.reviews:
+            raise ValueError("Inspection without review")
         if self.intent:
             from intent import creative_fields, validate_intent, validate_reviews
 
@@ -184,7 +212,7 @@ class DecisionSpec:
             if self.intent.mode.kind != actual or bool(self.intent.requirement) != bool(self.reviews):
                 raise ValueError("Plan does not implement the quoted intent")
             if self.reviews:
-                validate_reviews(self.reviews, creative_fields(e))
+                validate_reviews(self.reviews, creative_fields(e, self.observations))
         elif self.reviews:
             raise ValueError("Review without approval requirement")
         if self.proposal_quote is not None and (
@@ -295,6 +323,11 @@ class DecisionSpec:
                         )
                     ):
                         raise ValueError("Invalid forecast counts, placement or price")
+        if self.slots:
+            from slots import signed_slots
+
+            if self.test or self.slots != signed_slots(e, self.limit_ids):
+                raise ValueError("Signed inventory does not match current terms")
         if self.test:
             t = self.test
             if not t.source_ids or set(t.source_ids) - e.sources.keys() or t.daily_per_arm == 0:

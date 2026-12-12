@@ -1,6 +1,6 @@
 # Decision log · 12 December 2026
 
-See [Creative approvals and quoted routing](#creative-approvals-and-quoted-routing) for the current run and the [verdicts](../evaluation/evaluation.md) and [usage report](../evaluation/usage_report.md) for the full results. Earlier sections record previous iterations. Run `python3 code/main.py` for all scored cases, add `--samples` or `--pilot` with a separate output and trace directory for development, or use `--baseline` for deterministic decisions only.
+See [On-demand inspection and signed slots](#on-demand-inspection-and-signed-slots) for the current run and the [verdicts](../evaluation/evaluation.md) and [usage report](../evaluation/usage_report.md) for the full results. Earlier sections record previous iterations. Run `python3 code/main.py` for all scored cases, add `--samples` or `--pilot` with a separate output and trace directory for development, or use `--baseline` for deterministic decisions only.
 
 ## Foundation today
 
@@ -415,7 +415,7 @@ The [candidate ledger](creative-audit.md) records 257 checked excerpts across 12
 
 **Planning.** [Request interpretation](../intent.py) returns a quoted mode, optional quoted settled-zero rule with an eligible ad ID and optional creative requirement from the request or an active signed note. A proposed audit must quote the denominator of a visible pending secondary cohort. The typed mode selects the existing economic schema. The writer uses the typed rule and settled metrics. All 20 conditional targets were recovered. Ten final zeros get a follow-up and ten pending cohorts do not. There are 496 standard plans, two portfolios and two bounded audits. The remaining literal matching handles provenance, record retrieval and numeric terms such as a dated shared ceiling. It does not select the plan mode or conditional test.
 
-When an approval applies, a separate planner assessment sees the candidates without outcome rankings. [Validation](../spec.py) requires exactly one pass or fail per eligible ad and a literal quote bound to that ad's copy, button, indexed image observation or served video segment. The [solver](../solver.py) excludes rejected placements before ranking and applies the same restrictions to portfolio combinations. A limit specific to a market stays local to that market. A missing or invalid approval assessment after retries holds funds. Quotation verifies provenance, while the semantic decision remains fallible. Direct inspection of the original images supplied [additional observations](../media/inspection.json) keyed by content hash for the position of the address, light silver device finish and dresser positions. The dataset was left intact.
+When an approval applies, a separate planner assessment sees the candidates without outcome rankings. [Validation](../spec.py) requires exactly one pass or fail per eligible ad and a literal quote bound to that ad's copy, button, indexed image observation or served video segment. The [solver](../solver.py) excludes rejected placements before ranking and applies the same restrictions to portfolio combinations. A limit specific to a market stays local to that market. A missing or invalid approval assessment after retries holds funds. Quotation verifies provenance, while the semantic decision remains fallible. This iteration included four manual descriptions. The next iteration removed them and regenerated the evidence ledger. The dataset was left intact.
 
 **Control replay.** With creative exclusions disabled, the new planner reproduced every economic field, allocation, balance, decision metric and initial writer request hash. A separate replay used the writer from `9fc342c` with the new typed conditional decision and the previous response cache, before the new answer checks. It reproduced the full previous CSV byte for byte, SHA-256 `80da1c6edcad6cf57f97c69d1e8aa8876b0783611f4a3d5f58e3a65d4a532fa5`. The [comparison script](../evaluation/change_report.py) takes the prior CSV and prior trace directory. It verifies the economic replay and first writer request hashes and generates the two diff tables.
 
@@ -436,3 +436,37 @@ python3 code/evaluation/evaluate.py all --offline
 python3 code/evaluation/reports.py
 python3 -m unittest discover -s code
 ```
+
+## On-demand inspection and signed slots
+
+### 13 December 2026
+
+The [comparison](inspection-diff.md) covers all 500 scored requests against the preceding export. **Two funding decisions changed.** Another 105 rows changed answer fields alone. All decision metrics remained identical and 393 complete rows were unchanged. The new holds increased the unallocated sum by $285. There is no scored gold.
+
+| Case | Earlier → current | Evidence and uncertainty |
+|---|---|---|
+| 132 | ad_09 $125 → hold $125 | Ember described two centered watches at about 80% of frame width and 35% of height. The review judged this a wider shot. The buyer gives no numerical threshold for a close-up. That interpretation is debatable. |
+| 456 | ad_194 $160 → hold $160 | In the 9,147–10,789 ms window Ember could clearly read “Quick Share” outside the phone. It tentatively identified a popup on the phone and reported low legibility. The review required a readable label on the device. Sampling and scaling may hide small text. |
+
+Three other approvals changed without changing spend. In 52 the permitted crop applied to both captions. In 138 the booth clearance was market-specific. In 380 the traffic share came from the audit, so missing poster imagery could not establish a failing rate. The [comparison table](inspection-diff.md#changed-allocations-clearances-signed-tests-and-requested-cases) also includes the five requested cases, all unchanged in funding, with the actual tool answers.
+
+**Retrieval.** Removed the manual file and conditional instructions. The original generated media index remains. During [creative review](../intent.py) the model selects zero to two concrete questions using the current clearance, candidate evidence and shared-asset aliases. [Inspection](../inspection.py) resolves eligible aliases, checks the content hash and sends the JPEG or up to five timestamped frames sampled within the requested half-open interval to muse-ember-1.1. The provider cache keys include the question and actual encoded visual input. A second assessment checks a proposed rejection of every candidate, using the same evidence. No approval is forced. A planner correcting a plan can request a full visible campaign brief, nested delivery or comparison record within the same two-call budget. The current packet already supplies these records in full or flattened form. No scored plan needed an additional record lookup.
+
+Of 129 scored creative reviews, 106 used inspection. There were 19 single-call and 87 two-call cases, with **193 inspections** in total (106 stills and 87 video windows). Each planner trace records the arguments, digest, aliases, sampled times when applicable, response keys and answer under `tools`. Provider responses are under `calls`. The [ledger](creative-audit.md#visual-tool-calls) is generated from these traces. The writer includes each answer in the ad's evidence reference. Exact quoted OCR numbers are confined to those citations. Evaluation checks the source hash, saved answer, raw model response, tool budget and citations. These checks cannot establish the accuracy of a visual interpretation.
+
+**Fixed-total test inventory.** [Signed slot parsing](../slots.py) recognizes the mutually exclusive total-price format in active notes. It reads the calendar and each option's price, minimum, unique roster and daily throughput. It supersedes a flat per-arm extraction for this format. The solver uses full delivery days plus reporting days and ranks feasible options by capacity through the deadline. The writer checks each named option's result date. The parser depends on the published wording pattern and assumes the start month and day fall in the cutoff year.
+
+| Case | Rollout and balance | Signed test result |
+|---|---|---|
+| 433 | ad_24 $110, hold $30 | ad-limit_698. Standard costs $28 total and settles February 26. Accelerated costs $22 total, has 17 available per arm and delivers the required 16 on time for February 25. Proposal only. |
+| 459 | ad_24 $110, hold $30 | ad-limit_701. The old $56 estimate doubled the Standard total. Standard misses February 25 and Accelerated has only 13 of the required 16 per arm. Neither qualifies. |
+
+**Checks.** All 37 sample allocations and balances and 270 metric pairs matched. The scored contract passed 500/500 with zero planner, writer or runner fallbacks. The contradiction checks found zero violations. All 103 cases with named sources cited them. All ten settled zeros received a proposed test and creative edit, and none of the ten pending cases received a test. Offline generation reproduced the scored CSV byte for byte, SHA-256 `5b35c221bb80446b41388448a2a310934b7ace6bf4608d53d6d6078303c57e04`.
+
+Use the reproduction commands above with the populated cache, or omit `--offline` for live acquisition. Video inspection needs ffmpeg. To regenerate the comparison from this checkout, run the following after generation. The previous export and traces are local ignored artifacts.
+
+```sh
+python3 code/evaluation/inspection_report.py code/.planner/p9/before.csv code/.planner/p9/before
+```
+
+**Evaluation and cost.** All 51 offline tests passed. Both sample sets received 37 PASS. Scored verdicts remained at 443 PASS and 57 FLAG, with ten cases moving each way. The judge flagged 456 and 639 even though its reasons agree with withholding spend. Those flags remain in the [report](../evaluation/evaluation.md). The [seven-stage accounting](../evaluation/usage_report.md) counts 14,723,748 generation and judge tokens ($4.049208 list equivalent), including 921,884 inspection tokens ($0.277232). With the prior index counted once the total is 14,956,193 tokens ($4.107529). The final generator ran from cache after live acquisition. Its zero live attempts exclude the earlier work of populating the cache. Judge reuse requires an exact input signature. Costs are estimates, not invoices.
