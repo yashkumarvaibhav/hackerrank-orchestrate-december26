@@ -52,7 +52,7 @@ class RecallTests(unittest.TestCase):
         if target := TARGETS.get(int(key.removeprefix("case_"))):
             phrase = next(part for part in e.request["question"].split(".") if f"ad_{target}" in part)
             rule = Conditional("settled_zero", f"ad_{target}", phrase)
-            spec = replace(spec, intent=Intent(Mode("standard", phrase), rule, None))
+            spec = replace(spec, intent=Intent(Mode("standard", phrase), rule, None, None))
         result = solve(e, spec)
         return e, spec, result, packet(e, spec, result)
 

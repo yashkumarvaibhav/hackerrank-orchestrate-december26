@@ -7,7 +7,8 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+HERE = Path(__file__).resolve().parent
+ROOT = HERE if (HERE / "dataset").is_dir() else HERE.parent
 DATA = ROOT / "dataset"
 
 

@@ -10,9 +10,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from contract import validate
 from evidence import ROOT, requests
-from providers import META, PRODUCTION, WORK
+from providers import META, TRACES
 
-TRACES = WORK / "runs" / ",".join(PRODUCTION).replace("/", "_")
 
 
 def families(path, keys):

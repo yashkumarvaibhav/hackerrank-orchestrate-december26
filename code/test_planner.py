@@ -40,7 +40,7 @@ class PlannerTests(unittest.TestCase):
         for mock in [
             patch(
                 "planner.classify",
-                side_effect=lambda e, *_: Intent(Mode("standard", e.request["question"][:30]), None, None),
+                side_effect=lambda e, *_: Intent(Mode("standard", e.request["question"][:30]), None, None, None),
             ),
             patch("planner.proposal_request", return_value=None),
         ]:

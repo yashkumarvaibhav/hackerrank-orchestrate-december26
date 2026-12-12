@@ -11,6 +11,7 @@ from urllib import request, error
 from evidence import ROOT
 
 WORK = Path(__file__).resolve().parent / ".planner"
+REPLAY = WORK.parent / "replay"
 META = "muse-ember-1.1"
 GEMINI = "gemini-3.5-flash-lite"
 GOOGLE = ("https://generativelanguage.googleapis.com/v1beta/openai", "GEMINI_API_KEY")
@@ -23,6 +24,9 @@ MODELS = {
 
 
 PRODUCTION = (META, GEMINI, "gemini-3.1-flash-lite", "openai/gpt-oss-120b")
+
+
+TRACES = WORK / "runs" / ",".join(PRODUCTION).replace("/", "_")
 
 
 def compact(obj):
@@ -70,10 +74,25 @@ class Client:
             raise ValueError("Unsupported model chain")
         self.models = list(models)
         self.cache = cache
+        self.responses = None
         self.keys = {} if offline else credentials()
         self.lock = threading.Lock()
         self.next_at = {}
         self.daily_exhausted = set()
+
+    def load_replay(self):
+        """Index only recorded model responses by original request hash. Never replay plans."""
+        self.responses = {}
+        self.cues = {}
+        for stage in ("planner", "writer"):
+            for path in (REPLAY / "traces" / stage).glob("*.json"):
+                trace = json.loads(path.read_text(encoding="utf-8"))
+                if stage == "planner":
+                    first = trace["calls"][0]["cache_key"]
+                    self.cues[first] = trace["recorded_keep_cue"]
+                for call in trace["calls"]:
+                    if "raw" in call:
+                        self.responses[call["cache_key"]] = {k: call[k] for k in ("raw", "usage")}
 
     def pace(self, model):
         with self.lock:
@@ -96,6 +115,13 @@ class Client:
             digest = hashlib.sha256(compact([body, schema]).encode()).hexdigest()
             path = self.cache / (digest + ".json")
             info = dict(model=model, cache_key=digest)
+            if self.responses is not None:
+                result = self.responses.get(digest)
+                if result is None:
+                    calls.append(dict(**info, error="missing recorded response"))
+                    continue
+                calls.append(dict(**info, cached=True, **result))
+                return result["raw"]
             if path.exists():
                 result = json.loads(path.read_text(encoding="utf-8"))
                 calls.append(dict(**info, cached=True, **result))

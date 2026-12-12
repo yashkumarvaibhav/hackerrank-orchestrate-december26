@@ -548,7 +548,7 @@ class Planner:
         }
         try:
             intent = classify(e, self.client, trace)
-            reviews = review(e, self.client, trace, intent.requirement) if intent.requirement else None
+            reviews = review(e, self.client, trace, intent) if intent.requirement else None
             scopes = {e.deliveries[x.delivery_id]["scope_id"] for x in default_spec(e).snapshots}
             proposal = (
                 proposal_request(e, self.client, trace)

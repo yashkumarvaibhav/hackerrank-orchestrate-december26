@@ -16,6 +16,7 @@ from providers import META, Client
 from solver import solve
 from spec import (
     Conditional,
+    Cue,
     DecisionSpec,
     Intent,
     Mode,
@@ -39,6 +40,7 @@ class IntentTests(unittest.TestCase):
             Mode("standard", "Which existing ad"),
             None,
             Requirement("case_326", "scheduled-post preview wording with checklist"),
+            None,
         )
         self.reviews = Reviews(
             [
@@ -99,7 +101,7 @@ class IntentTests(unittest.TestCase):
         e = self.catalog.packet(self.batch["case_138"])
         base = default_spec(e)
         rule = Requirement(base.limit_ids[0], "The existing booth cut remains approved for rollout.")
-        intent = Intent(Mode("standard", e.request["question"][:25]), None, rule)
+        intent = Intent(Mode("standard", e.request["question"][:25]), None, rule, None)
         decisions = Reviews(
             [
                 Review(ad, "fail" if ad == "ad_23" else "pass", "copy", f["copy"][:35], "London clearance")
@@ -113,7 +115,7 @@ class IntentTests(unittest.TestCase):
     def test_conditional_paraphrase_and_decoy_mode_words(self):
         q = "Use a fixed bundle of images. Worst case unresolved. If ad_61 settles with no outcomes, try a new opening."
         self.e.request = dict(self.e.request, question=q)
-        intent = Intent(Mode("standard", q[:28]), Conditional("settled_zero", "ad_61", q[54:]), None)
+        intent = Intent(Mode("standard", q[:28]), Conditional("settled_zero", "ad_61", q[54:]), None, None)
         with tempfile.TemporaryDirectory() as tmp:
             client = Client([META], Path(tmp), offline=True)
             with patch.object(client, "complete", return_value=json.dumps(asdict(intent))):
@@ -125,6 +127,16 @@ class IntentTests(unittest.TestCase):
                 ),
                 ("ad_61", expected),
             )
+
+    def test_cue_classified_and_quoted_from_question(self):
+        question = "Which detail belongs in every later cut?"
+        self.e.request = dict(self.e.request, question=question)
+        valid = Intent(Mode("standard", question), None, None, Cue(question))
+        invalid = replace(valid, keep_cue=Cue("invented"))
+        trace = {"calls": [], "validation_errors": [], "repair_retries": 0}
+        with patch.object(Client, "complete", side_effect=[json.dumps(asdict(x)) for x in (invalid, valid)]):
+            self.assertEqual(classify(self.e, Client([META], offline=True), trace), valid)
+        self.assertEqual(trace["repair_retries"], 1)
 
     def test_no_verified_intent_holds(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -6,7 +6,6 @@ from decimal import Decimal
 from fractions import Fraction
 from functools import lru_cache
 
-from intent import asks_to_keep
 from media_index import BUNDLED
 from planner import check
 from providers import compact, save
@@ -214,7 +213,7 @@ def packet(e, spec, result):
         if spec.reviews
         else [],
         "_condition": condition,
-        "_keep_cue": bool(spec.reviews and asks_to_keep(req["question"])),
+        "_keep_cue": bool(spec.reviews and spec.intent.keep_cue),
         "_proposal": spec.proposal_quote,
         "request": req,
         "allocations": result["allocations"],

@@ -1,6 +1,6 @@
-# Decision log · 12 December 2026
+# Decision log · 13 December 2026
 
-See [Native frames and quoted inventory](#native-frames-and-quoted-inventory) for the current run and the [verdicts](../evaluation/evaluation.md) and [usage report](../evaluation/usage_report.md) for the full results. Earlier sections record previous iterations. Run `python3 code/main.py` for all scored cases, add `--samples` or `--pilot` with a separate output and trace directory for development, or use `--baseline` for deterministic decisions only.
+See [Submission replay](#submission-replay) for the final package, [README](../README.md) for commands, [verdicts](../evaluation/evaluation.md) for each case and [usage](../evaluation/usage_report.md) for costs. Earlier sections describe development milestones and their historical commands.
 
 ## Foundation today
 
@@ -514,3 +514,30 @@ python3 code/evaluation/inspection_report.py code/.planner/p10/before.csv code/.
 The final scored CSV replayed byte for byte offline, SHA-256 `9ee768b4bbe0694b48b1089e387a13385715ec797cae468490715b8d4357d83b`. The final samples also replayed identically. An earlier development pass differed in the narrative fields of one sample as the model cache was populated. Reproduction depends on the saved cache.
 
 The [judge](../evaluation/evaluation.md) returned 441 PASS and 59 FLAG, previously 443 and 57. Six flags cleared and eight were added. Cases 132, 456, 433 and 459 passed. Case 257 still has a flag about historical delivery spend, though the requested creative entry is present and the new allocation is within the request budget. No judge verdict changes the CSV. The [usage report](../evaluation/usage_report.md) counts 14,807,144 generation and judging tokens at $4.068313 list equivalent, including 952,590 inspection tokens. Prior indexing is separate.
+
+## Submission replay
+
+### 13 December 2026
+
+**Today.** The [intent call](../intent.py) requires a nullable `keep_cue` field. A positive answer carries a verbatim request quote, checked before either creative review or writing. Both stages consume the same typed decision. The question-wording matcher was removed. No allocation or solver rules changed.
+
+The historical response schema predates this field. During packaging we captured the previous routing decisions once as 54 verbatim question excerpts and 446 nulls, stored separately from unchanged raw replies in the planner traces. Offline generation binds these annotations to the original intent request hashes. It reruns validation, inspection, planning, solving and writing. The identity check covers this migration. It does not predict what a fresh classifier call will say.
+
+**Package.** The clean staging directory contains the solution at its root. The 500 planner, 500 writer and 500 runner traces live in `replay/traces/`. Planner and writer records double as the response cache, with 2,165 distinct request hashes across 2,231 calls. The 500 signed-input judge records live in `replay/verdicts/`. The other 19 files cover source, embedded prompts, instructions, dependency declaration, media index and both required reports. The development workspace, dataset, credentials, generated CSV and archives are excluded. Generated replay artifacts stay local and ship in the archive.
+
+**Measured.** After extraction into an empty directory and copying only the dataset, an environment containing only PATH and LANG ran the three README commands. Both the checkout replay and the extracted replay passed `cmp` against the original CSV, SHA-256 `9ee768b4bbe0694b48b1089e387a13385715ec797cae468490715b8d4357d83b`. All 500 plans and all 2,231 generation call records matched the packaged traces. All 55 tests passed, including rejection and repair of an invented cue quotation. The report totals remain those of the measured run. The offline verification added no provider usage.
+
+| Check or workload | Result | List USD per scored request |
+|---|---:|---:|
+| Worked and generated sample reviews | 37/37 PASS each | — |
+| Generated sample allocations and balances / metric pairs | 37/37 and 270/270 | — |
+| Scored contract / deterministic flags / fallbacks | 500/500, 0, 0 | — |
+| Scored judge | 441 PASS, 59 FLAG | — |
+| Meta muse-ember-1.1 generation including 193 inspections | 12,886,260 tokens | $0.00679857 |
+| Google gemini-3.1-flash-lite and gemini-3.5-flash-lite judging | 1,920,884 tokens | $0.00133806 |
+| Generation and judging | 14,807,144 tokens, $4.068313 | $0.00813663 |
+| Including one prior media index | 15,039,589 tokens, $4.126634 | $0.00825327 |
+
+The ZIP contains 2,019 files, 2,112,595 bytes compressed including archive overhead. SHA-256 `9e6d8da5b3b599149aa69d030d8a514bcc4d532e83d59b61702ad504eadc2d4f`. CRC, file paths and scored ID coverage passed. Scanning decompressed entries for local key values, common token formats, bearer credentials, secret assignments and private-key headers found no matches.
+
+**Not built.** No new live run, sample cache distribution or guarantee of live determinism. The Meta free period ends before December 15. Reproduction depends on the recorded replies and compatible FFmpeg frame encoding. Offline evaluation recomputes deterministic checks, verifies judge input hashes and reparses original replies. It cannot establish scored accuracy.

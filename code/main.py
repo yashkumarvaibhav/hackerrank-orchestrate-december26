@@ -10,7 +10,7 @@ from pathlib import Path
 
 from contract import HEADER
 from evidence import ROOT, Catalog, requests
-from providers import PRODUCTION, WORK, Client, save
+from providers import REPLAY, PRODUCTION, WORK, Client, save
 from solver import solve
 from spec import cents, default_spec
 
@@ -119,11 +119,15 @@ if __name__ == "__main__":
         from writer import Writer
 
         client = Client(args.models.split(","), offline=args.offline)
+        if args.offline and not (args.samples or args.pilot) and REPLAY.is_dir():
+            client.load_replay()
         if args.skip_gemini_primary:
             from providers import GEMINI
 
             client.daily_exhausted.add(GEMINI)
-        folder = args.traces or WORK / "runs" / args.models.replace("/", "_")
+        folder = args.traces or (
+            WORK / "replayed" if client.responses is not None else WORK / "runs" / args.models.replace("/", "_")
+        )
         builder = Planner(client, folder / "planner")
         writer = Writer(client, folder / "writer")
         planner = partial(plan, builder=builder, writer=writer)
@@ -137,3 +141,5 @@ if __name__ == "__main__":
     if not args.baseline:
         print(f"{len(builder.fallbacks)} planner fallbacks, {len(writer.fallbacks)} writer fallbacks")
     print(f"{len(batch)} cases, {len(failures)} runner fallbacks. {args.output}")
+    if not args.baseline and client.responses is not None and (failures or builder.fallbacks or writer.fallbacks):
+        sys.exit("Incomplete offline replay. Check dataset, recorded responses and FFmpeg version.")

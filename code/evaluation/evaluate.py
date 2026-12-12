@@ -10,10 +10,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from contract import HEADER, parse_row, placements, validate_row
-from evaluation.run_report import TRACES
 from evidence import DATA, ROOT, Catalog, read_csv, requests
 from inspection import audit_tools
-from providers import GEMINI, WORK, Client, compact, save
+from providers import GEMINI, REPLAY, TRACES, WORK, Client, compact, save
 from solver import solve
 from spec import DecisionSpec, cents, final_outcome
 from writer import (
@@ -349,7 +348,23 @@ def judge_answer(client, messages, calls):
     return None
 
 
-def evaluate(client, mode, path, traces, workers, dry=False):
+def review_recorded(items):
+    """Recompute checks, verify judge inputs and parse the original provider replies."""
+    flags = 0
+    for key, errors, messages in items:
+        record = json.loads((REPLAY / "verdicts" / (key + ".json")).read_text(encoding="utf-8"))
+        signature = hashlib.sha256(compact(messages).encode()).hexdigest()
+        if record["case_id"] != key or signature != record["signature"] or errors != record["checks"]:
+            raise ValueError(f"Stale recorded evaluation for {key}")
+        replies = [c["raw"] for c in record["calls"] if "raw" in c and not c.get("invalid_verdict")]
+        if len(replies) != 1 or parse_verdict(replies[0]) != record["judge"]:
+            raise ValueError(f"Invalid recorded verdict for {key}")
+        if any(errors.values()) or any(v.startswith("FLAG ") for v in record["judge"].values()):
+            flags += 1
+    print(f"Verified {len(items)} recorded reviews: {len(items) - flags} PASS, {flags} FLAG")
+
+
+def evaluate(client, mode, path, traces, workers, dry=False, recorded=False):
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     items = list(prepare(mode, path, traces))
     issues = {k: v for k, v, _ in items if any(v.values())}
@@ -372,8 +387,11 @@ def evaluate(client, mode, path, traces, workers, dry=False):
             out, {"case_id": key, "signature": signature, "checks": errors, "calls": calls, "judge": verdict}
         )
 
-    with ThreadPoolExecutor(workers) as pool:
-        list(pool.map(judge, items))
+    if recorded:
+        review_recorded(items)
+    else:
+        with ThreadPoolExecutor(workers) as pool:
+            list(pool.map(judge, items))
     if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
         raise ValueError("evaluated CSV changed")
     print(mode, "finished", digest, flush=True)
@@ -394,6 +412,8 @@ if __name__ == "__main__":
             "gold": DATA / "sample_output.csv",
             "scored": ROOT / "output.csv",
         }[mode]
-        evaluate(
-            client, mode, path, TRACES if mode == "scored" else WORK / "p7/samples", args.workers, args.dry
-        )
+        recorded = args.offline and mode == "scored" and REPLAY.is_dir()
+        traces = TRACES if mode == "scored" else WORK / "p7/samples"
+        if recorded:
+            traces = WORK / "replayed" if (WORK / "replayed").exists() else REPLAY / "traces"
+        evaluate(client, mode, path, traces, args.workers, args.dry, recorded)
