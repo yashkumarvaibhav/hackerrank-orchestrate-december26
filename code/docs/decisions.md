@@ -1,6 +1,6 @@
 # Decision log · 12 December 2026
 
-The [production chain and media index](#production-chain-and-media-index) supersede the historical foundation and pilot notes below. The default command now uses the model chain. Use `--samples` for the 37-case set and `--baseline` for the deterministic builder.
+The [writer update](#grounded-writer) supersedes the earlier stage notes below. Run the two-stage pipeline with `--samples` or `--pilot`. Use `--baseline` for deterministic decisions only.
 
 ## Foundation today
 
@@ -153,3 +153,60 @@ The 14 selected tests cover provider progression after two invalid answers, cap 
 ### Not built
 
 The second writing call and creative decision integration remain separate work. The planner does not automatically inject the whole media index into prompts. The catalog was fully indexed, but the 500 scored cases were not run in this step. Other free-form business restrictions still require appropriate planner support. The image and video observations are model descriptions and have not all been independently verified frame by frame.
+
+## Grounded writer
+
+### Today
+
+[The main CLI](../main.py) runs one planner request per case, the deterministic solver and one [writer](../writer.py) request. It shares the configured provider priority, cache, pacing and transport retries. Independent cases can run concurrently, with CSV order preserved. Use --workers to set concurrency. There is no cross-case prompt batching. The earlier pilot.py model comparison remains a planner-only benchmark. Use main.py --pilot for the two-stage pilot.
+
+The planner now returns quoted values for contributions, minimum outcomes, shared caps, media costs, fees, inventory, timing and booking policy. Code checks source visibility, scope, amounts, targets and dates, and converts monetary values to cents. It does not infer the meaning of a price from an exact sentence. The dated shared-cap backstop can only tighten an allocation. A single-block choice requires a current ad price. A paraphrased price and minimum fixture exercises the same extraction boundary.
+
+The writer receives the question, decisions, calculated facts, visible assignments, arm aggregates, individual components for multi-delivery arms and indexed media for the involved ads. It proposes prose and designs. Code binds comparison IDs and arms, supplies underlying counts and spends, calculates rates from summed counts, and keeps component results separate when pooling is unsupported. For example, the refill in case_52 overlaps the main panel. For proposals, code sets a null ID, appends the objective and secondary rule, and supplies all price, inventory and date fields from the solver. Creative references must match the cited ad copy, indexed detail or original visible segment boundaries. The writer can update evidence details but cannot change the rollout or its metrics.
+
+The numeric audit checks narrative fields, including evidence details, for unrecognized numeric literals, currency, rates, dates, timestamps and IDs. Quoted product labels are distinguished from quantities. Unsupported drafts get one repair with the error, then a plain solver-derived template. The export audit rebuilds the facts from the saved planner spec and checks the parsed CSV again. This is a numeric membership and unit check. It cannot prove every relationship expressed in prose or verify the meaning of all spelled-out quantities. A number that occurs in the evidence can still be applied to the wrong cohort.
+
+### Measured
+
+| Final output check | Samples | Pilot |
+|---|---:|---:|
+| Contract-valid cases | 37/37 | 30/30 |
+| With creative recommendations | 6 | 9 |
+| With comparisons | 7 | 9 |
+| With either / both | 7 / 6 | 13 / 5 |
+| Analyzed / proposed entries | 2 / 7 | 6 / 5 |
+| Unmatched numbers or IDs in exported text | 0 | 0 |
+| Planner repairs / fallbacks | 1 / 0 | 1 / 0 |
+| Writer repairs / template fallbacks | 2 / 0 | 5 / 3 |
+| Runner fallbacks | 0 | 0 |
+
+Sample allocation tuples and balances matched 37/37. All 270 metric pairs passed the value and limit checks. Evidence precision was **99.06%** and recall **98.40%** (740 matched, 747 emitted, 752 expected). All 30 samples with empty gold creative and comparison arrays kept both arrays empty.
+
+- Cases 01 and 32 each returned their recorded ab-test_01 or ab-test_32 with arm_01 and arm_02, plus one proposed comparison.
+- Case 01 cites video-segment_02 at 00:03–00:04. Case 34 cites video-segment_473 at 00:04–00:07.8.
+- Case 636 estimates $50 against $60 remaining and fits. Case 637 estimates $50 against $30 and fails. Neither proposed test changes the rollout balance.
+
+| Subset and stage | Responses including repairs | Input tokens | Output tokens | Total tokens |
+|---|---:|---:|---:|---:|
+| Samples, planner | 38 | 266,730 | 256,230 | 522,960 |
+| Samples, writer | 39 | 167,510 | 235,074 | 402,584 |
+| Pilot, planner | 31 | 118,176 | 122,923 | 241,099 |
+| Pilot, writer | 35 | 77,402 | 239,038 | 316,440 |
+
+All final response chains used muse-ember-1.1. The sample total was 925,544 tokens and the pilot total was 557,539. Counts are original provider usage for the response chains behind the final CSVs, including repairs. Replaying a cache hit adds no new usage. Six earlier writer drafts superseded during development used another 57,125 reported tokens, excluded from the final chains. Media was read locally. Both CSVs replayed byte for byte with --offline. Twenty-five selected tests passed.
+
+### Reproduction
+
+From the checkout root, reuse the local caches for the finalized prompts. Remove --offline to allow network calls on misses. The local run folders and raw responses are ignored by Git.
+
+```sh
+for subset in samples pilot; do
+  python3 code/main.py --"$subset" --offline --output "code/.planner/p5/$subset.csv" --traces "code/.planner/p5/final/$subset"
+  python3 code/evaluation/writer_report.py "$subset" "code/.planner/p5/$subset.csv" "code/.planner/p5/final/$subset"
+done
+python3 code/evaluation/main.py --samples code/.planner/p5/samples.csv
+```
+
+### Not built or unresolved
+
+Cases 293 and 442 need an optimizer for overlapping fixed portfolios. The current planner classified them as single blocks and the solver used a $62 cap as a booking price. That amount is not one of the supplied options. Case 642 needs worst-case routing bounds. The solver funded ad_107 while the repaired narrative advocated ad_191. All three triggered the plain writer template after repair. These rows are structurally valid but should not be treated as verified recommendations. The pilot measures behavior, not scored accuracy. No 500-case run, official evaluator report, submission packaging or upload was performed.

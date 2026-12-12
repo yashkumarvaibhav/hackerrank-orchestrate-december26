@@ -1,10 +1,11 @@
 """Exact historical arithmetic and divisible rollout allocation."""
+
 from collections import defaultdict
 from datetime import date, timedelta
 from fractions import Fraction
 
-from spec import DecisionSpec, cents
 from evidence import Evidence
+from spec import DecisionSpec, cents
 
 
 def placement(pair):
@@ -17,8 +18,16 @@ def displayed(number):
 
 def test_facts(t, balance):
     cost = 2 * t.media_per_arm_cents + t.setup_cents
-    facts = dict(estimated_cost_usd=cost / 100, available_for_test_usd=balance / 100,
-                 fits_budget=cost <= balance, shortfall_cents=max(0, cost - balance))
+    facts = {
+        "estimated_cost_usd": cost / 100,
+        "available_for_test_usd": balance / 100,
+        "fits_budget": cost <= balance,
+        "shortfall_cents": max(0, cost - balance),
+        "surplus_cents": max(0, balance - cost),
+        "affordable_per_arm_cents": max(0, balance - t.setup_cents) // 2,
+        "setup_cents": t.setup_cents,
+        "media_per_arm_cents": t.media_per_arm_cents,
+    }
     if t.required_per_arm is not None:
         if t.available_per_arm is not None:
             facts["fits_inventory"] = t.required_per_arm <= t.available_per_arm
@@ -110,32 +119,66 @@ def solve(e: Evidence, spec: DecisionSpec):
             projected = budget * n // spend
             net = projected * (unit - incentive) - budget
             primary = "projected"
-            facts.append(dict(**placement(pair), projected_outcomes=projected,
-                              price_cents=budget, contribution_cents=unit,
-                              incentive_cents=incentive, net_cents=net))
+            facts.append(
+                dict(
+                    **placement(pair),
+                    projected_outcomes=projected,
+                    price_cents=budget,
+                    contribution_cents=unit,
+                    incentive_cents=incentive,
+                    net_cents=net,
+                )
+            )
         cost = Fraction(spend, 100 * n) if n else None
-        value = {"cost_per_outcome": cost, "max_confirmed_outcomes": n,
-                 "net_value": Fraction(net, 100) if net is not None else None}[objective]
+        value = {
+            "cost_per_outcome": cost,
+            "max_confirmed_outcomes": n,
+            "net_value": Fraction(net, 100) if net is not None else None,
+        }[objective]
         if block:
             limit = limits.get(pair)
             value = None
-            if (limit and "Signed indivisible booking" in limit["reason"] and
-                    limit["max_spend_usd"] is not None and n is not None and spend):
+            if limit and limit["max_spend_usd"] is not None and n is not None and spend:
                 prices[pair] = cents(limit["max_spend_usd"])
                 value = prices[pair] * n // spend
                 primary = "projected"
-                facts.append(dict(**placement(pair), projected_outcomes=value,
-                                  price_cents=prices[pair]))
+                facts.append(dict(**placement(pair), projected_outcomes=value, price_cents=prices[pair]))
         if primary == "confirmed" and value is None:
             primary = "unavailable"
-        metrics.append(dict(**placement(pair), spend_usd=spend / 100, qualifying_outcomes=n,
-                            primary=dict(name=objective, value=displayed(value), status=primary,
-                                         unit="count" if objective == "max_confirmed_outcomes" else "USD"),
-                            secondary=dict(name=req["secondary_metric"], value=displayed(rate),
-                                           unit="percent", status=secondary, operator=op,
-                                           limit=float(threshold), meets_limit=passed,
-                                           numerator=num, denominator=den)))
+        metrics.append(
+            dict(
+                **placement(pair),
+                spend_usd=spend / 100,
+                qualifying_outcomes=n,
+                primary={
+                    "name": objective,
+                    "value": displayed(value),
+                    "status": primary,
+                    "unit": "count" if objective == "max_confirmed_outcomes" else "USD",
+                },
+                secondary={
+                    "name": req["secondary_metric"],
+                    "value": displayed(rate),
+                    "unit": "percent",
+                    "status": secondary,
+                    "operator": op,
+                    "limit": float(threshold),
+                    "meets_limit": passed,
+                    "numerator": num,
+                    "denominator": den,
+                },
+            )
+        )
         extra = {}
+        if rate is not None:
+            extra["margin_pct"] = displayed(abs(rate - threshold))
+            if num < den:
+                extra["one_more_pct"] = displayed(Fraction(100 * (num + 1), den))
+            if num:
+                extra["one_fewer_pct"] = displayed(Fraction(100 * (num - 1), den))
+            extra["complement_pct"] = displayed(100 - rate)
+            if primary == "confirmed" and n and net is not None:
+                extra["one_reversal_usd"] = (net - unit + incentive) / 100
         if "limit_count" in spec.calculations and rate is not None:
             bound = threshold * den / 100
             extra["limit_count"] = int(bound) if op == "<=" else -(-bound // 1)
@@ -144,7 +187,11 @@ def solve(e: Evidence, spec: DecisionSpec):
         if "cost_per_outcome" in spec.calculations:
             extra["cost_per_outcome"] = displayed(cost)
         if "net_per_dollar" in spec.calculations:
-            extra["net_per_dollar"] = displayed(Fraction(net, budget if reservation else spend)) if net is not None and spend and (not reservation or budget) else None
+            extra["net_per_dollar"] = (
+                displayed(Fraction(net, budget if reservation else spend))
+                if net is not None and spend and (not reservation or budget)
+                else None
+            )
         if extra:
             facts.append({**placement(pair), **extra})
         if not passed or not n or not spend or primary not in ("confirmed", "projected"):
@@ -158,8 +205,10 @@ def solve(e: Evidence, spec: DecisionSpec):
         if score > 0:
             candidates.append((score, pair))
 
-    scope_room = {s: budget if row["max_spend_usd"] is None else cents(row["max_spend_usd"])
-                  for s, row in e.scopes.items()}
+    scope_room = {
+        s: budget if row["max_spend_usd"] is None else cents(row["max_spend_usd"])
+        for s, row in e.scopes.items()
+    }
     restrictions = [(c, {pairs[k] for k in c.delivery_ids}) for c in spec.constraints]
     remaining = [c.amount for c in spec.constraints]
     allocations = []
@@ -195,11 +244,27 @@ def solve(e: Evidence, spec: DecisionSpec):
             cite(x.delivery_id, f"Observed spend for {ad} in {sid}")
         if block or reservation:
             break
+    funded = {(a["ad_variant_id"], a["scope"]["scope_id"]) for a in allocations}
+    winners = [m for m in metrics if (m["ad_variant_id"], m["scope"]["scope_id"]) in funded]
+    if len(winners) > 1:
+        booked_n = sum(m["qualifying_outcomes"] for m in winners)
+        booked_spend = sum(cents(m["spend_usd"]) for m in winners)
+        facts.append(
+            {
+                "funded_historical_count": booked_n,
+                "funded_historical_spend_usd": booked_spend / 100,
+                "pooled_cost_usd": displayed(Fraction(booked_spend, 100 * booked_n)),
+            }
+        )
     if spec.test:
         facts.append(test_facts(spec.test, budget))
         for key in spec.test.source_ids:
             if key not in refs:
                 cite(key, "Test terms")
-    return dict(allocations=allocations, unallocated_cents=budget, decision_metrics=metrics,
-                evidence_refs=[dict(source_id=k, detail=v) for k, v in refs.items()],
-                calculations=facts)
+    return {
+        "allocations": allocations,
+        "unallocated_cents": budget,
+        "decision_metrics": metrics,
+        "evidence_refs": [{"source_id": k, "detail": v} for k, v in refs.items()],
+        "calculations": facts,
+    }

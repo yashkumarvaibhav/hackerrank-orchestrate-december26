@@ -1,78 +1,120 @@
 """Run the default builder or a configured evidence planner. The worked CSV is only read by the scorer."""
+
 import argparse
 import csv
 import json
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from contract import HEADER
-from evidence import Catalog, ROOT, requests
+from evidence import ROOT, Catalog, requests
+from providers import PRODUCTION, WORK, Client
 from solver import solve
-from providers import PRODUCTION, Client, WORK
 from spec import cents, default_spec
 
 
-def plan(evidence, builder=default_spec):
-    result = solve(evidence, builder(evidence))
+def plan(evidence, builder=default_spec, writer=None):
+    spec = builder(evidence)
+    result = solve(evidence, spec)
+    if writer is not None:
+        return writer(evidence, spec, result)
     count = len(result["allocations"])
     projected = any(m["primary"]["status"] == "projected" for m in result["decision_metrics"])
-    result.update(creative_recommendations=[], comparisons=[],
-                  rationale=("Whole reservation evaluated using projected outcomes and historical review rates."
-                             if projected else f"Historical baseline. {count} placements funded from confirmed results "
-                            "within recorded caps and the secondary limit. Unused funds held back."))
+    result.update(
+        creative_recommendations=[],
+        comparisons=[],
+        rationale=(
+            "Whole reservation evaluated using projected outcomes and historical review rates."
+            if projected
+            else f"Historical baseline. {count} placements funded from confirmed results "
+            "within recorded caps and the secondary limit. Unused funds held back."
+        ),
+    )
     return result
 
 
 def serialize(request, result):
     balance = result["unallocated_cents"]
-    row = dict(case_id=request["case_id"], unallocated_budget_usd=f"{balance // 100}.{balance % 100:02}",
-               rationale=result["rationale"])
+    row = {
+        "case_id": request["case_id"],
+        "unallocated_budget_usd": f"{balance // 100}.{balance % 100:02}",
+        "rationale": result["rationale"],
+    }
     for column in HEADER:
         if column.endswith("_json"):
-            row[column] = json.dumps(result[column[:-5]], ensure_ascii=False,
-                                     separators=(",", ":"), allow_nan=False)
+            row[column] = json.dumps(
+                result[column[:-5]], ensure_ascii=False, separators=(",", ":"), allow_nan=False
+            )
     return row
 
 
-def run(batch, output, planner=plan):
+def run(batch, output, planner=plan, workers=1):
     catalog = Catalog()
     failures = []
-    with open(output, "w", newline="", encoding="utf-8") as stream:
+
+    def process(request):
+        try:
+            return serialize(request, planner(catalog.packet(request))), False
+        except Exception as exc:  # noqa: BLE001 - isolate each request in the batch
+            diagnostic = f"Fallback for {request['case_id']} ({type(exc).__name__}). Full budget held."
+            print(diagnostic, file=sys.stderr)
+            row = serialize(
+                request,
+                {
+                    "unallocated_cents": cents(request["budget_usd"]),
+                    "allocations": [],
+                    "decision_metrics": [],
+                    "creative_recommendations": [],
+                    "comparisons": [],
+                    "evidence_refs": [],
+                    "rationale": diagnostic,
+                },
+            )
+            return row, True
+
+    with open(output, "w", newline="", encoding="utf-8") as stream, ThreadPoolExecutor(workers) as pool:
         writer = csv.DictWriter(stream, fieldnames=HEADER, lineterminator="\n")
         writer.writeheader()
-        for request in batch:
-            try:
-                row = serialize(request, planner(catalog.packet(request)))
-            except Exception as exc:
-                diagnostic = f"Fallback for {request['case_id']} ({type(exc).__name__}). Full budget held."
-                print(diagnostic, file=sys.stderr)
-                failures.append(request["case_id"])
-                row = serialize(request, dict(unallocated_cents=cents(request["budget_usd"]),
-                    allocations=[], decision_metrics=[], creative_recommendations=[],
-                    comparisons=[], evidence_refs=[], rationale=diagnostic))
+        for row, failed in pool.map(process, batch):
+            if failed:
+                failures.append(row["case_id"])
             writer.writerow(row)
     return failures
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--samples", action="store_true")
+    subset = parser.add_mutually_exclusive_group()
+    subset.add_argument("--samples", action="store_true")
+    subset.add_argument("--pilot", action="store_true")
+    parser.add_argument("--workers", type=int, default=6)
     parser.add_argument("--output", type=Path, default=ROOT / "output.csv")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--models", default=",".join(PRODUCTION), help="Comma-separated provider priority")
     mode.add_argument("--baseline", action="store_true", help="Use deterministic builder only")
-    parser.add_argument("--offline", action="store_true", help="Use only cached planner calls")
+    parser.add_argument("--offline", action="store_true", help="Use only cached model calls")
     parser.add_argument("--traces", type=Path)
     args = parser.parse_args()
     planner = plan
     if not args.baseline:
         from functools import partial
+
         from planner import Planner
+        from writer import Writer
+
         client = Client(args.models.split(","), offline=args.offline)
-        builder = Planner(client, args.traces or WORK / "traces" / args.models.replace("/", "_"))
-        planner = partial(plan, builder=builder)
-    batch = requests(args.samples)
-    failures = run(batch, args.output, planner)
+        folder = args.traces or WORK / "runs" / args.models.replace("/", "_")
+        builder = Planner(client, folder / "planner")
+        writer = Writer(client, folder / "writer")
+        planner = partial(plan, builder=builder, writer=writer)
+    if args.pilot:
+        from pilot import batches
+
+        batch = batches()[1]
+    else:
+        batch = requests(args.samples)
+    failures = run(batch, args.output, planner, args.workers)
     if not args.baseline:
-        print(f"{len(builder.fallbacks)} planner fallbacks to default builder")
+        print(f"{len(builder.fallbacks)} planner fallbacks, {len(writer.fallbacks)} writer fallbacks")
     print(f"{len(batch)} cases, {len(failures)} runner fallbacks. {args.output}")
