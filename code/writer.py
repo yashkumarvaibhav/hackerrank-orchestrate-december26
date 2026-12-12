@@ -10,7 +10,7 @@ from media_index import BUNDLED
 from planner import check
 from providers import compact, save
 from solver import displayed, status
-from spec import cents, matching
+from spec import cents, final_outcome, matching
 
 
 @lru_cache(maxsize=1)
@@ -138,6 +138,19 @@ def visual_facts(e, deliveries):
     return ads, clips
 
 
+def conditional_test(request, metrics):
+    match = re.search(
+        r"creative test for (ad_\d+) only if [^.]*settled count of (?:zero|0)\b",
+        request["question"],
+        re.IGNORECASE,
+    )
+    if not match:
+        return None
+    ad = match[1].lower()
+    counts = [m["qualifying_outcomes"] for m in metrics if m["ad_variant_id"] == ad]
+    return ad, bool(counts) and all(x == 0 for x in counts)
+
+
 def packet(e, spec, result):
     req = e.request
     ids = {x.delivery_id for x in spec.snapshots} | set(spec.focus_deliveries)
@@ -183,6 +196,10 @@ def packet(e, spec, result):
                 "source_id": c.source_id,
             }
         )
+    condition = conditional_test(req, result["decision_metrics"])
+    if condition and condition[1]:
+        calculations.append({"settled_zero": condition[0], "required": "Propose a creative test for this ad"})
+    replaced = {did for did in ds if final_outcome(e, did)}
     return {
         "request": req,
         "allocations": result["allocations"],
@@ -194,6 +211,12 @@ def packet(e, spec, result):
             for d in ds.values()
             for r in d["outcome_reports"] + d["secondary_reports"]
             if r["settles_on"]
+            and not (
+                d["delivery_id"] in replaced
+                and "event" in r
+                and r["event"] == req["success_event"]
+                and r["stage"] == "outcome"
+            )
         },
         "scopes": {d["scope_id"]: e.scopes[d["scope_id"]] for d in ds.values()},
         "deliveries": summaries,
@@ -258,7 +281,14 @@ Return all five fields. Shape: """ + compact(FORMAT)
 
 
 def messages(facts):
-    return [{"role": "system", "content": INSTRUCTIONS}, {"role": "user", "content": compact(facts)}]
+    instructions = INSTRUCTIONS
+    if any("settled_zero" in x for x in facts["calculations"]):
+        instructions += """
+A final reconciled zero supersedes earlier pending notices. Cost per outcome is undefined
+because the count is zero. Explicitly say it settled at zero and propose one randomized
+follow-up test for that ad with one grounded creative edit and an unchanged control.
+Name the target ad ID in the arms. This proposal does not receive rollout money."""
+    return [{"role": "system", "content": instructions}, {"role": "user", "content": compact(facts)}]
 
 
 ID = re.compile(
@@ -566,6 +596,15 @@ def render(draft, facts):
     check(text(draft["rationale"]) and isinstance(draft["details"], dict), "Missing rationale or details")
     check(all(isinstance(draft[k], list) for k in ("creative", "analyzed", "proposed")), "Expected arrays")
     creative = creative_items(draft, facts)
+    condition = conditional_test(facts["request"], facts["metrics"])
+    if condition:
+        ad, required = condition
+        check(
+            bool(draft["proposed"]) == required,
+            "Propose a test exactly when the target count settled at zero",
+        )
+        if required:
+            check(creative and creative[0]["ad_variant_id"] == ad, f"Supply one creative edit for {ad}")
     result = {
         "creative_recommendations": creative,
         "comparisons": comparisons(draft, facts),
@@ -641,6 +680,27 @@ def template(facts):
         "proposed": [],
         "analyzed": [],
     }
+    condition = conditional_test(facts["request"], facts["metrics"])
+    if condition and condition[1]:
+        ad = condition[0]
+        draft["rationale"] += f" {ad} settled at zero. Test a new opening before funding it."
+        draft["creative"] = [
+            {
+                "ad_variant_id": ad,
+                "source_id": ad,
+                "reference": facts["ads"][ad]["copy"],
+                "element": "Opening line",
+                "proposed_change": "Lead with the qualifying action.",
+            }
+        ]
+        draft["proposed"] = [
+            {
+                "arms": [ad + " unchanged", ad + " action-first opening"],
+                "varied": ["Opening line"],
+                "held_fixed": ["Audience, placement, offer, CTA and media"],
+                "decision_rule": "Randomize and adopt only with confirmed outcomes at lower cost.",
+            }
+        ]
     for key, arms in facts["trials"].items():
         design = list(arms.values())[-1]["design"][0]
         draft["analyzed"].append(
@@ -669,6 +729,10 @@ def template(facts):
             trial.update(varied=["recorded treatment"], held_fixed=["recorded controls"])
         safe = dict(facts, evidence={k: "Source reviewed for the booking." for k in facts["evidence"]})
         return render(draft, safe)
+
+
+def named_sources(e):
+    return sorted({k.lower() for k in ID.findall(e.request["question"])} & e.sources.keys())
 
 
 class Writer:
@@ -713,6 +777,16 @@ class Writer:
             output = template(facts)
             trace["fallback"] = True
             self.fallbacks.append(e.request["case_id"])
+        # Preserve named sources even when unfunded delivery pruning removed them.
+        cited = {x["source_id"] for x in output["evidence_refs"]}
+        for key in named_sources(e):
+            if key not in cited:
+                detail = "Client-requested reference record available by the cutoff."
+                if key in e.deliveries:
+                    detail = "Reference delivery named for comparison with the current campaign."
+                elif key in e.ads:
+                    detail = "Ad named in the request for the booking or creative decision."
+                output["evidence_refs"].append({"source_id": key, "detail": detail})
         trace["unmatched"] = NumericAudit(facts).unmatched(narrative(output))
         check(not trace["unmatched"], "Unsafe template")
         save(self.traces / (e.request["case_id"] + ".json"), trace)

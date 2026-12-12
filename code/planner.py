@@ -18,6 +18,7 @@ from spec import (
     cents,
     decode,
     default_spec,
+    final_outcome,
     matching,
     schema,
 )
@@ -326,6 +327,8 @@ def compile_spec(raw, e, data):
                 if c:
                     check(c.quote == report_quote(row), "Copy the full report_quote, including the value")
                     updates[field] = c.source_id
+        if final := final_outcome(e, x.delivery_id):
+            updates["outcome_id"] = final
         snapshots.append(replace(x, **updates))
     values = list(base.values)
     if e.request["objective"] == "net_value" and not e.request["outcome_value_usd"]:

@@ -93,7 +93,7 @@ class Foundation(unittest.TestCase):
             spec = default_spec(e)
             for x in spec.snapshots:
                 versions = list(matching(e, x.delivery_id, "outcome_reports"))
-                if len(versions) > 1:
+                if sum(r["count"] is not None for r in versions) > 1:
                     self.assertIsNone(x.outcome_id)
                     for r in versions:
                         chosen = replace(x, outcome_id=r["report_id"])

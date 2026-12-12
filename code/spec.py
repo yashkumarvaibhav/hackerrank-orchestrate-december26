@@ -282,9 +282,25 @@ def current_limits(e):
     return [x[1] for x in current.values()]
 
 
+def final_outcome(e, did):
+    """A single reconciled count supersedes earlier open notices for the same event."""
+    rows = list(matching(e, did, "outcome_reports"))
+    settled = [r for r in rows if r["count"] is not None]
+    if len(settled) != 1 or len(rows) < 2:
+        return None
+    final = settled[0]
+    if (final["settles_on"] or "") <= e.request["as_of"] and all(
+        r is final or r["reported_on"] < final["reported_on"] for r in rows
+    ):
+        return final["report_id"]
+    return None
+
+
 def default_spec(e):
     def unique(did, kind):
         rows = list(matching(e, did, kind))
+        if kind == "outcome_reports" and (key := final_outcome(e, did)):
+            return key
         # Abstain on ambiguous versions until a planner resolves the definition.
         return rows[0]["report_id"] if len(rows) == 1 else None
 

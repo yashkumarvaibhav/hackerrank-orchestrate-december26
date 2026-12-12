@@ -1,0 +1,273 @@
+"""Build evaluation and usage Markdown from preserved traces, without model calls."""
+
+import json
+from collections import Counter, defaultdict
+from hashlib import sha256
+from pathlib import Path
+
+from evaluate import AXES, DATA, DEST, ROOT, TRACES, WORK, prepare
+from evidence import Catalog, read_csv, requests
+from providers import GEMINI, META, compact
+from run_report import usage
+from spec import current_limits
+from writer import media
+
+HERE = Path(__file__).resolve().parent
+RATES = {
+    META: ("Meta", 0.07, 0.35),
+    GEMINI: ("Google", 0.30, 2.50),
+    "gemini-3.1-flash-lite": ("Google", 0.25, 1.50),
+    "openai/gpt-oss-120b": ("Groq", 0.15, 0.60),
+}
+
+
+def load(mode):
+    path = {
+        "scored": ROOT / "output.csv",
+        "gold": DATA / "sample_output.csv",
+        "samples": WORK / "p7/samples.csv",
+    }[mode]
+    traces = TRACES if mode == "scored" else WORK / "p7/samples"
+    results = {}
+    for key, checks, messages in prepare(mode, path, traces):
+        trace = json.loads((DEST / mode / (key + ".json")).read_text())
+        if trace["signature"] != sha256(compact(messages).encode()).hexdigest() or checks != trace["checks"]:
+            raise ValueError(f"stale {mode} trace for {key}")
+        if not trace["judge"] or sum("usage" in x for x in trace["calls"]) != 1:
+            raise ValueError(f"missing unique judge answer for {mode} {key}")
+        results[key] = trace
+    return results
+
+
+def flagged(t):
+    return any(t["checks"].values()) or any(x.startswith("FLAG") for x in t["judge"].values())
+
+
+def ids(keys):
+    return ", ".join(keys) or "none"
+
+
+def clean(s):
+    return " ".join(s.split()).replace("|", r"\|").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def booking_note(e, row):
+    limits = {(v["ad_id"], v["scope_id"]): v for v in (e.limits[k] for k in current_limits(e))}
+    parts = [f"Budget USD {e.request['budget_usd']}, held {row['unallocated_budget_usd']}."]
+    for a in json.loads(row["allocations_json"]):
+        ad, sid = a["ad_variant_id"], a["scope"]["scope_id"]
+        desc = f"{ad} / {sid} gets {a['allocation_usd']:g}"
+        cap = e.scopes[sid]["max_spend_usd"]
+        if cap is not None:
+            desc += f" (scope cap {cap:g})"
+        limit = limits.get((ad, sid))
+        if limit and limit["max_spend_usd"] is not None:
+            desc += f" ({limit['limit_id']} cap {limit['max_spend_usd']:g})"
+        parts.append(desc + ".")
+    return " ".join(parts)
+
+
+def results_report(gold, samples, scored):
+    groups = [("Worked samples", gold), ("Generated samples", samples), ("Scored", scored)]
+    flags = [{k for k, t in rows.items() if flagged(t)} for _, rows in groups]
+    judge_flags = [k for k, t in scored.items() if any(v.startswith("FLAG") for v in t["judge"].values())]
+    rule_flags = [k for k, t in scored.items() if any(t["checks"].values())]
+    diff = flags[0] ^ flags[1]
+    changed = [
+        k
+        for k in gold
+        if any(
+            gold[k]["judge"][axis].startswith("FLAG") != samples[k]["judge"][axis].startswith("FLAG")
+            for axis in AXES
+        )
+    ]
+    lines = [
+        "# Campaign evaluation",
+        "",
+        f"Evaluated CSV SHA-256 `{sha256((ROOT / 'output.csv').read_bytes()).hexdigest()}`.",
+        "",
+        "## Method",
+        "",
+        "The evaluator reads the frozen CSV and checks exact coverage, header, JSON, budget, current caps, scope and ad eligibility, cutoff, visible and explicitly requested citations, and numeric references. It replays the saved plan against the cutoff catalog and independently recomputes placement metrics from source counts, including whole bookings, net contribution, portfolio forecasts and pending audit bounds. The worked and generated samples use the same cutoff evidence and sample planner selections. The worked answer is never shown to the judge of a generated answer.",
+        "",
+        "Each answer then receives one structured Gemini review of its request, answer, brief, linked records, visible limits, trial assignments and local media observations. Gemini 3.5 Flash-Lite is first, with 3.1 Flash-Lite as backup. The reviewer has no tool for changing any allocation. It judges citation support, coverage of every requested part and consistency of the decision. Any deterministic violation or any FLAG produces one overall FLAG. Reasons below are model judgments and may be wrong. A PASS cannot establish scored accuracy. Observations are derived from the original media and are not a fresh visual inspection by Gemini.",
+        "",
+        "## Calibration and totals",
+        "",
+        "| Set | Cases | Deterministic flags | Judge evidence flags | Judge reasoning flags | Judge decision flags | PASS | FLAG |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for (name, group), f in zip(groups, flags):
+        n = len(group)
+        counts = [sum(t["judge"][a].startswith("FLAG") for t in group.values()) for a in AXES]
+        lines.append(
+            f"| {name} | {n} | {sum(any(t['checks'].values()) for t in group.values())} | "
+            f"{counts[0]} | {counts[1]} | {counts[2]} | {n - len(f)} | {len(f)} |"
+        )
+    lines += [
+        "",
+        f"Treating worked answers as correct, the observed false-alarm rate is {len(flags[0])}/{len(gold)} ({len(flags[0]) / len(gold):.2%}). False alarms on worked answers were {ids(sorted(flags[0]))}.",
+        "",
+        f"Overall labels disagree on {len(diff)} pairs ({ids(sorted(diff))}). Cases with a different axis label were {ids(changed)}. Both versions were flagged on {ids(sorted(flags[0] & flags[1]))}. This paired comparison measures consistency and false alarms. It cannot estimate missed errors on unseen scored answers.",
+        "",
+        "### Sample flag reasons",
+        "",
+    ]
+    for name, rows in groups[:2]:
+        if not any(flagged(t) for t in rows.values()):
+            lines.append(f"- {name} had no flags.")
+        for k, t in rows.items():
+            if flagged(t):
+                lines.append(
+                    f"- {name}, {k}. "
+                    + " ".join(
+                        f"**{a.title()}** {clean(v)}" for a, v in t["judge"].items() if v.startswith("FLAG")
+                    )
+                )
+    lines += [
+        "",
+        "## Judge coverage",
+        "",
+    ]
+    for name, group in groups:
+        counts = Counter(
+            (
+                next(c["model"] for c in t["calls"] if "usage" in c),
+                any(x.startswith("FLAG") for x in t["judge"].values()),
+            )
+            for t in group.values()
+        )
+        for model in sorted({k[0] for k in counts}):
+            total = counts[model, True] + counts[model, False]
+            lines.append(f"- {name}, {model} — {counts[model, True]} flags in {total} verdicts.")
+    lines += [
+        "",
+        "Only the primary model was calibrated on these pairs. Different request mixes by model prevent a direct comparison of flag rates.",
+        "",
+        "## Scored verdicts",
+        "",
+        f"Flagged cases were {ids(k for k in scored if k in flags[2])}.",
+        "",
+        f"Gemini flagged {len(judge_flags)} cases. An additional deterministic check compares an explicit opening booking recommendation with the funded ads. It caught {len(rule_flags)} mismatches ({ids(rule_flags)}). The check was added during review and replayed against the same CSV before combining the saved judge responses. It does not interpret every possible phrasing. Cases flagged only by deterministic checks were {ids(k for k in rule_flags if k not in judge_flags)}.",
+        "",
+        "Each case occurs once. Evidence, reasoning and decision are raw judge assessments. Checks include actual bookings and active dollar ceilings on flagged cases. Only allocation_usd draws down the request budget. Historical spend_usd is evidence for the decision. A booking equal to a cap is allowed. Some judge flags conflate these amounts, so consult the checks before acting on a budget objection.",
+        "",
+        "| Case | Verdict | Checks | Judge | Evidence | Reasoning | Decision |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    catalog = Catalog()
+    batch = {x["case_id"]: x for x in requests()}
+    rows = {x["case_id"]: x for x in read_csv(ROOT / "output.csv")}
+    for k, t in scored.items():
+        model = next(x["model"] for x in t["calls"] if "usage" in x)
+        findings = (
+            "FLAG " + clean(", ".join(x for vs in t["checks"].values() for x in vs))
+            if any(t["checks"].values())
+            else "PASS"
+        )
+        if flagged(t):
+            findings += ". " + booking_note(catalog.packet(batch[k]), rows[k])
+        lines.append(
+            f"| {k} | {'FLAG' if flagged(t) else 'PASS'} | {findings} | {model} | "
+            + " | ".join(clean(t["judge"][a]) for a in AXES)
+            + " |"
+        )
+    return "\n".join(lines) + "\n"
+
+
+def cost(model, u):
+    _, inp, out = RATES[model]
+    return (inp * u["prompt_tokens"] + out * u["completion_tokens"]) / 1_000_000
+
+
+def usage_report(gold, samples, scored):
+    stats = defaultdict(Counter)
+    live = defaultdict(Counter)
+
+    def add(stage, calls):
+        for c in calls:
+            key = (stage, c["model"])
+            stats[key].update(usage(c))
+            if c.get("cached") is False:
+                live[key].update(usage(c))
+
+    for key, t in scored.items():
+        for stage in ["planner", "writer"]:
+            add(stage, json.loads((TRACES / stage / (key + ".json")).read_text())["calls"])
+        add("judge", t["calls"])
+    for name, group in [("worked calibration", gold), ("generated calibration", samples)]:
+        for t in group.values():
+            add(name, t["calls"])
+    for x in media()["assets"].values():
+        add("media", [dict(c, model=x["model"]) for c in x["calls"]])
+    lines = [
+        "# Model usage and cost",
+        "",
+        f"The final 500-request CSV has SHA-256 `{sha256((ROOT / 'output.csv').read_bytes()).hexdigest()}`. The generation total covers the planner and writer response chains that produced it, including repairs and locally reused responses. The judge ran after the CSV was frozen. It is shown separately and in the end-to-end total. All per-request averages use 500 requests.",
+        "",
+        "## Scored workload",
+        "",
+        "Responses include successful provider returns with usage even when output validation failed. Live attempts include unsuccessful transports. Cache hits carry the original reported usage and incur no new network call. Errors have no reported tokens, so estimates omit unknown usage. Costs are USD at standard text list rates with no discounts, taxes or provider-side cache assumptions.",
+        "",
+        "| Stage | Provider | Model | Responses | Cache hits | Live attempts | Errors | Input | Output | Total | List USD |",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+
+    def line(stage, m):
+        u = stats[stage, m]
+        return (
+            f"| {stage} | {RATES[m][0]} | {m} | {u['responses']} | {u['cache']} | {u['attempts']} | "
+            f"{u['errors']} | {u['prompt_tokens']:,} | {u['completion_tokens']:,} | {u['total_tokens']:,} | {cost(m, u):.6f} |"
+        )
+
+    for stage in ["planner", "writer", "judge"]:
+        lines.extend(line(stage, m) for s, m in sorted(stats) if s == stage)
+    lines += [
+        "",
+        "| Scope | Responses | Live attempts | Input | Output | Total | Tokens/request | List USD | USD/request |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for label, stages, data in [
+        ("Generation", ["planner", "writer"], stats),
+        ("Judge", ["judge"], stats),
+        ("Generation and judge", ["planner", "writer", "judge"], stats),
+        ("Live generation only", ["planner", "writer"], live),
+        ("Live generation and judge", ["planner", "writer", "judge"], live),
+        ("Including one full media index", ["planner", "writer", "judge", "media"], stats),
+    ]:
+        keys = [k for k in data if k[0] in stages]
+        u = sum((data[k] for k in keys), Counter())
+        dollars = sum(cost(k[1], data[k]) for k in keys)
+        lines.append(
+            f"| {label} | {u['responses']} | {u['attempts']} | {u['prompt_tokens']:,} | "
+            f"{u['completion_tokens']:,} | {u['total_tokens']:,} | {u['total_tokens'] / 500:,.2f} | "
+            f"{dollars:.6f} | {dollars / 500:.8f} |"
+        )
+    lines += [
+        "",
+        "## Separate prior indexing and sample calibration",
+        "",
+        "Local media observations were read without an API request during generation. The packaged index records one historical error and 84 responses. The final sample calibration calls below are excluded from the 500-request totals, as are earlier development pilots, superseded drafts, sample generation and offline verification.",
+        "",
+        *lines[8:10],
+    ]
+    for s, m in sorted(stats):
+        if s not in ("planner", "writer", "judge"):
+            lines.append(line(s, m))
+    lines += [
+        "",
+        "## Price basis",
+        "",
+        "- [Meta Model API](https://dev.meta.ai/resources/blog/build-with-muse-ember-1-1) lists Muse Ember 1.1 at $0.07 input and $0.35 output per million tokens. The introductory offer from December 8 through 14, 2026 makes eligible Meta API usage free during this run.",
+        "- [Google Gemini Developer API](https://ai.google.dev/gemini-api/docs/pricing) lists Gemini 3.5 Flash-Lite at $0.30 input and $2.50 output per million, and Gemini 3.1 Flash-Lite at $0.25 text input and $1.50 output per million. Both offer free tiers subject to quotas.",
+        "- [Groq GPT-OSS 120B](https://console.groq.com/docs/model/openai/gpt-oss-120b) lists $0.15 input and $0.60 output per million. The rejected request returned no usage.",
+        "",
+        "Provider invoices and the billing tier of each API key were unavailable. List-price estimates are reproducible comparison costs. Actual charges depend on quotas and promotions.",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+if __name__ == "__main__":
+    groups = [load(mode) for mode in ("gold", "samples", "scored")]
+    (HERE / "evaluation.md").write_text(results_report(*groups), encoding="utf-8")
+    (HERE / "usage_report.md").write_text(usage_report(*groups), encoding="utf-8")

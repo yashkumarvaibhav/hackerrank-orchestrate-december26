@@ -1,6 +1,6 @@
 # Decision log · 12 December 2026
 
-See [Fixed bookings, audit bounds and scored run](#fixed-bookings-audit-bounds-and-scored-run) for the current results. Earlier sections record previous iterations. Run `python3 code/main.py` for all scored cases, add `--samples` or `--pilot` with a separate output and trace directory for development, or use `--baseline` for deterministic decisions only.
+See [Recall fixes and independent evaluation](#recall-fixes-and-independent-evaluation) for the current run and the [verdicts](../evaluation/evaluation.md) and [usage report](../evaluation/usage_report.md) for the full results. Earlier sections record previous iterations. Run `python3 code/main.py` for all scored cases, add `--samples` or `--pilot` with a separate output and trace directory for development, or use `--baseline` for deterministic decisions only.
 
 ## Foundation today
 
@@ -356,3 +356,44 @@ There were **999 live attempts**. 996 returned usage and three had no reported u
 | Language attribution | writer/muse-ember-1.1 | 2 | 1 | 1 | 0 | 4,570 | 11,490 | 16,060 | 2,305 | 6,339 |
 | Bounded audit | planner/muse-ember-1.1 | 2 | 2 | 0 | 0 | 11,358 | 10,745 | 22,103 | 0 | 0 |
 | Bounded audit | writer/muse-ember-1.1 | 3 | 3 | 0 | 0 | 8,667 | 16,738 | 25,405 | 0 | 0 |
+
+## Recall fixes and independent evaluation
+
+### 12–13 December 2026
+
+**Settlement.** The [snapshot selector](../spec.py) recognizes one settled matching outcome after earlier open notices for the same delivery and event, using the inclusive cutoff. Multiple competing measured definitions still require a planner selection. [Planner compilation](../planner.py) enforces the reconciliation even if a model picks an earlier pending version. [The writer](../writer.py) removes superseded notices from pending dates and distinguishes a settled count of zero from unavailable cost per outcome. It requires a creative edit and a proposed test for the named ad when the settled-zero condition holds. Pending counts cannot activate the test. Neither proposals nor judge verdicts can change the budget.
+
+In case_55, outcome-report_1661 was visible on August 19. Its final zero replaced the open qualification notice outcome-report_1660. The proposal is now present. Of 20 conditional questions, **10/10 settled zeros** now receive a proposed test and creative recommendation, up from 2/10. **0/10 pending cohorts** receive a test. Removing stale notices also refreshed the writer on 20 reconciled positive counts. Across the 30 reconciliations, no funding or decision metrics changed.
+
+**Named records.** After citation pruning, the writer retains each explicit record ID present in the cutoff source map once. The 57 questions naming a delivery went from 53 to 57 with all named deliveries cited. Missing references restored were delivery_2176 in case_314, delivery_2180 in case_325, delivery_2207 in case_364 and delivery_2352 in case_606. The same rule covers named ads. All 46 questions naming an ad now cite the named ads, up from five. Eight gained them through the newly requested creative tests, and 33 gained them through the citation rule alone.
+
+**Rerun.** Compared with the previous scored CSV, 68 rows changed. Thirty were reconciliations, 37 were citation-only changes (four deliveries and 33 ads), and case_127 used Ember after the previous timeouts instead of the former backup chain. All 500 allocation arrays, balances and decision metric arrays were byte-identical to the previous run. The new output replayed byte-identically offline. Its SHA-256 is `80da1c6edcad6cf57f97c69d1e8aa8876b0783611f4a3d5f58e3a65d4a532fa5`.
+
+The default generation took 75.465 seconds. Ember peaked at 37 live starts in a rolling minute. The planner used 10 repairs and one fallback (case_433), the writer 56 repairs and one template (case_516), and the runner zero fallbacks. The two held rows remain case_429 and case_470. There are now 154 rows with comparisons, 131 with creative and 96 with both, with 96 analyzed and 96 proposed comparisons. Contract validation passed on all 500. The numeric export audit found no unmatched numbers or IDs. All 37 samples still matched the worked allocations, balances and 270 metric pairs. The [usage report](../evaluation/usage_report.md) distinguishes fresh network attempts, cached response chains, prior media indexing, sample calibration and scored judge usage.
+
+### Evaluator and reproduction
+
+[Evaluation](../evaluation/evaluate.py) checks the contract, cutoff and sources, active limits, budget, allocations, metric arithmetic and number grounding first. The saved decision spec permits replay from visible records. A separate calculation checks placement metrics without using solver results. Gemini receives each answer individually with its question, brief, linked evidence, assignments, limits and media observations. The judge never receives a worked answer alongside a generated one or any tool for modifying the CSV. The response schema requires an explicit PASS or FLAG and reason for each of evidence, reasoning and decision. Seven preliminary worked rows exposed unreliable free-text status prefixes, so the final calibration used structured status enums on all 37 pairs.
+
+Run the following from the repository root after generation. Preserve the original traces before re-running generation if the original live usage and timings matter. Evaluation reuses a verdict only for the same input hash. `--dry` performs deterministic checks only. `--offline` allows cache-only evaluation. [Reporting](../evaluation/reports.py) verifies every input signature, check result and response count before writing the two Markdown files.
+
+```sh
+python3 code/main.py --samples --output code/.planner/p7/samples.csv --traces code/.planner/p7/samples
+python3 code/evaluation/main.py --samples code/.planner/p7/samples.csv
+python3 code/evaluation/main.py
+python3 code/evaluation/evaluate.py all
+python3 code/evaluation/reports.py
+python3 -m unittest discover -s code
+```
+
+Both sample sets were judged with Gemini 3.5 Flash-Lite. There were 0/37 worked-answer false alarms and 0/37 generated-answer flags. No overall or axis verdict differed. After 323 scored answers, the primary judge reached its daily quota. Gemini 3.1 Flash-Lite handled the remaining requests. The paired sample result does not measure the backup judge or the false-negative rate. Transient transport errors are counted separately from usable responses.
+
+### Findings
+
+**432 PASS and 68 FLAG.** [The evaluation report](../evaluation/evaluation.md#scored-verdicts) lists every flagged ID and one verdict per scored row. Gemini issued 61 flags (20 evidence, 34 reasoning and 61 decision, overlapping). The primary model flagged 25 of 323, the backup 36 of 177. Different case mixes and quota-based switching preclude a direct quality comparison. There were 505 scored transport attempts, including three HTTP 503s and two HTTP 429s, yielding one structured verdict per scored case.
+
+The contract, cutoff, eligibility, cap, balance, recomputed metric, citation and numeric checks passed on every row. During review, a new deterministic check found 13 cases whose opening recommendation explicitly names an unfunded ad. Replaying checks offline against the same inputs added seven flags beyond the judge's 61. This check detects a specific form of contradiction. It cannot establish that every other rationale matches every allocation. Prioritize cases 61, 64, 157, 236, 237, 241, 246, 249, 267, 304, 326, 407 and 452 for a future review of placement approval, tie-breaking and narrative consistency. The evaluated CSV remains unchanged.
+
+Treat flags as review candidates. Case_70 funds ad_92, while the judge applies ad_93's cap. Case_643 correctly holds ad_191 out because the worst case fails and allocates $140 to ad_107. The judge flags the failed alternative despite its explicit rejection. Several other flags confuse historical delivery spend with new rollout commitments. Conversely, the judge passed case_433 even though planner pricing validation fell back, so the signed slot feasibility still warrants review. Case_516 was flagged for missing creative information. No judge response has been used to change an allocation or edit a CSV cell.
+
+**Usage.** The final generation chains used 9,019,977 reported tokens, estimated at $2.295818 at regular list rates. The scored judge used 1,870,539 tokens, estimated at $0.680199. Combined usage was 10,890,516 tokens or 21,781.03 per scored request, $2.976017 total or $0.00595203 per request. Of this total, live generation and judging accounted for 2,166,692 tokens ($0.763462 list equivalent). Calibration and prior indexing are itemized separately. All 40 unit tests passed.

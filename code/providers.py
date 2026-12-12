@@ -73,6 +73,7 @@ class Client:
         self.keys = {} if offline else credentials()
         self.lock = threading.Lock()
         self.next_at = {}
+        self.daily_exhausted = set()
 
     def pace(self, model):
         with self.lock:
@@ -81,13 +82,17 @@ class Client:
             self.next_at[model] = start + (0.43 if model == META else 4.2)
         time.sleep(start - now)
 
-    def complete(self, messages, schema, calls, *, only=None):
+    def complete(self, messages, schema, calls, *, only=None, structured=False):
         if only is not None and only not in self.models:
             raise ValueError("Model outside configured chain")
         for model in self.models if only is None else [only]:
             url, name = MODELS[model]
             body = dict(model=model, messages=messages, temperature=0,
                         response_format={"type": "json_object"})
+            if structured:
+                body["response_format"] = {
+                    "type": "json_schema", "json_schema": {"name": "verdict", "schema": schema}
+                }
             digest = hashlib.sha256(compact([body, schema]).encode()).hexdigest()
             path = self.cache / (digest + ".json")
             info = dict(model=model, cache_key=digest)
@@ -95,12 +100,16 @@ class Client:
                 result = json.loads(path.read_text(encoding="utf-8"))
                 calls.append(dict(**info, cached=True, **result))
                 return result["raw"]
+            if model in self.daily_exhausted:
+                continue
             key = self.keys.get(name)
             if not key:
                 calls.append(dict(**info, error="cache miss without credentials"))
                 continue
             for attempt in range(2):
                 self.pace(model)
+                if model in self.daily_exhausted:
+                    break
                 start = time.monotonic()
                 info["started_at"] = time.time()
                 retry = 0
@@ -120,6 +129,12 @@ class Client:
                     transient = exc.code in (408, 429) or exc.code >= 500
                     delay = exc.headers.get("Retry-After", "") if exc.headers else ""
                     retry = int(delay) if delay.isdigit() else 0
+                    if structured and exc.code == 429:
+                        # Inspect only the quota metric. Never persist the response body.
+                        quota = exc.read(32768).lower().replace(b"_", b"").replace(b" ", b"")
+                        if b"perday" in quota or b"daily" in quota:
+                            self.daily_exhausted.add(model)
+                            reason, transient = "HTTP 429 daily quota", False
                     exc.close()
                 except (OSError, HTTPException, ValueError, KeyError, IndexError, TypeError, AttributeError) as exc:
                     reason, transient = type(exc).__name__, True
