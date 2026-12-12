@@ -71,6 +71,16 @@ def reserve(trace, tool, args):
     return entry
 
 
+def sample_times(start, end):
+    span = end - start
+    times = {start + span * i // 5 for i in range(5)}
+    second = ((start + end + 1000) // 2000) * 1000
+    if start <= second < end and second not in times:
+        times.remove(min(times, key=lambda t: (abs(t - second), t)))
+        times.add(second)
+    return sorted(times)
+
+
 def inspect_media(client, trace, q, item):
     validate(q, item)
     event = reserve(trace, "inspect_media", asdict(q))
@@ -91,17 +101,16 @@ def inspect_media(client, trace, q, item):
     if q.start_ms is None:
         parts.append(part(data))
     else:
-        span = q.end_ms - q.start_ms
-        times = sorted({q.start_ms + span * i // 5 for i in range(5)})
+        times = sample_times(q.start_ms, q.end_ms)
         event["frames_ms"] = times
         for ms in times:
             try:
-                jpeg = frame(path, ms)
+                png = frame(path, ms)
             except subprocess.SubprocessError as exc:
                 raise ValueError("Cannot decode video") from exc
-            if not jpeg:
+            if not png:
                 raise ValueError("Empty frame")
-            parts.extend([{"type": "text", "text": f"{ms} ms"}, part(jpeg)])
+            parts.extend([{"type": "text", "text": f"{ms} ms"}, part(png)])
     calls = []
     raw = client.complete([{"role": "user", "content": parts}], {"answer": "string"}, calls, only=META)
     trace["calls"].extend(dict(c, stage="inspection") for c in calls)

@@ -38,6 +38,25 @@ class Constraint:
 
 
 @dataclass(frozen=True)
+class QuotedValue:
+    value: str
+    quote: str
+
+
+@dataclass(frozen=True)
+class SlotQuote:
+    source_id: str
+    name: str
+    quote: str
+    total_usd: QuotedValue
+    required_per_arm: QuotedValue
+    available_per_arm: QuotedValue
+    daily_per_arm: QuotedValue
+    start: QuotedValue
+    reporting_days: QuotedValue
+
+
+@dataclass(frozen=True)
 class Slot:
     source_id: str
     quote: str
@@ -49,6 +68,7 @@ class Slot:
     start: str
     reporting_days: int
     deadline: str
+    evidence: SlotQuote
 
 
 @dataclass(frozen=True)
@@ -324,9 +344,9 @@ class DecisionSpec:
                     ):
                         raise ValueError("Invalid forecast counts, placement or price")
         if self.slots:
-            from slots import signed_slots
+            from planner import compile_slots
 
-            if self.test or self.slots != signed_slots(e, self.limit_ids):
+            if self.test or self.slots != compile_slots([x.evidence for x in self.slots], e, self.limit_ids):
                 raise ValueError("Signed inventory does not match current terms")
         if self.test:
             t = self.test

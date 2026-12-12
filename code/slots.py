@@ -1,50 +1,6 @@
-"""Parse complete, mutually exclusive fixed-total inventory quotes from active notes."""
+"""Evaluate planner-supplied fixed-total alternatives against inventory and timing."""
 
-import re
-from datetime import date, datetime, timedelta
-
-from spec import Slot, cents
-
-
-def signed_slots(e, limit_ids):
-    slots = []
-    for key in limit_ids:
-        note = e.limits[key]["reason"] or ""
-        prices = list(re.finditer(r"\b([\w-]+) costs \$(\d+(?:\.\d{1,2})?) total\b", note, re.IGNORECASE))
-        if not prices or "mutually exclusive" not in note.lower():
-            continue
-        calendar = re.search(
-            r"Start (\w+ \d+) and allow (\w+)(?: more)? days after delivery", note, re.IGNORECASE
-        )
-        if not calendar:
-            raise ValueError("Missing delivery calendar for signed slots")
-        year = e.request["as_of"][:4]
-        start = datetime.strptime(year + " " + calendar[1], "%Y %B %d").date()
-        words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
-        lag = words.index(calendar[2].lower()) if calendar[2].isalpha() else int(calendar[2])
-        for price in prices:
-            end = note.find(".", price.end())
-            quote = note[price.start() : end if end >= 0 else None]
-            minimum = re.search(r"needs (\d+)(?: assigned users)? per arm", quote, re.IGNORECASE)
-            capacity = re.search(r"has (\d+) [^,.]*?per arm in total", quote, re.IGNORECASE)
-            rate = re.search(r"delivers? (\d+) per arm per day", quote, re.IGNORECASE)
-            if not (minimum and capacity and rate and int(rate[1]) and int(minimum[1])):
-                raise ValueError("Incomplete signed inventory")
-            slots.append(
-                Slot(
-                    key,
-                    quote,
-                    price[1],
-                    cents(price[2]),
-                    int(minimum[1]),
-                    int(capacity[1]),
-                    int(rate[1]),
-                    start.isoformat(),
-                    lag,
-                    e.request["decision_deadline"],
-                )
-            )
-    return slots or None
+from datetime import date, timedelta
 
 
 def compare(slots, balance):

@@ -5,14 +5,17 @@ from time import monotonic
 from evidence import Catalog, requests
 from providers import Client, META, GEMINI, WORK, save
 
-# First member of every exploration family, plus three additional contrasts.
-PILOT = (49,43,46,38,37,62,41,55,61,85,100,65,68,82,71,59,91,50,36,54,
-         293,52,76,75,275,640,642,164,145,442)
-
 
 def batches():
+    """Round-robin by exploration family, without hand-picked contrast cases."""
+    from itertools import zip_longest
+    from evaluation.run_report import families
+    from evidence import ROOT
+
     by_id = {r["case_id"]: r for r in requests()}
-    return requests(True), [by_id[f"case_{i}"] for i in PILOT]
+    groups = families(ROOT / "code/docs/exploration.md", by_id.keys())
+    selected = [by_id[key] for row in zip_longest(*groups.values()) for key in row if key is not None]
+    return requests(True), selected[:30]
 
 
 def resolve(model, output, offline=False):

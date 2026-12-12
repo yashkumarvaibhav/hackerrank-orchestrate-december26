@@ -85,12 +85,15 @@ def compare(before, prior):
         if changes:
             stats["approval_changes"] += 1
         if spec.slots:
-            changes.append("Signed test inventory recalculated")
-        if (
-            "allocations" in fields
-            or changes
-            or key in {"case_93", "case_409", "case_452", "case_638", "case_639"}
-        ):
+            changes.append("Signed test unchanged" if not fields else "Signed test recalculated")
+        previous_creative = json.loads(old[key]["creative_recommendations_json"])
+        creative = row["creative_recommendations"]
+        if bool(previous_creative) != bool(creative):
+            stats["creative_added" if creative else "creative_lost"] += 1
+            changes.append(
+                "Added creative — " + clean(creative[0]["element"]) if creative else "Removed creative"
+            )
+        if "allocations" in fields or changes:
             decisions.append(
                 f"| {key} | {brief(old[key])} | {brief(new[key])} | {new[key]['unallocated_budget_usd']} | "
                 f"{', '.join(changes) or 'Unchanged'} | {'<br>'.join(evidence)} |"
@@ -122,18 +125,18 @@ def compare(before, prior):
         ),
         encoding="utf-8",
     )
-    (docs / "inspection-diff.md").write_text(
+    (docs / "native-frame-diff.md").write_text(
         "\n".join(
             [
-                "# Inspection and pricing comparison",
+                "# Native frame and creative coverage comparison",
                 "",
                 f"Prior CSV `{hashlib.sha256(before.read_bytes()).hexdigest()}` · final CSV `{hashlib.sha256(export.read_bytes()).hexdigest()}`.",
                 "",
-                f"{len(batch)} cases. {stats['changed_rows']} changed rows, {stats['allocations']} allocation changes, {stats['unallocated_budget_usd']} balance changes and {stats['decision_metrics']} changed metric arrays. {stats['approval_changes']} cases changed a creative clearance. [Full inspection ledger](creative-audit.md#visual-tool-calls).",
+                f"{len(batch)} cases. {stats['changed_rows']} changed rows, {stats['allocations']} allocation changes, {stats['unallocated_budget_usd']} balance changes and {stats['decision_metrics']} changed metric arrays. {stats['approval_changes']} cases changed a creative clearance. {stats['creative_added']} rows gained a creative recommendation and {stats['creative_lost']} lost one. [Full inspection ledger](creative-audit.md#visual-tool-calls).",
                 "",
-                "## Changed allocations, clearances, signed tests and requested cases",
+                "## Changed allocations, clearances, creative coverage and signed tests",
                 "",
-                "Amounts in USD. The two signed tests use active limit records. The visual answers are quoted from the tool traces.",
+                "Amounts in USD. Signed tests use active limit records. The visual answers are quoted from the tool traces.",
                 "",
                 "| Case | Before | After | Held after | Review or test | Evidence |",
                 "|---|---|---|---:|---|---|",

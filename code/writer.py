@@ -6,6 +6,7 @@ from decimal import Decimal
 from fractions import Fraction
 from functools import lru_cache
 
+from intent import asks_to_keep
 from media_index import BUNDLED
 from planner import check
 from providers import compact, save
@@ -213,6 +214,7 @@ def packet(e, spec, result):
         if spec.reviews
         else [],
         "_condition": condition,
+        "_keep_cue": bool(spec.reviews and asks_to_keep(req["question"])),
         "_proposal": spec.proposal_quote,
         "request": req,
         "allocations": result["allocations"],
@@ -666,6 +668,16 @@ def render(draft, facts):
                 "State the deadline separately. Use plain language, no raw field names.",
             )
     creative = creative_items(draft, facts)
+    if facts.get("_keep_cue"):
+        if creative and creative[0]["element"].strip().lower() in {"ad copy", "copy", "caption", "headline"}:
+            # Preserve the specific approved wording when the writer used a generic field label.
+            if creative[0]["source_id"] in facts["ads"]:
+                creative[0]["element"] = creative[0]["reference"]
+        funded = {a["ad_variant_id"] for a in facts["allocations"]}
+        check(creative and (not funded or creative[0]["ad_variant_id"] in funded),
+              "Supply one creative entry for the funded ad (or the relevant candidate if held). "
+              "Name the exact approved visual or wording to keep visible in element, say what to preserve "
+              "in proposed_change and cite its exact media, copy or served clip reference.")
     condition = facts.get("_condition")
     if condition:
         ad, required = condition
@@ -752,6 +764,11 @@ def template(facts):
         "proposed": [],
         "analyzed": [],
     }
+    if facts.get("_keep_cue"):
+        ad = facts["allocations"][0]["ad_variant_id"] if funded else next(iter(facts["ads"]))
+        draft["creative"] = [{"ad_variant_id": ad, "source_id": ad, "element": facts["ads"][ad]["copy"],
+                              "reference": facts["ads"][ad]["copy"],
+                              "proposed_change": "Keep the approved caption visible with the cleared artwork."}]
     condition = facts.get("_condition")
     if condition and condition[1]:
         ad = condition[0]

@@ -1,6 +1,6 @@
 # Decision log · 12 December 2026
 
-See [On-demand inspection and signed slots](#on-demand-inspection-and-signed-slots) for the current run and the [verdicts](../evaluation/evaluation.md) and [usage report](../evaluation/usage_report.md) for the full results. Earlier sections record previous iterations. Run `python3 code/main.py` for all scored cases, add `--samples` or `--pilot` with a separate output and trace directory for development, or use `--baseline` for deterministic decisions only.
+See [Native frames and quoted inventory](#native-frames-and-quoted-inventory) for the current run and the [verdicts](../evaluation/evaluation.md) and [usage report](../evaluation/usage_report.md) for the full results. Earlier sections record previous iterations. Run `python3 code/main.py` for all scored cases, add `--samples` or `--pilot` with a separate output and trace directory for development, or use `--baseline` for deterministic decisions only.
 
 ## Foundation today
 
@@ -470,3 +470,47 @@ python3 code/evaluation/inspection_report.py code/.planner/p9/before.csv code/.p
 ```
 
 **Evaluation and cost.** All 51 offline tests passed. Both sample sets received 37 PASS. Scored verdicts remained at 443 PASS and 57 FLAG, with ten cases moving each way. The judge flagged 456 and 639 even though its reasons agree with withholding spend. Those flags remain in the [report](../evaluation/evaluation.md). The [seven-stage accounting](../evaluation/usage_report.md) counts 14,723,748 generation and judge tokens ($4.049208 list equivalent), including 921,884 inspection tokens ($0.277232). With the prior index counted once the total is 14,956,193 tokens ($4.107529). The final generator ran from cache after live acquisition. Its zero live attempts exclude the earlier work of populating the cache. Judge reuse requires an exact input signature. Costs are estimates, not invoices.
+
+## Native frames and quoted inventory
+
+### 13 December 2026
+
+**Result.** The [diff against 4d5bfa7](native-frame-diff.md) shows 68 changed rows and 432 identical rows. Only two allocations changed. They release $285 from the prior holds. All 500 decision metric arrays are unchanged.
+
+| Case | Previous → current | Basis |
+|---|---|---|
+| 132 | Hold $125 → ad_09 $125 | The still shows two detailed watches with a screen and sensor occupying much of the frame. The alternative shows headphones. The placement identifies the Apple Watch product shot and sets no crop percentage. The inspector's description of the framing remains in the trace. |
+| 456 | Hold $160 → ad_194 $160 | The played 9,147–10,789 ms window shows a Quick Share popup on the device and the large caption above it. The uncertainty concerns smaller text. The other cut ends before the cue. |
+| 138 | Unchanged at ad_21 $58 and ad_23 $77, hold $46 | The review now marks the illustrated cut as failing the Greater London booth clearance. That restriction is local to the London placement. The West Midlands allocation remains eligible. |
+
+**Visual evidence.** The old frame helper fit each frame to 512 pixels and encoded JPEG. The Fold8 source is 360×450, so this enlarged the frame. The [decoder](../media_index.py) now exports lossless PNG at the source dimensions. [Sampling](../inspection.py) keeps up to five times in the half-open window, including the whole second nearest the midpoint when inside it. The Fold8 trace records 9,147, 9,475, 9,803, 10,000 and 10,460 ms. Full resolution preserves the source detail but cannot resolve text that was already blurred in the original. The [ledger](creative-audit.md#visual-tool-calls) includes all 193 inspections, 87 of them video windows. The two-call cap is unchanged.
+
+**Creative coverage.** Placement selection checks for a clear mismatch and respects explicitly stated framing and playback restrictions. The writer requires a grounded creative entry for requests to retain a visible cue and checks the target against funded ads. Generic copy labels use the actual cited wording. All nine missing recommendations returned. Four additional cases gained one and none lost one.
+
+| Case | Ad | Cue |
+|---|---|---|
+| 132 | ad_09 | Apple Watch screen and sensor |
+| 171 | ad_68 | Weekend retailer availability for the multipack |
+| 257 | ad_63 | Introducing Battle Royale artwork |
+| 267 | ad_47 | Infrastructure team cost and capacity sizing message |
+| 536 | ad_204 | Purple Payment Links title card |
+| 572 | ad_131 | Sandbox walkthrough from draft to published |
+| 595 | ad_71 | Panchvati, Nashik wording and parlour storefront |
+| 610 | ad_123 | Blue open-ear earbuds and product wording |
+| 625 | ad_76 | Renault Kangoo E-Tech Electric trim lettering |
+
+**Inventory.** For priced tests with multiple monetary values in an active note, the [planner](../planner.py) extracts alternatives as typed records. Each contains the signed source ID, option name and excerpt, and separate quotations for total price, minimum, roster, daily rate, start and reporting lag. Validation checks current-source membership, containment within the option or shared note, numeric and date agreement, distinct names and positive delivery rates. The deadline comes from the request. Quotations establish provenance. The model still interprets which quantity represents each commercial term. Ordinary per-arm plus setup pricing retains the existing path. [Slot comparison](../slots.py) performs only calendar, inventory, budget and ranking arithmetic.
+
+All columns for 433 and 459 match the previous export byte for byte, including the proposed tests. The planner traces include the typed inventory and raw planner responses. Both still fund ad_24 for $110 and hold $30. Accelerated qualifies in 433. In 459 it has 13 eligible users against a minimum of 16 per arm, and Standard misses the deadline.
+
+**Reproduction.** The development pilot now takes a round-robin sample from the existing exploration families. It still selects 30 distinct requests. Historical pilot comparisons used the earlier cohort. The diff generator selects rows by changes, creative coverage and signed inventory. After the standard generation and evaluation commands above, run this command to rebuild the local comparison.
+
+```sh
+python3 code/evaluation/inspection_report.py code/.planner/p10/before.csv code/.planner/p10/before
+```
+
+**Validation.** The 37 generated samples matched all allocations, balances and 270 metric pairs. Both worked and generated samples received 37 PASS. All 500 scored rows passed deterministic validation. No planner, writer or runner fallback occurred. The contradiction check found zero violations. All 57 named-delivery and 46 named-ad requests retained their references. Ten settled zeros received a creative edit and test. None of the ten pending cohorts received a test. All 54 automated tests passed, including native frame dimensions, reworded inventory and tampered quotes.
+
+The final scored CSV replayed byte for byte offline, SHA-256 `9ee768b4bbe0694b48b1089e387a13385715ec797cae468490715b8d4357d83b`. The final samples also replayed identically. An earlier development pass differed in the narrative fields of one sample as the model cache was populated. Reproduction depends on the saved cache.
+
+The [judge](../evaluation/evaluation.md) returned 441 PASS and 59 FLAG, previously 443 and 57. Six flags cleared and eight were added. Cases 132, 456, 433 and 459 passed. Case 257 still has a flag about historical delivery spend, though the requested creative entry is present and the new allocation is within the request budget. No judge verdict changes the CSV. The [usage report](../evaluation/usage_report.md) counts 14,807,144 generation and judging tokens at $4.068313 list equivalent, including 952,590 inspection tokens. Prior indexing is separate.

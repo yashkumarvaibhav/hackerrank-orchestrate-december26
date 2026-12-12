@@ -56,16 +56,17 @@ def ranges(path, bounds):
 
 
 def part(data, video=False):
-    kind, mime = ("video_url", "video/mp4") if video else ("image_url", "image/jpeg")
+    png = data.startswith(b"\x89PNG\r\n\x1a\n")
+    kind, mime = ("video_url", "video/mp4") if video else ("image_url", "image/png" if png else "image/jpeg")
     url = "data:" + mime + ";base64," + base64.b64encode(data).decode("ascii")
     return {"type": kind, kind: {"url": url}}
 
 
 def frame(path, ms):
+    """Decode one frame as a lossless PNG at its original dimensions."""
     return subprocess.check_output(["ffmpeg", "-v", "error", "-threads", "1",
         "-ss", f"{ms/1000:.3f}", "-i", str(path), "-frames:v", "1",
-        "-vf", "scale=512:512:force_original_aspect_ratio=decrease",
-        "-threads", "1", "-f", "image2pipe", "-vcodec", "mjpeg", "-"])
+        "-threads", "1", "-f", "image2pipe", "-vcodec", "png", "-"])
 
 
 def content(path, windows, frames):
@@ -81,9 +82,9 @@ All intervals [start,end) use milliseconds from the original video start. Interv
     else:
         for a, b in windows:
             for ms in sorted({a, (a+b)//2}):
-                jpg = frame(path, ms)
-                if jpg:
-                    parts.extend([{"type": "text", "text": f"Original timestamp {ms} ms"}, part(jpg)])
+                png = frame(path, ms)
+                if png:
+                    parts.extend([{"type": "text", "text": f"Original timestamp {ms} ms"}, part(png)])
     return parts
 
 

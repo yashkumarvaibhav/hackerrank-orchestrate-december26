@@ -21,7 +21,7 @@ def classify(e, client, trace):
     return ask(client, trace, Intent, TASK, sources, lambda x: validate_intent(e, x))
 
 
-def ask(client, trace, kind, prompt, data, validate):
+def ask(client, trace, kind, prompt, data, validate, *, stage="intent"):
     shape = schema(kind)
     start = [
         {"role": "system", "content": prompt + compact(shape)},
@@ -32,7 +32,8 @@ def ask(client, trace, kind, prompt, data, validate):
         for attempt in range(2):
             calls = []
             raw = client.complete(turns, shape, calls, only=model)
-            stage = "creative review" if kind in (Reviews, inspection.Requests) else "intent"
+            if kind in (Reviews, inspection.Requests):
+                stage = "creative review"
             trace["calls"].extend(dict(c, stage=stage) for c in calls)
             if not raw:
                 break
@@ -87,6 +88,16 @@ def validate_reviews(reviews, fields):
             raise ValueError(f"Copy a literal substring from the named field for {x.ad_id}")
 
 
+def asks_to_keep(question):
+    return bool(
+        re.search(
+            r"\b(?:keep (?:\w+ ){0,4}visible|(?:exact|approved|specific) cue|what (?:visual )?element|what (?:should|must) be (?:displayed|visible|shown)|what (?:should|must) (?:we )?(?:retain|preserve))\b",
+            question,
+            re.IGNORECASE,
+        )
+    )
+
+
 def review(e, client, trace, requirement):
     fields = creative_fields(e)
     data = {
@@ -130,7 +141,19 @@ def review(e, client, trace, requirement):
     def verify(result):
         validate_reviews(result, fields)
 
-    result = ask(client, trace, Reviews, CREATIVE, data, verify)
+    policy = """When a placement identifies which supplied creative to use, compare the
+candidates as a set. Fail only on a clear mismatch. A descriptive framing word in a
+product identifier does not impose an unstated crop, zoom or frame-coverage threshold.
+A prominent detailed product shot can satisfy a close-up without edge cropping.
+Honor explicit production and played-window constraints. An observed label counts even
+if surrounding small text is unclear. Distinguish uncertainty about the label itself
+from uncertainty about other details. Do not require every word to be readable. """
+    prompt = CREATIVE
+    if (requirement.source_id == e.request["case_id"] and asks_to_keep(e.request["question"])) or any(
+        x.start_ms is not None for x in inspection.observations(trace) or []
+    ):
+        prompt = policy + CREATIVE
+    result = ask(client, trace, Reviews, prompt, data, verify)
     if all(x.decision == "fail" for x in result.ads):
         # A complete veto blocks the entire rollout. Recheck the scope of each requirement.
         audit = """Independently check a possible full hold. Judge each upcoming ad as a
@@ -144,7 +167,7 @@ relative scale, subject detail, pose and visible objects across the served inter
 An inspector's subjective classification is not binding. Do not add requirements from
 inspection questions. Reject all if none qualifies. Explain which part of the package
 does or does not meet the actual requirement. """
-        result = ask(client, trace, Reviews, audit + CREATIVE, data, verify)
+        result = ask(client, trace, Reviews, audit + prompt, data, verify)
     return result
 
 

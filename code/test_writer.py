@@ -82,6 +82,17 @@ class WriterTests(unittest.TestCase):
         self.assertEqual((combined["numerator"], combined["denominator"]), (4, 55))
         self.assertEqual(combined["secondary_pct"], 7.27)
 
+    def test_keep_visible_requires_a_creative_entry(self):
+        from intent import asks_to_keep
+
+        self.assertTrue(asks_to_keep("What exactly should we keep visible?"))
+        self.assertTrue(asks_to_keep("Which exact cue belongs in the artwork?"))
+        self.assertTrue(asks_to_keep("Keep the approved cue unchanged."))
+        self.assertFalse(asks_to_keep("How much can we commit today?"))
+        facts = dict(self.facts("case_34"), _keep_cue=True)
+        with self.assertRaisesRegex(ValueError, "Supply one creative entry"):
+            render(draft(), facts)
+
     def test_only_verified_creative_sources(self):
         f = self.facts("case_34")
         x = {
