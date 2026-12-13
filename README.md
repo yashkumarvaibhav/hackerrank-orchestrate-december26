@@ -1,3 +1,15 @@
+# Campaign allocation agent: HackerRank Orchestrate, December 2026
+
+**Solo solution by Yash Kumar Vaibhav.** For each of 500 marketing requests across 30 campaigns, an LLM agent retrieves the client's brief and the records available at the decision date, inspects ad copy, images and video frames when they could change the decision, and recommends which ads to fund, where, and how much. Models interpret the request and the creative; code checks every quoted value and computes the allocation in exact arithmetic within the budget, spend caps and the client's secondary-metric limit. An evaluator runs deterministic checks and a model review on all 500 plans.
+
+- Design and run instructions: [`code/README.md`](code/README.md) · decision log: [`code/docs/decisions.md`](code/docs/decisions.md) · verdicts: [`code/evaluation/evaluation.md`](code/evaluation/evaluation.md)
+- Reproduce the submitted `output.csv` offline, with no API keys: `cd code && python3 main.py --offline` (Python 3.10+, FFmpeg 6.1.1 on PATH).
+- Tag [`submission`](https://github.com/yashkumarvaibhav/hackerrank-orchestrate-december26/tree/submission) is the frozen entry. One later commit adds the recorded model responses (`code/replay/`) and the submitted `output.csv`, which stayed out of git during the event.
+
+HackerRank's original challenge README follows unchanged.
+
+---
+
 # HackerRank Orchestrate - December 2026
 
 ## Are the Campaigns Working?
