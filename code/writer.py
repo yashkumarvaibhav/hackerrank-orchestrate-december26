@@ -216,6 +216,11 @@ def packet(e, spec, result):
         calculations.append({"settled_zero": condition[0], "required": "Propose a creative test for this ad"})
     replaced = {did for did in ds if final_outcome(e, did)}
     return {
+        "_openings": {
+            ad: [obs["segments"][0]["on_screen"] for path in e.ads[ad]["media_paths"]
+                 if (obs := media()["assets"][media()["paths"][path]]["observation"])["segments"]]
+            for ad in ads
+        },
         "_approved_labels": [
             x.quote
             for x in spec.reviews.ads
@@ -329,6 +334,30 @@ def reconciled(arm):
     )
 
 
+def visual_addition(line):
+    return bool(re.search(
+        r"\b(?:isolat(?:e|ed|ing)|add|introduce|insert|include)\b"
+        r"(?!(?:[^.!?]{0,45})\b(?:wording|copy|headline|line|sentence|prompt)\b)"
+        r"[^.!?]{0,75}\b(?:shot|visual|image|close-up|frame|scene|footage|photo|picture)\b", line, re.I))
+
+
+def matched_clicks(facts):
+    """Pair a named peer extract only with visible client reports of the same event."""
+    question = facts["request"]["question"]
+    if not re.search(r"engagement target", question, re.I):
+        return []
+    named = set(ID.findall(question))
+    groups = {"peer": [], "campaign": []}
+    for did, delivery in facts["deliveries"].items():
+        origin = facts["ads"][delivery["ad"]]["origin"]
+        if origin == "peer" and did not in named:
+            continue
+        for report in delivery["outcomes"]:
+            if report["event"] == "outbound_click" and report["count"] is not None:
+                groups[origin].append((did, report))
+    return groups["peer"] + groups["campaign"] if all(groups.values()) else []
+
+
 def messages(facts):
     instructions = INSTRUCTIONS
     if any("slot_options" in x for x in facts["calculations"]):
@@ -347,7 +376,8 @@ Name the target ad ID in the arms. This proposal does not receive rollout money.
 The roster reconciliation verifies disjoint preassigned batches with distinct subjects.
 Pool counts and spend for that arm. Report both arm values and explain the roster basis.
 Different delivery rates alone do not invalidate this experiment. Explain the pooled
-cohort decision, separate generalization limits, and agree with the funded allocation."""
+cohort decision and generalization limits. Open with a direct recommendation naming the
+funded ad and amount. Never review or endorse someone else's allocation."""
     # Do not pass conflicting archive summaries for assets inspected in this request.
     visible = {k: v for k, v in facts.items() if not k.startswith("_")}
     visible["ads"] = {}
@@ -355,6 +385,15 @@ cohort decision, separate generalization limits, and agree with the funded alloc
         media_rows = [({} if any(k.startswith(f"asset{i}.inspection") for k in record) else item)
                       for i, item in enumerate(record["media"], 1)]
         visible["ads"][ad] = dict(record, media=media_rows)
+    if visual_addition(facts["request"]["question"]):
+        visible["indexed_openings"] = facts["_openings"]
+        instructions += """
+Compare the proposed visual to each control's indexed opening. If the subject
+already opens alone, explicitly acknowledge that in the rationale. Test the
+existing solo opening against a grouped presentation of the featured products.
+Change only the grouping. Keep people, action, setting, framing and duration
+identical. Never propose adding an existing shot. Describe
+the contrast without inventing timestamps. Cite the opening in details."""
     return [
         {"role": "system", "content": instructions},
         {"role": "user", "content": compact(visible)},
@@ -387,7 +426,7 @@ class NumericAudit:
 
     def __init__(self, facts):
         self.inspection_quotes = {
-            f"Visual inspection ({field}): «{value}»"
+            f"Visual inspection ({field}{', sampled frames only' if '[' in field else ''}): «{value}»"
             for ad in facts["ads"].values() for field, value in ad.items() if ".inspection" in field
         }
         self.inspection_quotes.update(copy_anchor(ad, item) for ad, item in facts["ads"].items())
@@ -734,6 +773,8 @@ def evidence(facts, draft, creative):
         ad = proposal.get("base_ad")
         if ad and ad in facts["ads"] and facts["ads"][ad]["copy"]:
             anchor = copy_anchor(ad, facts["ads"][ad])
+            if visual_addition(facts["request"]["question"]) and facts["_openings"].get(ad):
+                anchor += " Indexed opening: " + facts["_openings"][ad][0]
             details[ad] = (details.get(ad, "") + " " + anchor).strip()
     if draft["analyzed"]:
         for trial in facts["trials"].values():
@@ -797,7 +838,15 @@ def render(draft, facts):
                 f"Give each slot its own sentence with its exact result date. {name} settles on {day}. "
                 "State the deadline separately. Use plain language, no raw field names.",
             )
+    check(not re.match(r"(?i)\s*(?:I|we) agree\b", draft["rationale"]),
+          "State the recommendation directly, without reviewing the allocation.")
     creative = creative_items(draft, facts)
+    changes = [item["proposed_change"] for item in creative]
+    changes.extend(change for item in draft["proposed"] for change in item.get("varied", []))
+    if any(visual_addition(change) for change in changes):
+        openings = {k: v for k, v in facts["_openings"].items() if v}
+        raise ValueError("Do not assume a visual is missing. Change an existing feature instead. "
+                         "Indexed openings " + compact(openings))
     if facts.get("_keep_cue"):
         if creative and creative[0]["element"].strip().lower() in {"ad copy", "copy", "caption", "headline"}:
             # Preserve the specific approved wording when the writer used a generic field label.
@@ -823,6 +872,19 @@ def render(draft, facts):
         "evidence_refs": evidence(facts, draft, creative),
         "rationale": draft["rationale"],
     }
+    matched = matched_clicks(facts)
+    if matched:
+        citations = {ref["source_id"]: ref for ref in result["evidence_refs"]}
+        counts = []
+        for did, report in matched:
+            source = report["report_id"]
+            counts.append(f"{report['count']} for {did} ({source})")
+            citations[source] = dict(source_id=source, detail=f"{did} recorded {report['count']} outbound clicks.")
+        result["evidence_refs"] = list(citations.values())
+        conclusion = re.sub(r"^No[.,]\s+", "", result["rationale"], flags=re.I)
+        result["rationale"] = ("Reported outbound clicks were " + " and ".join(counts)
+                               + ". The counts alone cannot establish a common target. "
+                               + conclusion)
     # Render source field names as readable labels without modifying IDs or literal references.
     labels = {
         "cost_per_outcome",

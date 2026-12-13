@@ -7,7 +7,7 @@ from pathlib import Path
 
 from evaluate import AXES, DATA, DEST, ROOT, TRACES, WORK, prepare
 from evidence import Catalog, read_csv, requests
-from providers import GEMINI, META, compact
+from providers import GEMINI, META, REPLAY, compact
 from run_report import usage
 from spec import current_limits
 from writer import media
@@ -185,8 +185,8 @@ def cost(model, u):
     return (inp * u["prompt_tokens"] + out * u["completion_tokens"]) / 1_000_000
 
 
-def usage_report(gold, samples, scored):
-    generation = ["intent", "creative review", "inspection", "planner", "writer"]
+def usage_report(gold, samples, scored, traces=TRACES):
+    generation = ["intent", "intent scope", "creative review", "inspection", "planner", "writer"]
     stats = defaultdict(Counter)
     live = defaultdict(Counter)
 
@@ -204,7 +204,7 @@ def usage_report(gold, samples, scored):
 
     for key, t in scored.items():
         for stage in ["planner", "writer"]:
-            for call in json.loads((TRACES / stage / (key + ".json")).read_text())["calls"]:
+            for call in json.loads((traces / stage / (key + ".json")).read_text())["calls"]:
                 add(call.get("stage", stage), [call])
         add("judge", verdict_calls(t))
     for name, group in [("worked calibration", gold), ("generated calibration", samples)]:
@@ -212,10 +212,13 @@ def usage_report(gold, samples, scored):
             add(name, verdict_calls(t))
     for x in media()["assets"].values():
         add("media", [dict(c, model=x["model"]) for c in x["calls"]])
+    review_note = ("Judge usage is separate and included in the combined total."
+                   if any(s == "judge" for s, _ in stats)
+                   else "Only deterministic checks ran. No judge calls are included.")
     lines = [
         "# Model usage and cost",
         "",
-        f"The final 500-request CSV has SHA-256 `{sha256((ROOT / 'output.csv').read_bytes()).hexdigest()}`. The generation total covers the intent (including proposal routing), creative review (including question selection), inspection, planner and writer response chains that produced it, including repairs and locally reused responses. Final evaluation verifies each frozen answer against an exact judge input signature. Cached judgments can predate the final export. It is shown separately and in the end-to-end total. All per-request averages use 500 requests.",
+        f"The final 500-request CSV has SHA-256 `{sha256((ROOT / 'output.csv').read_bytes()).hexdigest()}`. The generation total covers the intent (including proposal routing), creative review (including question selection), inspection, planner and writer response chains that produced it, including repairs and locally reused responses. {review_note} All per-request averages use 500 requests.",
         "",
         "## Scored workload",
         "",
@@ -259,9 +262,9 @@ def usage_report(gold, samples, scored):
         "",
         "## Indexing and sample calibration",
         "",
-        "The media row above accounts for prior indexing once, separately from on-demand inspection. The generation total excludes prior indexing. The packaged index records one historical error and 84 responses. The final sample calibration calls below are excluded from the 500-request totals, as are earlier development pilots, superseded drafts, sample generation and offline verification.",
+        "The media row above accounts for prior indexing once, separately from on-demand inspection. The generation total excludes prior indexing. The packaged index records one historical error and 84 responses. Sample calibration calls are excluded from the 500-request totals, as are earlier development pilots, superseded drafts, sample generation and offline verification.",
         "",
-        *lines[8:10],
+        *(lines[8:10] if gold or samples else []),
     ]
     for s, m in sorted(stats):
         if s not in generation + ["judge", "media"]:
@@ -279,7 +282,41 @@ def usage_report(gold, samples, scored):
     return "\n".join(lines) + "\n"
 
 
+def deterministic_reports(traces):
+    """Publish only checks computed from this export, without carrying forward judge answers."""
+    path = ROOT / "output.csv"
+    rows = {row["case_id"]: row for row in read_csv(path)}
+    lines = [
+        "# Scored deterministic evaluation", "",
+        f"CSV SHA-256 `{sha256(path.read_bytes()).hexdigest()}`.", "",
+        "Judge pending. PASS means the automated checks passed. These checks cover visible sources, "
+        "tool provenance, selected metrics, proposal structure and timing, approval decisions and budget replay. "
+        "They cannot establish the accuracy of visual interpretations or every claim in the rationale.", "",
+        "| Case | Verdict | Cited records | Funded placements | Balance USD | Reason |",
+        "|---|---|---:|---:|---:|---|",
+    ]
+    scored = {}
+    catalog = Catalog()
+    batch = {r["case_id"]: r for r in requests()}
+    for key, checks, _ in prepare("scored", path, traces):
+        scored[key] = {"calls": []}
+        errors = [f"{axis} {issue}" for axis, issues in checks.items() for issue in issues]
+        row = rows[key]
+        reason = clean(", ".join(errors)) if errors else clean(
+            "Verified " + booking_note(catalog.packet(batch[key]), row)
+        )
+        lines.append(f"| {key} | {'FLAG' if errors else 'PASS'} | {len(json.loads(row['evidence_refs_json']))} "
+                     f"| {len(json.loads(row['allocations_json']))} | {row['unallocated_budget_usd']} | {reason} |")
+    (HERE / "evaluation.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (HERE / "usage_report.md").write_text(usage_report({}, {}, scored, traces), encoding="utf-8")
+
+
 if __name__ == "__main__":
+    import sys
+
+    if sys.argv[1:] == ["--deterministic"]:
+        deterministic_reports(REPLAY / "traces")
+        sys.exit()
     groups = [load(mode) for mode in ("gold", "samples", "scored")]
     (HERE / "evaluation.md").write_text(results_report(*groups), encoding="utf-8")
     (HERE / "usage_report.md").write_text(usage_report(*groups), encoding="utf-8")

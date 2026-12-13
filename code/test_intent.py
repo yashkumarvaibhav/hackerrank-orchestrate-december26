@@ -138,6 +138,18 @@ class IntentTests(unittest.TestCase):
             self.assertEqual(classify(self.e, Client([META], offline=True), trace), valid)
         self.assertEqual(trace["repair_retries"], 1)
 
+    def test_typed_scope_requires_the_original_source_and_quote(self):
+        for kind in ("creative", "operational"):
+            trace = {"calls": [], "validation_errors": [], "repair_retries": 0}
+            scope = dict(kind=kind, **asdict(self.intent.requirement))
+            for invalid in [dict(scope, quote="wrong"), dict(scope, source_id="wrong"),
+                            dict(scope, kind="other")]:
+                replies = [json.dumps(x) for x in (asdict(self.intent), invalid, scope)]
+                with patch.object(Client, "complete", side_effect=replies):
+                    result = classify(self.e, Client([META], offline=True), trace)
+                self.assertEqual(result.requirement, self.intent.requirement if kind == "creative" else None)
+            self.assertEqual(trace["repair_retries"], 3)
+
     def test_no_verified_intent_holds(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

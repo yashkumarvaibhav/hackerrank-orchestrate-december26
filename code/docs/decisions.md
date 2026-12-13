@@ -1,6 +1,6 @@
 # Decision log · 13 December 2026
 
-See [Grounded recommendations](#grounded-recommendations) for the final package, [README](../README.md) for commands, [verdicts](../evaluation/evaluation.md) for each case and [usage](../evaluation/usage_report.md) for costs. Earlier sections describe development milestones and their historical commands.
+See [Scope and visual evidence](#scope-and-visual-evidence) for the current generation package, [README](../README.md) for commands, [verdicts](../evaluation/evaluation.md) for each case and [usage](../evaluation/usage_report.md) for costs. Earlier sections describe development milestones and their historical commands.
 
 ## Foundation today
 
@@ -572,3 +572,19 @@ A video edit requires an exact asset and served interval in the [inspection evid
 **Reproduction.** CSV SHA-256 `861a26826dd967e1bbd197629c1e870ce7bdbda459c3710ee30081e264020c7a`. The [README](../README.md) includes the keyless scored command, evaluator, regression suite and sample scorer. The archive includes the tests, documentation, scored traces and recorded reviews alongside the source.
 
 **Not built.** The quote and timing checks cannot establish the truth of every paraphrase. Sampled frames do not establish motion between samples. The judge shares a model with generation and can miss the same mistakes. No scored gold labels are available.
+
+## Scope and visual evidence
+
+### 13 December 2026 · generation only
+
+**Decision.** Keep the generic reread of an uncertain display label. Remove the follow-up selected by device wording. In case 456 the first inspection and generic reread both leave the in-screen heading uncertain. The legible overlay is outside the screen. Neither served edit clears the requirement, so the solver holds all $160. The previous run booked ad_194 in scope_1303. This is an evidence threshold decision. It does not establish that the label is absent.
+
+**Intent.** Every non-null extracted restriction gets a typed creative or operational classification with an exact source ID and quote. For a limit we use its whole notice because a heading can omit the artwork rule, as in 409. Mixed notices stay in creative review. Of 134 decisions, 104 were creative and 30 operational. All 11 previous keyword overrides were classified operational and all 11 complete CSV rows were byte-identical. The [case ledger](generation-diff.md) lists each one and the changed columns across 500 cases.
+
+**Visual claims.** Cases 100 and 195 cite the indexed solo Salted Caramel opening on ad_128. The proposed test keeps it as control and shows both featured bars together in the challenger. The writer rejects detected visual additions that assume missing content. The wording check cannot catch every paraphrase. For intervals of at least ten seconds, eleven samples cover the start through the closing frames. Video citations explicitly describe samples. In 407 the inspection reports the Country Home Gift Set box at 29,666 ms. Sampling cannot prove an element never appears.
+
+**Recommendations.** Cases 355 and 457 open with the funded ad and amount. The additional proposal in 457 compares the opening line under the cleared crop. Nine engagement-target requests have both named peer and client outbound-click reports. The writer cites both counts before discussing the goal. In 160 the peer and client counts are 1,539 and 900 (outcome-report_4307 and outcome-report_4306). In 384 they are 705 and 1,425 (outcome-report_4676 and outcome-report_4675).
+
+**Measured against 478bc48.** 423 unchanged rows and 77 changed. Evidence changed in 77, rationale in 52, comparisons in 22 and creative recommendations in 21. Only 456 changed allocation and balance. All 500 decision metric arrays were unchanged. The output includes 96 completed comparisons and 106 proposals. Contract and deterministic checks passed on 500 cases with zero fallbacks. The [generation report](../evaluation/usage_report.md) covers 2,310 Muse responses, including 176 inspections. Estimated list cost is $3.464187 for 13,436,208 tokens. The final export used 25 live calls and 2,285 cache hits. Earlier development calls are excluded.
+
+**Judge pending.** The [evaluation](../evaluation/evaluation.md) contains deterministic verdicts only. No judge was run or carried over. The previous 500 Muse verdicts apply only to the previous export. Reproduce the new CSV with the [offline command](../README.md#reproduce-outputcsv-offline). SHA-256 `f7c16e5ee6fd0c9e19d94a2ecd78c2b1ea4128e72e6e25ee144fa8fe41bc94d2`.

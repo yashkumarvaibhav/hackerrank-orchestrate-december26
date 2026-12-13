@@ -73,6 +73,9 @@ def reserve(trace, tool, args):
 
 def sample_times(start, end):
     span = end - start
+    if span >= 10000:
+        # Include the closing shots, leaving headroom for decoder rounding.
+        return [start + span * i // 10 for i in range(10)] + [end - 350]
     times = {start + span * i // 5 for i in range(5)}
     second = ((start + end + 1000) // 2000) * 1000
     if start <= second < end and second not in times:
@@ -103,6 +106,11 @@ def inspect_media(client, trace, q, item):
     else:
         times = sample_times(q.start_ms, q.end_ms)
         event["frames_ms"] = times
+        if q.end_ms - q.start_ms >= 10000:
+            parts[0]["text"] += (
+                " These are sparse samples only. Describe positive sightings, including late frames. "
+                "Never infer absence across the interval. For missed details say unknown in sampled frames."
+            )
         for ms in times:
             try:
                 png = frame(path, ms)
@@ -216,6 +224,8 @@ def citations(e, observations, source_ids):
     for ad, field, answer in bindings(e, observations):
         if ad in windows and "[" in field and not any(field.endswith(w) for w in windows[ad]):
             continue
+        if "[" in field:
+            field += ", sampled frames only"
         yield ad, field, answer
 
 
@@ -242,7 +252,9 @@ def audit_tools(e, spec, trace, refs):
     for event, call in zip(visual, responses, strict=True):
         item = items[event["arguments"]["asset"]]
         if (
-            event["model"] != META
+            (event["arguments"].get("start_ms") is not None and event.get("frames_ms") !=
+             sample_times(event["arguments"]["start_ms"], event["arguments"]["end_ms"]))
+            or event["model"] != META
             or call["model"] != META
             or call["cache_key"] not in event["cache_keys"]
             or hashlib.sha256((DATA / item["path"]).read_bytes()).hexdigest() != event["sha256"]

@@ -20,6 +20,7 @@ from writer import (
     NumericAudit,
     conditional_test,
     contradiction,
+    matched_clicks,
     named_sources,
     narrative,
     packet,
@@ -182,6 +183,11 @@ def checks(e, row, spec, facts, replay):
     except (ValueError, TypeError, KeyError, ArithmeticError) as exc:
         errors["decision"].append("contract: " + str(exc))
     cited = {x["source_id"] for x in row["evidence_refs"]}
+    if spec.intent:
+        for _, report in matched_clicks(facts):
+            key = report["report_id"]
+            if key not in cited or key not in row["rationale"]:
+                errors["evidence"].append(f"missing shared click report {key}")
     missing = set(named_sources(e)) - cited
     invalid = cited - e.sources.keys()
     if missing or invalid:
@@ -438,4 +444,7 @@ if __name__ == "__main__":
         traces = TRACES if mode == "scored" else WORK / "p7/samples"
         if recorded:
             traces = WORK / "replayed" if (WORK / "replayed").exists() else REPLAY / "traces"
+        if recorded and not (REPLAY / "verdicts").is_dir():
+            print("No recorded judge verdicts. Running deterministic checks only.")
+            args.dry = True
         evaluate(client, mode, path, traces, args.workers, args.dry, recorded)

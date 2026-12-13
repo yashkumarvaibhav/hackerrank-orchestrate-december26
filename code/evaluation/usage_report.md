@@ -1,6 +1,6 @@
 # Model usage and cost
 
-The final 500-request CSV has SHA-256 `861a26826dd967e1bbd197629c1e870ce7bdbda459c3710ee30081e264020c7a`. The generation total covers the intent (including proposal routing), creative review (including question selection), inspection, planner and writer response chains that produced it, including repairs and locally reused responses. Final evaluation verifies each frozen answer against an exact judge input signature. Cached judgments can predate the final export. It is shown separately and in the end-to-end total. All per-request averages use 500 requests.
+The final 500-request CSV has SHA-256 `f7c16e5ee6fd0c9e19d94a2ecd78c2b1ea4128e72e6e25ee144fa8fe41bc94d2`. The generation total covers the intent (including proposal routing), creative review (including question selection), inspection, planner and writer response chains that produced it, including repairs and locally reused responses. Only deterministic checks ran. No judge calls are included. All per-request averages use 500 requests.
 
 ## Scored workload
 
@@ -9,30 +9,26 @@ Responses include successful provider returns with usage even when output valida
 | Stage | Provider | Model | Responses | Cache hits | Live attempts | Errors | Input | Output | Total | List USD |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | intent | Meta | muse-ember-1.1 | 662 | 662 | 0 | 0 | 329,466 | 1,069,964 | 1,399,430 | 0.397550 |
-| creative review | Meta | muse-ember-1.1 | 255 | 255 | 0 | 0 | 281,406 | 914,502 | 1,195,908 | 0.339774 |
-| inspection | Meta | muse-ember-1.1 | 201 | 201 | 0 | 0 | 176,985 | 806,529 | 983,514 | 0.294674 |
+| intent scope | Meta | muse-ember-1.1 | 134 | 134 | 0 | 0 | 41,449 | 217,548 | 258,997 | 0.079043 |
+| creative review | Meta | muse-ember-1.1 | 220 | 213 | 7 | 0 | 247,182 | 788,580 | 1,035,762 | 0.293306 |
+| inspection | Meta | muse-ember-1.1 | 176 | 165 | 11 | 0 | 211,085 | 758,661 | 969,746 | 0.280307 |
 | planner | Meta | muse-ember-1.1 | 510 | 510 | 0 | 0 | 1,880,106 | 2,203,095 | 4,083,201 | 0.902691 |
-| writer | Meta | muse-ember-1.1 | 610 | 610 | 0 | 0 | 1,721,368 | 3,946,577 | 5,667,945 | 1.501798 |
-| judge | Meta | muse-ember-1.1 | 500 | 470 | 30 | 0 | 1,652,416 | 1,648,851 | 3,301,267 | 0.692767 |
+| writer | Meta | muse-ember-1.1 | 608 | 601 | 7 | 0 | 1,713,877 | 3,975,195 | 5,689,072 | 1.511290 |
 | media | Meta | muse-ember-1.1 | 84 | 0 | 0 | 1 | 82,268 | 150,177 | 232,445 | 0.058321 |
 
 | Scope | Responses | Live attempts | Input | Output | Total | Tokens/request | List USD | USD/request |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Generation | 2238 | 0 | 4,389,331 | 8,940,667 | 13,329,998 | 26,660.00 | 3.436487 | 0.00687297 |
-| Judge | 500 | 30 | 1,652,416 | 1,648,851 | 3,301,267 | 6,602.53 | 0.692767 | 0.00138553 |
-| Generation and judge | 2738 | 30 | 6,041,747 | 10,589,518 | 16,631,265 | 33,262.53 | 4.129254 | 0.00825851 |
-| Live generation only | 0 | 0 | 0 | 0 | 0 | 0.00 | 0.000000 | 0.00000000 |
-| Live generation and judge | 30 | 30 | 133,445 | 109,812 | 243,257 | 486.51 | 0.047775 | 0.00009555 |
-| Including one full media index | 2822 | 30 | 6,124,015 | 10,739,695 | 16,863,710 | 33,727.42 | 4.187574 | 0.00837515 |
+| Generation | 2310 | 25 | 4,423,165 | 9,013,043 | 13,436,208 | 26,872.42 | 3.464187 | 0.00692837 |
+| Judge | 0 | 0 | 0 | 0 | 0 | 0.00 | 0.000000 | 0.00000000 |
+| Generation and judge | 2310 | 25 | 4,423,165 | 9,013,043 | 13,436,208 | 26,872.42 | 3.464187 | 0.00692837 |
+| Live generation only | 25 | 25 | 64,438 | 133,776 | 198,214 | 396.43 | 0.051332 | 0.00010266 |
+| Live generation and judge | 25 | 25 | 64,438 | 133,776 | 198,214 | 396.43 | 0.051332 | 0.00010266 |
+| Including one full media index | 2394 | 25 | 4,505,433 | 9,163,220 | 13,668,653 | 27,337.31 | 3.522507 | 0.00704501 |
 
 ## Indexing and sample calibration
 
-The media row above accounts for prior indexing once, separately from on-demand inspection. The generation total excludes prior indexing. The packaged index records one historical error and 84 responses. The final sample calibration calls below are excluded from the 500-request totals, as are earlier development pilots, superseded drafts, sample generation and offline verification.
+The media row above accounts for prior indexing once, separately from on-demand inspection. The generation total excludes prior indexing. The packaged index records one historical error and 84 responses. Sample calibration calls are excluded from the 500-request totals, as are earlier development pilots, superseded drafts, sample generation and offline verification.
 
-| Stage | Provider | Model | Responses | Cache hits | Live attempts | Errors | Input | Output | Total | List USD |
-|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| generated calibration | Meta | muse-ember-1.1 | 37 | 0 | 37 | 0 | 203,631 | 125,421 | 329,052 | 0.058152 |
-| worked calibration | Meta | muse-ember-1.1 | 37 | 0 | 37 | 0 | 193,215 | 137,327 | 330,542 | 0.061589 |
 
 ## Price basis
 

@@ -65,13 +65,42 @@ class GroundingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 compare(dict(proposal, **patch))
 
-    def test_operational_evidence_is_not_artwork(self):
-        from intent import operational_only
+    def test_peer_clicks_use_named_extract_and_client(self):
+        from writer import matched_clicks
 
-        self.assertTrue(operational_only("Operations approval for local retailer stock only"))
-        self.assertTrue(operational_only("The audited rate must meet the minimum"))
-        self.assertFalse(operational_only("Operations approval requires the new image"))
-        self.assertFalse(operational_only("The first frame must show the product"))
+        for key, expected in [("case_160", {"outcome-report_4307", "outcome-report_4306"}),
+                              ("case_384", {"outcome-report_4675", "outcome-report_4676"})]:
+            facts = self.facts(key)
+            self.assertEqual({r["report_id"] for _, r in matched_clicks(facts)}, expected)
+            facts["request"] = dict(facts["request"], question="Set an engagement target")
+            self.assertFalse(matched_clicks(facts))
+
+    def test_indexed_opening_for_visual_contrast(self):
+        from writer import messages, visual_addition
+
+        facts = self.facts("case_195")
+        self.assertTrue(visual_addition("Add an isolated opening shot"))
+        self.assertFalse(visual_addition("Add wording about the opening shot"))
+        self.assertIn("Salted Caramel", facts["_openings"]["ad_128"][0])
+        self.assertIn("indexed_openings", messages(facts)[1]["content"])
+
+    def test_guard_rejects_unverified_addition_and_review_voice(self):
+        from writer import render
+
+        facts = self.facts("case_195")
+        draft = dict(creative=[], analyzed=[], details={}, rationale="Keep the rollout.",
+                     proposed=[dict(varied=["Add an isolated first-flavor shot"])])
+        with self.assertRaisesRegex(ValueError, "Indexed openings"):
+            render(draft, facts)
+        with self.assertRaisesRegex(ValueError, "State the recommendation"):
+            render(dict(draft, rationale="I agree with the funded allocation."), facts)
+
+    def test_long_window_includes_closing_frames(self):
+        from inspection import sample_times
+
+        times = sample_times(0, 30000)
+        self.assertTrue(any(27000 <= t < 29000 for t in times))
+        self.assertTrue(all(0 <= t < 30000 for t in times))
 
     def test_do_not_relabel_unrelated_copy(self):
         from writer import check_edit_description
