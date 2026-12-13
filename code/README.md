@@ -39,11 +39,13 @@ python3 evaluation/evaluate.py gold --offline
 python3 evaluation/reports.py
 ```
 
-The first command validates the CSV contract. The next two rebuild the review inputs and verify 500 scored checks, 440 scored model responses and 37 worked reviews. The last command regenerates the [verdicts](evaluation/evaluation.md), [flagged cases with reasons](evaluation/flags.md) and [usage report](evaluation/usage_report.md). Offline verification makes no provider calls.
+The first command validates the CSV contract. The next two rebuild the review inputs and verify 500 scored checks, the recorded scored model responses and 37 worked reviews. The last command regenerates the [verdicts](evaluation/evaluation.md), [flagged cases with reasons](evaluation/flags.md) and [usage report](evaluation/usage_report.md). Offline verification makes no provider calls.
 
 **The final writers are Muse Spark 1.3 Contributor (362 cases) and Muse Ember 1.1 (138).** In the previous export Gemini had supplied most short rationales after Ember timeouts. Spark rewrote every one of those 362 answers. All other fields, including evidence details, stayed identical. See the [full comparison](docs/spark-diff.md).
 
-The judge for every answer is `gemini-3.5-flash-lite` with `gemini-3.1-flash-lite` fallback. The evaluator verifies the final writer and rejects a review outside the Gemini chain. It retained the 138 original Gemini reviews after checking the complete inputs and obtained new Gemini reviews for 302 of 362 rewritten rows. **60 rewritten cases have deterministic checks only** after both daily quotas ran out. The 440 completed reviews contain 375 passes and 65 flags. The [evaluation](evaluation/evaluation.md) names both writer and judge for each case.
+**Cross-family (Gemini)** covers 440 answers. `gemini-3.5-flash-lite` with `gemini-3.1-flash-lite` fallback supplied 138 reviews of unchanged Ember answers, verified against the original inputs, plus 302 new reviews of Spark answers.
+
+**Same-family (Meta)** covers the Ember reviews of the remaining Spark answers after both Gemini quotas ran out. The evaluator used `muse-ember-1.1` with two workers, retries and a 30-minute cutoff. Spark and Ember are different models from the same provider and may share errors. The [evaluation](evaluation/evaluation.md) labels each review and lists the writer and judge. Any case without a response is marked **not judged**. All 500 deterministic checks passed. Gemini returned 375 PASS and 65 FLAG. Ember returned 60 PASS and zero FLAG. No cases remain unjudged. The [reconciliation](evaluation/evaluation.md#reconciliation-of-judge-flags) checks each disputed amount against the request and reports where the arithmetic contradicts the judge. The [flag list](evaluation/flags.md) pairs each disputed answer with its booking check and all judge objections.
 
 The judge checks factual claims in the rationale and evidence details against the request, brief and linked records, including whether a claimed rule or threshold exists. It also reviews reasoning and spending. A flag on any axis or deterministic check triggers review. Model reasons can be wrong. Reviewers see the observations supplied by the agent, so they can miss errors in the underlying visual interpretation.
 
@@ -110,12 +112,13 @@ The full run passed 500 contract checks with no generation fallbacks. See the [r
 
 The [rewrite](rewrite.py) replayed the original planner and draft calls, then used eight workers and only `muse-spark-1.3-contributor` for the selected short answers. The bundled traces mark these cases with `spark_pass`. [Contributor mode](https://dev.meta.ai/docs/pricing-rate-limits) permits Meta to train on submitted inputs and replies. Offline replay does not transmit data.
 
-To resume pending reviews of this export, use a separate extraction, generate the CSV offline, set `GEMINI_API_KEY` and run the commands below. Live calls transmit the evidence and may incur charges. Reviews resume from `.planner/cross-review/`. Publishing replaces the bundled reviews and reports in that extraction.
+For a fresh review in a separate extraction, generate the CSV offline and set `GEMINI_API_KEY`. Live calls transmit the evidence and may incur charges. The first two commands store per-case records in `.planner/cross-review/`. If Gemini quota runs out, the optional third command uses `META_MODEL_API_KEY` to review only unjudged Spark answers. It requires an existing record per case and keeps completed verdicts. The last command replaces the bundled reviews and reports in that extraction.
 
 ```sh
-mkdir -p .planner/cross-review
-cp -rn replay/verdicts/. .planner/cross-review/
+python3 evaluation/evaluate.py gold
 python3 evaluation/evaluate.py scored
+# Optional same-family review after Gemini quota exhaustion on scored cases
+timeout -s KILL 30m python3 evaluation/evaluate.py scored --ember-pending --workers 2
 python3 evaluation/reports.py --publish
 ```
 

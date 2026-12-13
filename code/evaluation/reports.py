@@ -9,6 +9,7 @@ from evaluate import AXES, DATA, DEST, ROOT, flagged, prepare, verified_records
 from evidence import Catalog, read_csv, requests
 from providers import GEMINI, META, SPARK, REPLAY, save
 from run_report import usage
+from reconcile import reconciliation
 from spec import current_limits
 from writer import media
 
@@ -52,6 +53,12 @@ def booking_note(e, row):
     return " ".join(parts)
 
 
+def review_family(record):
+    if record["judge"] is None:
+        return "not judged"
+    return "same-family (Meta)" if record.get("same_family") else "cross-family (Gemini)"
+
+
 def results_report(gold, scored):
     pending = [k for k, t in scored.items() if t["judge"] is None]
     reviewed = {k: t for k, t in scored.items() if t["judge"]}
@@ -65,8 +72,8 @@ def results_report(gold, scored):
         "",
         f"Evaluated CSV SHA-256 `{sha256((ROOT / 'output.csv').read_bytes()).hexdigest()}`.",
         "",
-        f"Deterministic checks cover {len(scored)} cases. Gemini completed {len(reviewed)} reviews. "
-        f"{len(pending)} cases await review after quota exhaustion. "
+        f"Deterministic checks cover {len(scored)} cases. Model reviews covered {len(reviewed)} cases. "
+        f"{len(pending)} cases were not judged within the time limit. "
         "The totals below exclude pending cases. CHECKS ONLY means a deterministic verdict with no judge response."
         if pending else f"All {len(scored)} cases have deterministic checks and model reviews.",
         "",
@@ -74,7 +81,7 @@ def results_report(gold, scored):
         "",
         "The evaluator reads the frozen CSV and checks exact coverage, header, JSON, budget, current caps, scope and ad eligibility, cutoff, visible and explicitly requested citations, and numeric references. It replays the saved plan against the cutoff catalog and independently recomputes placement metrics from source counts, including whole bookings, net contribution, portfolio forecasts and pending audit bounds. Worked answers use deterministic sample selections and the media index. Scored answers use the frozen planner and inspection traces.",
         "",
-        "Each judge reviews the request, brief, answer, records, limits, assignments and media observations. It checks claims in both the rationale and evidence details, including unsupported rules or thresholds. Gemini 3.5 Flash-Lite with 3.1 fallback reviews Ember and Spark answers and the worked examples. The 138 unchanged Ember reviews were retained after matching the full request hash. Only fresh Gemini verdicts count for replacement cases. The reviewer has no tool for changing any allocation. It judges citation support, coverage of every requested part and consistency of the decision. Any deterministic violation or any FLAG produces one overall FLAG. Reasons below are model judgments and may be wrong. A PASS cannot establish scored accuracy. The evaluator verifies inspection response text, source digests, call budget and exported citations against the case traces. The judge reads the observations and does not view the raw media.",
+        "Each judge reviews the request, brief, answer, records, limits, assignments and media observations. It checks claims in both the rationale and evidence details, including unsupported rules or thresholds. Gemini 3.5 Flash-Lite with 3.1 fallback provided 440 cross-family reviews, including 138 verified reviews of unchanged Ember answers and 302 new reviews of Spark answers. After both daily quotas ran out, two workers sent the other 60 Spark answers to Ember with retries and a 30-minute cutoff. Those reviews are same-family (Meta). Spark and Ember can share errors. The 37 worked examples calibrate Gemini only. The reviewer has no tool for changing any allocation. It judges citation support, coverage of every requested part and consistency of the decision. Any deterministic violation or any FLAG produces one overall FLAG. Reasons below are model judgments and may be wrong. A PASS cannot establish scored accuracy. The evaluator verifies inspection response text, source digests, call budget and exported citations against the case traces. The judge reads the observations and does not view the raw media.",
         "",
         "## Calibration and totals",
         "",
@@ -108,6 +115,10 @@ def results_report(gold, scored):
         "## Judge coverage",
         "",
     ]
+    for family in ("cross-family (Gemini)", "same-family (Meta)"):
+        subset = [t for t in reviewed.values() if review_family(t) == family]
+        count = sum(map(flagged, subset))
+        lines.append(f"- Scored {family} — {len(subset)} reviews, {len(subset)-count} PASS, {count} FLAG.")
     for name, group in groups:
         counts = Counter(
             (
@@ -133,12 +144,14 @@ def results_report(gold, scored):
         "",
         "Each case occurs once. Evidence, reasoning and decision are raw judge assessments. Checks include actual bookings and active dollar ceilings on flagged cases. Only allocation_usd draws down the request budget. Historical spend_usd is evidence for the decision. A booking equal to a cap is allowed.",
         "",
-        "| Case | Verdict | Checks | Final writer | Judge | Evidence | Reasoning | Decision |",
-        "|---|---|---|---|---|---|---|---|",
+        "| Case | Verdict | Checks | Final writer | Judge | Review | Evidence | Reasoning | Decision |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     catalog = Catalog()
     batch = {x["case_id"]: x for x in requests()}
     rows = {x["case_id"]: x for x in read_csv(ROOT / "output.csv")}
+    index = lines.index("## Scored verdicts")
+    lines[index:index] = reconciliation(scored, rows, batch, catalog, sha256((ROOT / "output.csv").read_bytes()).hexdigest())
     for k, t in scored.items():
         model = t["judge_model"]
         findings = (
@@ -148,12 +161,12 @@ def results_report(gold, scored):
         )
         if t["judge"] is None:
             note = booking_note(catalog.packet(batch[k]), rows[k])
-            lines.append(f"| {k} | {findings} (CHECKS ONLY) | {note} | {t['writer']} | Pending | — | — | — |")
+            lines.append(f"| {k} | {findings} (CHECKS ONLY) | {note} | {t['writer']} | — | not judged | — | — | — |")
             continue
         if flagged(t):
             findings += ". " + booking_note(catalog.packet(batch[k]), rows[k])
         lines.append(
-            f"| {k} | {'FLAG' if flagged(t) else 'PASS'} | {findings} | {t['writer']} | {model} | "
+            f"| {k} | {'FLAG' if flagged(t) else 'PASS'} | {findings} | {t['writer']} | {model} | {review_family(t)} | "
             + " | ".join(clean(t["judge"][a]) for a in AXES)
             + " |"
         )
@@ -167,13 +180,23 @@ def cost(model, u):
 
 def flag_report(scored):
     lines = ["# Scored cases flagged for review", "",
-             "These are the judge’s reasons. No changes were made to the answers.", ""]
+             "Each entry shows the exported rationale, the booking checked against the request, "
+             "and the original reasons for every flagged axis. The reasons can be wrong. "
+             "Historical delivery spend is separate from the new allocation. No answers were edited.", ""]
+    rows = {r["case_id"]: r for r in read_csv(ROOT / "output.csv")}
+    batch = {r["case_id"]: r for r in requests()}
+    catalog = Catalog()
+    for family in ("cross-family (Gemini)", "same-family (Meta)"):
+        links = [f"[{k}](#{k})" for k, t in scored.items() if review_family(t) == family and flagged(t)]
+        lines.extend([f"**{family} · {len(links)} flagged**", "", ", ".join(links) or "None.", ""])
     pending = [k for k, t in scored.items() if t["judge"] is None]
     if pending:
-        lines.extend([f"**{len(pending)} pending Gemini reviews** — {ids(pending)}.", ""])
+        lines.extend([f"**{len(pending)} not judged** — {ids(pending)}.", ""])
     for key, record in scored.items():
         if record["judge"] and flagged(record):
-            lines.extend([f"## {key}", "", f"Final writer `{record['writer']}` · Judge `{record['judge_model']}`", ""])
+            lines.extend([f"## {key}", "", f"Final writer `{record['writer']}` · Judge `{record['judge_model']}` · {review_family(record)}", ""])
+            lines.extend(["> " + clean(rows[key]["rationale"]), "",
+                          "**Booking check** " + booking_note(catalog.packet(batch[key]), rows[key]), ""])
             for axis in AXES:
                 reason = record["judge"][axis]
                 if reason.startswith("FLAG "):
@@ -209,7 +232,7 @@ def usage_report(gold, scored, traces):
                    else "Only deterministic checks ran. No judge calls are included.")
     pending = sum(t.get("judge") is None for t in scored.values())
     if pending and gold:
-        review_note += f" Gemini completed {len(scored)-pending} reviews. {pending} remain pending."
+        review_note += f" Models completed {len(scored)-pending} reviews. {pending} cases were not judged."
     lines = [
         "# Model usage and cost",
         "",
@@ -217,7 +240,7 @@ def usage_report(gold, scored, traces):
         "",
         "## Scored workload",
         "",
-        "Responses include successful provider returns with usage even when output validation failed. Live attempts include unsuccessful transports in the recorded response chains. The judge totals include the 138 retained reviews once. Spark responses include rejected attempts and repairs. Cache hits carry the original reported usage and incur no new network call. Errors include offline cache misses. Failed attempts have no reported tokens, so estimates omit unknown usage. Costs are USD at standard text list rates with no discounts, taxes or provider-side cache assumptions.",
+        "Responses include successful provider returns with usage even when output validation failed. Live attempts include unsuccessful transports in the recorded response chains. The judge totals count each of the 440 cross-family Gemini reviews once. Muse Ember 1.1 judge calls cover only Spark answers and are same-family (Meta). Spark responses include rejected attempts and repairs. Cache hits carry the original reported usage and incur no new network call. Errors include offline cache misses. Failed attempts have no reported tokens, so estimates omit unknown usage. Costs are USD at standard text list rates with no discounts, taxes or provider-side cache assumptions.",
         "",
         "| Stage | Provider | Model | Responses | Cache hits | Live attempts | Errors | Input | Output | Total | List USD |",
         "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",

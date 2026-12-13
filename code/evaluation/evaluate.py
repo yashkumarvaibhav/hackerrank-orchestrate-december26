@@ -1,4 +1,4 @@
-"""Read-only deterministic audit followed by one cross-family verdict per answer."""
+"""Read-only deterministic audit followed by one model verdict per answer."""
 
 import argparse
 import hashlib
@@ -516,6 +516,10 @@ def verify_record(record, key, errors, messages, writer):
     if record["writer"] != writer:
         raise ValueError(f"Wrong final writer for {key}")
     chain = judge_models(writer)
+    if record.get("same_family"):
+        if writer != SPARK or record["judge_model"] not in (META, None):
+            raise ValueError(f"Invalid same-family assignment for {key}")
+        chain = [*chain, META]
     previous = 0
     accepted = []
     for call in record["calls"]:
@@ -537,7 +541,7 @@ def verify_record(record, key, errors, messages, writer):
         if call.get("error") == "HTTP 429 daily quota":
             previous = 0  # A subsequent run can start again at the primary model.
     if not accepted and record["judge"] is None and record["judge_model"] is None:
-        if writer and not any("raw" in c for c in record["calls"]):
+        if writer and not accepted:
             return
     if accepted != [(record["judge_model"], record["judge"])]:
         raise ValueError(f"Invalid recorded verdict for {key}")
@@ -557,7 +561,7 @@ def flagged(t):
     return any(t["checks"].values()) or any(x.startswith("FLAG ") for x in (t["judge"] or {}).values())
 
 
-def evaluate(mode, path, traces, workers, dry=False, recorded=False):
+def evaluate(mode, path, traces, workers, dry=False, recorded=False, ember_pending=False):
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     items = list(prepare(mode, path, traces))
     issues = {k: v for k, v, _ in items if any(v.values())}
@@ -572,7 +576,16 @@ def evaluate(mode, path, traces, workers, dry=False, recorded=False):
         return
 
     writers = {k: final_writer(traces, k) if mode == "scored" else None for k, _, _ in items}
-    client = Client(MODELS)
+    if ember_pending:
+        if mode != "scored":
+            raise ValueError("Ember review requires existing scored records")
+        prior = verified_records(items, traces, mode, DEST / mode)
+        items = [item for item in items if prior[item[0]]["judge"] is None]
+        if any(writers[k] != SPARK for k, _, _ in items):
+            raise ValueError("Only pending Spark cases can be reviewed by Ember")
+        workers = min(workers, 2)
+        print(f"Pending Spark cases for Ember: {len(items)}", flush=True)
+    client = Client([META] if ember_pending else MODELS)
 
     def judge(item):
         key, errors, messages = item
@@ -591,8 +604,10 @@ def evaluate(mode, path, traces, workers, dry=False, recorded=False):
         model = calls[-1]["model"] if verdict else None
         record = dict(case_id=key, writer=writer, judge_model=model, signature=signature,
                       checks=errors, calls=calls, judge=verdict)
+        if ember_pending:
+            record["same_family"] = True
         save(out, record)
-        if not verdict:
+        if not verdict and not ember_pending:
             raise RuntimeError(f"No verdict for {key}")
         print(key, model, "done", flush=True)
 
@@ -609,7 +624,8 @@ if __name__ == "__main__":
     parser.add_argument("--dry", action="store_true")
     parser.add_argument("--offline", action="store_true")
     parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--ember-pending", action="store_true", help="Same-family review of unjudged Spark cases only")
     args = parser.parse_args()
     path = DATA / "sample_output.csv" if args.mode == "gold" else ROOT / "output.csv"
     traces = REPLAY / "traces"
-    evaluate(args.mode, path, traces, args.workers, args.dry, args.offline)
+    evaluate(args.mode, path, traces, args.workers, args.dry, args.offline, args.ember_pending)

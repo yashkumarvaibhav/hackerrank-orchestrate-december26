@@ -207,3 +207,18 @@ class IntentTests(unittest.TestCase):
                     verify_record(dict(record, writer=MODELS[0]), "x", {}, [], MODELS[0])
                 with self.assertRaises(ValueError):
                     verify_record(dict(record, judge_model=MODELS[0]), "x", {}, [], META)
+
+    def test_same_family_exception_requires_spark_writer_and_explicit_label(self):
+        from hashlib import sha256
+        from providers import request_body
+        from evaluation.evaluate import VERDICT_SCHEMA, parse_verdict
+        raw = json.dumps({k: {"status": "PASS", "reason": "supported"} for k in AXES})
+        _, digest = request_body(META, [], VERDICT_SCHEMA, True)
+        record = dict(case_id="x", writer=SPARK, judge_model=META, same_family=True,
+                      calls=[dict(raw=raw, model=META, cache_key=digest)],
+                      signature=sha256(compact([]).encode()).hexdigest(), checks={}, judge=parse_verdict(raw))
+        verify_record(record, "x", {}, [], SPARK)
+        with self.assertRaises(ValueError):
+            verify_record(dict(record, same_family=False), "x", {}, [], SPARK)
+        with self.assertRaises(ValueError):
+            verify_record(dict(record, writer=META), "x", {}, [], META)
