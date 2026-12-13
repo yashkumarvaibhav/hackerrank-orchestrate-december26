@@ -1,6 +1,6 @@
 # Scored deterministic evaluation
 
-CSV SHA-256 `f7c16e5ee6fd0c9e19d94a2ecd78c2b1ea4128e72e6e25ee144fa8fe41bc94d2`.
+CSV SHA-256 `86d6d769735d17e252dd8b38f1a2cf1a9ca342ec8dae613ae031fb7355fab93a`.
 
 Judge pending. PASS means the automated checks passed. These checks cover visible sources, tool provenance, selected metrics, proposal structure and timing, approval decisions and budget replay. They cannot establish the accuracy of visual interpretations or every claim in the rationale.
 
@@ -54,7 +54,7 @@ Judge pending. PASS means the automated checks passed. These checks cover visibl
 | case_93 | PASS | 13 | 1 | 0.00 | Verified Budget USD 155, held 0.00. ad_214 / scope_1108 gets 155 (scope cap 155) (ad-limit_903 cap 155). |
 | case_94 | PASS | 8 | 1 | 0.00 | Verified Budget USD 150, held 0.00. ad_71 / scope_692 gets 150 (scope cap 150). |
 | case_99 | PASS | 8 | 1 | 0.00 | Verified Budget USD 145, held 0.00. ad_67 / scope_1111 gets 145 (scope cap 145). |
-| case_100 | PASS | 14 | 2 | 0.00 | Verified Budget USD 160, held 0.00. ad_127 / scope_1383 gets 95 (scope cap 160) (ad-limit_494 cap 95). ad_128 / scope_1384 gets 65 (scope cap 160) (ad-limit_495 cap 90). |
+| case_100 | PASS | 15 | 2 | 0.00 | Verified Budget USD 160, held 0.00. ad_127 / scope_1383 gets 95 (scope cap 160) (ad-limit_494 cap 95). ad_128 / scope_1384 gets 65 (scope cap 160) (ad-limit_495 cap 90). |
 | case_101 | PASS | 11 | 1 | 0.00 | Verified Budget USD 135, held 0.00. ad_102 / scope_1113 gets 135 (scope cap 135) (ad-limit_650 cap 135). |
 | case_102 | PASS | 8 | 1 | 0.00 | Verified Budget USD 130, held 0.00. ad_13 / scope_361 gets 130 (scope cap 130). |
 | case_103 | PASS | 11 | 1 | 22.00 | Verified Budget USD 130, held 22.00. ad_55 / scope_1115 gets 108 (scope cap 130) (ad-limit_644 cap 108). |
@@ -128,7 +128,7 @@ Judge pending. PASS means the automated checks passed. These checks cover visibl
 | case_191 | PASS | 10 | 1 | 75.00 | Verified Budget USD 150, held 75.00. ad_118 / scope_757 gets 75 (ad-limit_203 cap 75). |
 | case_192 | PASS | 13 | 1 | 0.00 | Verified Budget USD 150, held 0.00. ad_201 / scope_1161 gets 150 (scope cap 150) (ad-limit_826 cap 150). |
 | case_193 | PASS | 10 | 1 | 0.00 | Verified Budget USD 135, held 0.00. ad_102 / scope_1164 gets 135 (scope cap 135). |
-| case_195 | PASS | 14 | 2 | 10.00 | Verified Budget USD 160, held 10.00. ad_127 / scope_1390 gets 60 (scope cap 160) (ad-limit_506 cap 60). ad_128 / scope_1391 gets 90 (scope cap 160) (ad-limit_507 cap 90). |
+| case_195 | PASS | 15 | 2 | 10.00 | Verified Budget USD 160, held 10.00. ad_127 / scope_1390 gets 60 (scope cap 160) (ad-limit_506 cap 60). ad_128 / scope_1391 gets 90 (scope cap 160) (ad-limit_507 cap 90). |
 | case_196 | PASS | 11 | 1 | 0.00 | Verified Budget USD 160, held 0.00. ad_170 / scope_198 gets 160 (scope cap 160). |
 | case_197 | PASS | 9 | 1 | 13.00 | Verified Budget USD 155, held 13.00. ad_76 / scope_417 gets 142 (ad-limit_727 cap 142). |
 | case_198 | PASS | 8 | 1 | 0.00 | Verified Budget USD 160, held 0.00. ad_81 / scope_1167 gets 160 (scope cap 160). |
@@ -190,7 +190,7 @@ Judge pending. PASS means the automated checks passed. These checks cover visibl
 | case_265 | PASS | 15 | 2 | 40.00 | Verified Budget USD 150, held 40.00. ad_33 / scope_808 gets 75 (scope cap 75) (ad-limit_239 cap 75). ad_34 / scope_809 gets 35 (scope cap 35). |
 | case_266 | PASS | 13 | 2 | 30.00 | Verified Budget USD 130, held 30.00. ad_54 / scope_810 gets 65 (scope cap 65) (ad-limit_240 cap 65). ad_55 / scope_811 gets 35 (scope cap 35). |
 | case_267 | PASS | 9 | 1 | 0.00 | Verified Budget USD 120, held 0.00. ad_47 / scope_1194 gets 120 (scope cap 120). |
-| case_268 | PASS | 14 | 1 | 0.00 | Verified Budget USD 130, held 0.00. ad_202 / scope_1196 gets 130 (scope cap 130) (ad-limit_831 cap 130). |
+| case_268 | PASS | 13 | 1 | 0.00 | Verified Budget USD 130, held 0.00. ad_202 / scope_1196 gets 130 (scope cap 130) (ad-limit_831 cap 130). |
 | case_270 | PASS | 12 | 1 | 0.00 | Verified Budget USD 135, held 0.00. ad_102 / scope_812 gets 135 (scope cap 135). |
 | case_272 | PASS | 7 | 1 | 0.00 | Verified Budget USD 125, held 0.00. ad_11 / scope_463 gets 125 (scope cap 125). |
 | case_273 | PASS | 8 | 1 | 0.00 | Verified Budget USD 125, held 0.00. ad_50 / scope_1199 gets 125 (scope cap 125). |
@@ -346,9 +346,9 @@ Judge pending. PASS means the automated checks passed. These checks cover visibl
 | case_451 | PASS | 9 | 1 | 0.00 | Verified Budget USD 125, held 0.00. ad_50 / scope_1294 gets 125 (scope cap 125). |
 | case_452 | PASS | 10 | 1 | 0.00 | Verified Budget USD 150, held 0.00. ad_72 / scope_1297 gets 150 (scope cap 150). |
 | case_453 | PASS | 8 | 1 | 0.00 | Verified Budget USD 130, held 0.00. ad_98 / scope_558 gets 130. |
-| case_454 | PASS | 13 | 1 | 0.00 | Verified Budget USD 155, held 0.00. ad_215 / scope_1299 gets 155 (scope cap 155) (ad-limit_910 cap 155). |
+| case_454 | PASS | 12 | 1 | 0.00 | Verified Budget USD 155, held 0.00. ad_215 / scope_1299 gets 155 (scope cap 155) (ad-limit_910 cap 155). |
 | case_455 | PASS | 12 | 1 | 0.00 | Verified Budget USD 120, held 0.00. ad_217 / scope_1301 gets 120 (scope cap 120) (ad-limit_922 cap 120). |
-| case_456 | PASS | 14 | 0 | 160.00 | Verified Budget USD 160, held 160.00. |
+| case_456 | PASS | 13 | 1 | 0.00 | Verified Budget USD 160, held 0.00. ad_194 / scope_1303 gets 160 (scope cap 160) (ad-limit_790 cap 160). |
 | case_457 | PASS | 16 | 1 | 0.00 | Verified Budget USD 150, held 0.00. ad_167 / scope_189 gets 150 (scope cap 150) (ad-limit_706 cap 150). |
 | case_458 | PASS | 11 | 1 | 0.00 | Verified Budget USD 125, held 0.00. ad_159 / scope_169 gets 125 (scope cap 125). |
 | case_459 | PASS | 10 | 1 | 30.00 | Verified Budget USD 140, held 30.00. ad_24 / scope_1306 gets 110 (scope cap 110) (ad-limit_701 cap 110). |
@@ -411,7 +411,7 @@ Judge pending. PASS means the automated checks passed. These checks cover visibl
 | case_529 | PASS | 15 | 2 | 28.00 | Verified Budget USD 125, held 28.00. ad_93 / scope_994 gets 62 (scope cap 62) (ad-limit_413 cap 62). ad_93 / scope_995 gets 35 (scope cap 35). |
 | case_531 | PASS | 10 | 1 | 0.00 | Verified Budget USD 140, held 0.00. ad_177 / scope_219 gets 140 (scope cap 140). |
 | case_532 | PASS | 10 | 1 | 0.00 | Verified Budget USD 125, held 0.00. ad_11 / scope_1441 gets 125 (scope cap 125). |
-| case_533 | PASS | 14 | 2 | 10.00 | Verified Budget USD 160, held 10.00. ad_41 / scope_1442 gets 60 (ad-limit_606 cap 60). ad_42 / scope_1443 gets 90 (scope cap 135) (ad-limit_607 cap 90). |
+| case_533 | PASS | 15 | 2 | 10.00 | Verified Budget USD 160, held 10.00. ad_41 / scope_1442 gets 60 (ad-limit_606 cap 60). ad_42 / scope_1443 gets 90 (scope cap 135) (ad-limit_607 cap 90). |
 | case_534 | PASS | 8 | 1 | 0.00 | Verified Budget USD 120, held 0.00. ad_131 / scope_1331 gets 120 (scope cap 120). |
 | case_535 | PASS | 9 | 1 | 0.00 | Verified Budget USD 140, held 0.00. ad_63 / scope_605 gets 140 (scope cap 140). |
 | case_536 | PASS | 13 | 1 | 0.00 | Verified Budget USD 140, held 0.00. ad_204 / scope_1333 gets 140 (scope cap 140) (ad-limit_850 cap 140). |
@@ -432,7 +432,7 @@ Judge pending. PASS means the automated checks passed. These checks cover visibl
 | case_553 | PASS | 7 | 1 | 0.00 | Verified Budget USD 130, held 0.00. ad_139 / scope_615 gets 130 (scope cap 130). |
 | case_554 | PASS | 7 | 1 | 0.00 | Verified Budget USD 145, held 0.00. ad_114 / scope_617 gets 145. |
 | case_555 | PASS | 9 | 1 | 70.00 | Verified Budget USD 140, held 70.00. ad_64 / scope_619 gets 70 (scope cap 140) (ad-limit_120 cap 70). |
-| case_556 | PASS | 16 | 2 | 38.00 | Verified Budget USD 145, held 38.00. ad_28 / scope_1015 gets 72 (scope cap 72) (ad-limit_426 cap 72). ad_29 / scope_1016 gets 35 (scope cap 35). |
+| case_556 | PASS | 15 | 2 | 38.00 | Verified Budget USD 145, held 38.00. ad_28 / scope_1015 gets 72 (scope cap 72) (ad-limit_426 cap 72). ad_29 / scope_1016 gets 35 (scope cap 35). |
 | case_557 | PASS | 10 | 1 | 63.00 | Verified Budget USD 125, held 63.00. ad_51 / scope_1018 gets 62 (scope cap 125) (ad-limit_431 cap 62). |
 | case_559 | PASS | 8 | 1 | 63.00 | Verified Budget USD 125, held 63.00. ad_51 / scope_622 gets 62 (scope cap 125) (ad-limit_121 cap 62). |
 | case_561 | PASS | 11 | 1 | 0.00 | Verified Budget USD 145, held 0.00. ad_67 / scope_187 gets 145 (scope cap 145). |
@@ -485,7 +485,7 @@ Judge pending. PASS means the automated checks passed. These checks cover visibl
 | case_613 | PASS | 11 | 1 | 0.00 | Verified Budget USD 145, held 0.00. ad_180 / scope_225 gets 145 (scope cap 145). |
 | case_614 | PASS | 13 | 1 | 19.00 | Verified Budget USD 135, held 19.00. ad_21 / scope_1373 gets 116 (scope cap 135) (ad-limit_680 cap 116). |
 | case_617 | PASS | 10 | 1 | 0.00 | Verified Budget USD 125, held 0.00. ad_92 / scope_1066 gets 125 (scope cap 125) (ad-limit_470 cap 125). |
-| case_618 | PASS | 14 | 2 | 0.00 | Verified Budget USD 160, held 0.00. ad_41 / scope_1447 gets 95 (ad-limit_614 cap 95). ad_42 / scope_1448 gets 65 (scope cap 135) (ad-limit_615 cap 90). |
+| case_618 | PASS | 15 | 2 | 0.00 | Verified Budget USD 160, held 0.00. ad_41 / scope_1447 gets 95 (ad-limit_614 cap 95). ad_42 / scope_1448 gets 65 (scope cap 135) (ad-limit_615 cap 90). |
 | case_619 | PASS | 9 | 1 | 80.00 | Verified Budget USD 160, held 80.00. ad_82 / scope_647 gets 80 (scope cap 160) (ad-limit_127 cap 80). |
 | case_620 | PASS | 16 | 2 | 35.00 | Verified Budget USD 140, held 35.00. ad_64 / scope_1068 gets 70 (scope cap 70) (ad-limit_474 cap 70). ad_64 / scope_1069 gets 35 (scope cap 35). |
 | case_621 | PASS | 9 | 1 | 0.00 | Verified Budget USD 120, held 0.00. ad_85 / scope_648 gets 120 (scope cap 120). |
@@ -501,7 +501,7 @@ Judge pending. PASS means the automated checks passed. These checks cover visibl
 | case_634 | PASS | 8 | 1 | 0.00 | Verified Budget USD 155, held 0.00. ad_37 / scope_653 gets 155. |
 | case_635 | PASS | 9 | 1 | 0.00 | Verified Budget USD 130, held 0.00. ad_139 / scope_654 gets 130 (scope cap 130). |
 | case_638 | PASS | 13 | 1 | 0.00 | Verified Budget USD 150, held 0.00. ad_188 / scope_1453 gets 150 (scope cap 150). |
-| case_639 | PASS | 11 | 0 | 150.00 | Verified Budget USD 150, held 150.00. |
+| case_639 | PASS | 13 | 0 | 150.00 | Verified Budget USD 150, held 150.00. |
 | case_640 | PASS | 11 | 1 | 0.00 | Verified Budget USD 120, held 0.00. ad_189 / scope_1458 gets 120 (scope cap 120). |
 | case_641 | PASS | 11 | 1 | 0.00 | Verified Budget USD 120, held 0.00. ad_190 / scope_1460 gets 120 (scope cap 120). |
 | case_642 | PASS | 10 | 1 | 0.00 | Verified Budget USD 140, held 0.00. ad_191 / scope_1462 gets 140 (scope cap 140). |

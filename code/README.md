@@ -12,11 +12,11 @@ Use Python 3.10+ with SQLite support. There are no third-party Python packages t
 python3 main.py --offline
 ```
 
-This is the one-command scored run. It needs no keys or network. Expect 500 cases, zero fallbacks and SHA-256 `f7c16e5ee6fd0c9e19d94a2ecd78c2b1ea4128e72e6e25ee144fa8fe41bc94d2`. A fallback makes scored replay exit unsuccessfully. The runner rebuilds the evidence, model requests, decisions and CSV, writing fresh traces to `.planner/replayed/`.
+This is the one-command scored run. It needs no keys or network. Expect 500 cases, zero fallbacks and SHA-256 `86d6d769735d17e252dd8b38f1a2cf1a9ca342ec8dae613ae031fb7355fab93a`. A fallback makes scored replay exit unsuccessfully. The runner rebuilds the evidence, model requests, decisions and CSV, writing fresh traces to `.planner/replayed/`.
 
-The shipped response cache lives **inside** [the scored traces](replay/traces/). Planner and writer call records hold 2,244 distinct generation responses across 2,310 calls, indexed by the hash of the request and schema. Runner records capture elapsed time and fallback status. The [visual index](media/observations.json) stores earlier observations. Replay uses neither a previous CSV nor saved allocations as input.
+The shipped response cache lives **inside** [the scored traces](replay/traces/). Planner and writer call records hold 2,817 distinct generation responses across 2,918 calls, indexed by the hash of the request and schema. Runner records capture elapsed time and fallback status. The [visual index](media/observations.json) stores earlier observations. Replay uses neither a previous CSV nor saved allocations as input.
 
-Each scored intent response supplies a nullable `keep_cue` field. Positive classifications need a verbatim quotation from the question. A separate typed intent call classifies each extracted requirement as creative or operational and repeats its source ID and exact text. The complete limit notice supplies context when an extracted heading is incomplete. Both live generation and replay validate the same schema.
+Each scored intent response supplies a nullable `keep_cue` field. Positive classifications need a verbatim quotation from the question. A separate typed intent call classifies each extracted requirement as creative or operational and repeats its source ID and exact text. The complete limit notice supplies context when an extracted heading is incomplete. A second intent pass quotes the peer target, on-screen text requirement, requested video edit, ordinal variant and instruction when applicable. Both live generation and replay validate the same schema.
 
 ### Tests and sample scoring
 
@@ -48,7 +48,7 @@ The first command validates the CSV contract. The second checks the scored decis
 Request + brief + eligible scopes + records available by as_of
   |
   v
-Intent ── mode, conditional test, placement rule, cue to preserve
+Intent ── mode, placement, target variant, visual edit, instructions and peer goal
   |
   v
 Creative review when required ── copy, CTA, ordered assets, played windows
@@ -68,16 +68,22 @@ Serialize → output.csv → independent contract and decision checks
 
 The two-tool budget is shared across inspection and lookup. If a tool slot remains after approval, the planner can check an exact served video segment for a possible edit. A clip recommendation requires a matching asset and interval. The evidence includes the inspection answer verbatim. Without that observation the writer can suggest a copy change instead. The writer sees the visible outcomes and secondary reports for referenced deliveries, including peer results and checks outside the main limit. Copy references are checked against the source text. A runner exception holds the full balance for that case and records a diagnostic. Peer ads provide context only. Pending results stay distinct from confirmed zeros.
 
-For completed comparisons the agent follows assignments to deliveries, pools counts and spend within each arm and checks both the primary result and secondary limit. It attributes a difference to an individual creative detail only when isolated. Otherwise the comparison covers the whole package. A proposed test compares one unchanged funded ad in the test market with a single edit of that ad. A specific conditional zero-outcome request can instead target an unfunded ad. When the whole budget is held, the comparison is prospective only. The writer lists the fixed controls and decision criteria. All 106 proposals quote the current control copy in evidence. Ten respond to explicit settled-zero conditions. Priced tests check both arms and fees against the post-rollout balance, plus inventory, delivery time and reporting lag when specified. A proposal leaves today's balance untouched.
+For completed comparisons the agent follows assignments to deliveries, pools counts and spend within each arm and checks both the primary result and secondary limit. It attributes a difference to an individual creative detail only when isolated. Otherwise the comparison covers the whole package. A proposed test compares one unchanged funded ad in the test market with a single edit of that ad. A specific conditional zero-outcome request can instead target an unfunded ad. When the whole budget is held, the comparison is prospective only. The writer lists the fixed controls and decision criteria. All 105 proposals quote the current control copy in evidence. Ten respond to explicit settled-zero conditions. Priced tests check both arms and fees against the post-rollout balance, plus inventory, delivery time and reporting lag when specified. A proposal leaves today's balance untouched.
 
 For video intervals of at least ten seconds the inspector samples eleven frames including the closing shot. Observations describe sampled frames only. The writer checks indexed openings before suggesting a visual contrast and cites matched client and peer outbound clicks when assessing engagement targets.
 
+### Video tests and small labels
+
+When a requested visual experiment has no delivery segment report, the planner checks the indexed source window with `inspect_media`. The reference is the ad ID and exact source interval. It makes no claim about playback. Reframing and prompt edits use the opening. Reordering an existing demonstration requires inspecting that later shot. The writer checks the creative and challenger against the inspected control. The second named variant follows mention order in the request.
+
+For uncertain small text, a text-only model proposes a named region and quotes both the tentative reading and its uncertainty. FFmpeg crops the same native frames and enlarges the pixels with Lanczos interpolation. The second inspection sees the enlarged images without the expected reading. It consumes the second tool slot. There is no third inspection. The supplied [comparison](docs/visual-test-diff.md) reports all zoom results and changes against a separate run with zoom disabled for those requests.
+
 ## Measured
 
-The full run passed 500 contract checks with no generation fallbacks. See the [generation diff](docs/generation-diff.md) for the exact columns that changed and [usage report](evaluation/usage_report.md) for model calls, token totals and cost per request. Cached responses count at list rates. Offline replay incurs no provider charges.
+The full run passed 500 contract checks with no generation fallbacks. See the [generation diff](docs/visual-test-diff.md) for the exact columns that changed and [usage report](evaluation/usage_report.md) for model calls, token totals and cost per request. Cached responses count at list rates. Offline replay incurs no provider charges.
 
 For a fresh generation run in a separate extraction, set `META_MODEL_API_KEY` in the environment and run `python3 main.py`. Optional fallback keys are `GEMINI_API_KEY` and `GROQ_API_KEY`. For a separate live review using the same provider, run `python3 evaluation/evaluate.py scored --muse`. The default live evaluator uses the Gemini chain. Live calls transmit case evidence to providers and may incur charges.
 
 ## Not built
 
-There is no guarantee of identical live answers at temperature zero. Model versions, repairs, availability, the new intent schema and video decoding can change responses. See the [decision history](docs/decisions.md#scope-and-visual-evidence), [case diff](docs/generation-diff.md) and [exploration notes](docs/exploration.md). The archive covers scored model replay only. It excludes development snapshots and sample caches. There is no scored ground truth here, so judge agreement cannot establish accuracy or rule out missed errors.
+There is no guarantee of identical live answers at temperature zero. Model versions, repairs, availability, the new intent schema and video decoding can change responses. See the [decision history](docs/decisions.md#visual-tests-and-zoom), [case diff](docs/visual-test-diff.md) and [exploration notes](docs/exploration.md). The archive covers scored model replay only. It excludes development snapshots and sample caches. There is no scored ground truth here, so judge agreement cannot establish accuracy or rule out missed errors.

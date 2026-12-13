@@ -167,8 +167,25 @@ def packet(e, spec, result):
 
         for ad, field, answer in bindings(e, spec.observations):
             ads[ad][field] = answer
-        for review in spec.reviews.ads:
+        for review in spec.reviews.ads if spec.reviews else []:
             ads[review.ad_id]["approval"] = dict(decision=review.decision, reason=review.why)
+    from inspection import second_ad
+    routing = spec.request_intent
+    target = second_ad(e, routing)
+    windows = {}
+    funded = {a["ad_variant_id"] for a in result["allocations"]}
+    if routing and (spec.test or (routing.video_edit and spec.proposal_quote)):
+        for obs in spec.observations or []:
+            if obs.start_ms is None:
+                continue
+            for ad in sorted(funded):
+                if target and target != ad:
+                    continue
+                if obs.sha256 not in {media()["paths"][p] for p in e.ads[ad]["media_paths"]}:
+                    continue
+                ref = timestamp(obs.start_ms) + "–" + timestamp(obs.end_ms)
+                if not any(c["ad"] == ad for c in clips.values()):
+                    windows.setdefault(ad, {})[ref] = obs.answer
     # Segment descriptions from the index are search hints, never shot evidence.
     for key, clip in clips.items():
         row = e.sources[key]
@@ -216,6 +233,11 @@ def packet(e, spec, result):
         calculations.append({"settled_zero": condition[0], "required": "Propose a creative test for this ad"})
     replaced = {did for did in ds if final_outcome(e, did)}
     return {
+        "_engagement": bool(routing and routing.engagement_target),
+        "_target": target,
+        "_instruction": routing.instruction.quote if routing and routing.instruction else None,
+        "_windows": windows,
+        "_crops": [o.answer for o in spec.observations or [] if o.zoom_region],
         "_openings": {
             ad: [obs["segments"][0]["on_screen"] for path in e.ads[ad]["media_paths"]
                  if (obs := media()["assets"][media()["paths"][path]]["observation"])["segments"]]
@@ -344,7 +366,7 @@ def visual_addition(line):
 def matched_clicks(facts):
     """Pair a named peer extract only with visible client reports of the same event."""
     question = facts["request"]["question"]
-    if not re.search(r"engagement target", question, re.I):
+    if not facts.get("_engagement"):
         return []
     named = set(ID.findall(question))
     groups = {"peer": [], "campaign": []}
@@ -394,6 +416,45 @@ existing solo opening against a grouped presentation of the featured products.
 Change only the grouping. Keep people, action, setting, framing and duration
 identical. Never propose adding an existing shot. Describe
 the contrast without inventing timestamps. Cite the opening in details."""
+    if facts.get("_instruction"):
+        visible["must_answer"] = facts["_instruction"]
+        instructions += """
+Answer must_answer explicitly in the rationale. State what to tell the user
+for EVERY named step and status. Distinguish proposed guidance from current content."""
+    if facts.get("_target"):
+        visible["required_base_ad"] = facts["_target"]
+        instructions += """
+Use required_base_ad as the sole proposed control and creative target.
+It is the second named client variant. Check its actual copy independently."""
+    if facts.get("_windows"):
+        if facts.get("_crops"):
+            # A small label crop has no authority over the composition of the shot.
+            for ad in visible["ads"].values():
+                for key in list(ad):
+                    if ".inspection" in key and ad[key] in facts["_crops"]:
+                        del ad[key]
+        visible["inspected_video"] = facts["_windows"]
+        instructions += """
+The client requests a VIDEO edit. This takes precedence over copy suggestions.
+Use one inspected_video ad ID for base_ad, creative ad_variant_id and source_id.
+Set creative.reference to its EXACT inspected timestamp range. This is original
+footage, not playback evidence. State what is visible and how to change the
+shot, framing or overlay timing there. No caption edit. Supply a creative and
+one proposal. In varied and proposed_change specify the same visual edit.
+Keep copy, use case, setting, action and all OTHER footage unchanged, never
+hold all media fixed. For earlier instructions vary only when a visual prompt
+appears, preserving its wording. Do not infer exact onset between samples.
+Keep the proposed edit outside today's rollout and respect signed test timing.
+Name the exact requested cue in both varied and proposed_change. Do not move
+an unrelated slogan or change the entire scene. If an instruction is present
+only in the ad copy, adapt that instruction as a proposed early overlay over
+the inspected action. Do not claim it already appears in the footage. For a
+framing test, keep the same action and show the requested physical detail."""
+        if all(not ref.startswith("00:00–") for windows in facts["_windows"].values() for ref in windows):
+            instructions += """
+This is the inspected later demonstration. Move this actual footage earlier
+in the cut. Identify the visible action, the exact source interval and the
+destination at the opening. No new overlay, caption or wording. Vary order only."""
     return [
         {"role": "system", "content": instructions},
         {"role": "user", "content": compact(visible)},
@@ -426,7 +487,8 @@ class NumericAudit:
 
     def __init__(self, facts):
         self.inspection_quotes = {
-            f"Visual inspection ({field}{', sampled frames only' if '[' in field else ''}): «{value}»"
+            f"Visual inspection ({field}{', sampled frames only' if '[' in field else ''}"
+            f"{', enlarged crop only' if value in facts.get('_crops', []) else ''}): «{value}»"
             for ad in facts["ads"].values() for field, value in ad.items() if ".inspection" in field
         }
         self.inspection_quotes.update(copy_anchor(ad, item) for ad, item in facts["ads"].items())
@@ -437,6 +499,8 @@ class NumericAudit:
         self.ids.update(facts["ads"])
         self.ids.update(facts["evidence"])
         self.times = {t for c in facts["clips"].values() for t in c["reference"].split("–")}
+        self.times.update(t for windows in facts.get("_windows", {}).values()
+                          for ref in windows for t in ref.split("–"))
         self.dates = set(facts["pending_dates"].values())
         self.values, self.usd, self.pct = set(), set(), set()
         req = facts["request"]
@@ -633,6 +697,8 @@ def comparisons(obj, facts):
         check("arms" not in item or item.get("base_ad") is not None,
               "Use base_ad instead of specifying two existing ads")
         base = item.get("base_ad") or (targets[0] if len(targets) == 1 else None)
+        if facts.get("_target"):
+            check(base == facts["_target"], "Test the second named variant " + facts["_target"])
         check(base in targets, "Set base_ad to one control in the test market: " + ", ".join(targets))
         check(isinstance(item["varied"], list) and len(item["varied"]) == 1
               and text(item["varied"][0]), "Specify only one edit")
@@ -644,7 +710,14 @@ def comparisons(obj, facts):
         change = item["varied"][0]
         check(not set(re.findall(r"\bad_\d+\b", compact(item))) - {base},
               "Use only one ad. Never test different existing creatives against one another.")
-        check_edit_description(change, facts["ads"][base]["copy"])
+        if facts.get("_windows"):
+            check_visual_change(change, item["held_fixed"])
+            window = obj["creative"][0]["reference"]
+            if window not in change:
+                change = f"{window} — {change}"
+                item = dict(item, varied=[change])
+        else:
+            check_edit_description(change, facts["ads"][base]["copy"])
         arms = [f"{base} unchanged", f"{base} with only this change: {change}"]
         item = dict(item, held_fixed=list(dict.fromkeys([*item["held_fixed"], "audience", "placement",
                     "offer", "destination", "CTA and all copy and media outside the single edit",
@@ -668,6 +741,16 @@ def comparisons(obj, facts):
     return output
 
 
+def check_visual_change(change, fixed):
+    check(re.search(r"\b(shot|footage|overlay|framing|frame|video|on-screen|close-up|visual|cut)\b",
+                    change, re.I) and not re.search(r"\b(?:add|move|edit|rewrite) (?:the )?(?:ad )?"
+                                                   r"(?:copy|caption|sentence)\b", change, re.I),
+          "Vary the shot or overlay in the inspected window, keeping the caption unchanged")
+    check(not any(re.fullmatch(r"(?:all |same |the )?(?:video|media|footage)(?: unchanged)?",
+                               x.strip(), re.I) for x in fixed),
+          "Only hold the remaining footage fixed")
+
+
 def creative_items(obj, facts):
     result = []
     check(len(obj["creative"]) <= 1, "Use at most one creative recommendation")
@@ -676,7 +759,11 @@ def creative_items(obj, facts):
         check(base is None or facts["ads"][base]["origin"] == "campaign", "Use a client ad")
         ref = item["reference"]
         check(all(text(v) for v in (ref, item["element"], item["proposed_change"])), "Incomplete creative")
-        if source in facts["clips"]:
+        if facts.get("_windows"):
+            check(base == source and ref in facts["_windows"].get(base, {}),
+                  "Use the inspected ad ID and exact video interval as reference")
+            check_visual_change(item["proposed_change"], [])
+        elif source in facts["clips"]:
             clip = facts["clips"][source]
             check(clip["scene"], "No inspection for that exact window. Use a verified segment or copy instead.")
             check(
@@ -840,10 +927,15 @@ def render(draft, facts):
             )
     check(not re.match(r"(?i)\s*(?:I|we) agree\b", draft["rationale"]),
           "State the recommendation directly, without reviewing the allocation.")
+    from intent import validate_display_claim
+    for ad in facts["ads"].values():
+        validate_display_claim(ad, compact(draft))
     creative = creative_items(draft, facts)
     changes = [item["proposed_change"] for item in creative]
     changes.extend(change for item in draft["proposed"] for change in item.get("varied", []))
-    if any(visual_addition(change) for change in changes):
+    if facts.get("_windows"):
+        check(creative and draft["proposed"], "Supply the visual edit and comparison")
+    elif any(visual_addition(change) for change in changes):
         openings = {k: v for k, v in facts["_openings"].items() if v}
         raise ValueError("Do not assume a visual is missing. Change an existing feature instead. "
                          "Indexed openings " + compact(openings))
@@ -996,10 +1088,17 @@ def template(facts):
                 "finding": "Compare the assigned variants within their recorded audience only.",
             }
         )
+    if facts.get("_windows"):
+        # Writer exhaustion must not silently replace a visual intervention with copy.
+        draft["rationale"] += " Defer the video comparison pending a verified edit."
+        draft.update(creative=[], proposed=[])
+        return dict(rationale=draft["rationale"], creative_recommendations=[], comparisons=[],
+                    evidence_refs=evidence(facts, draft, []))
     if facts.get("_proposal") or any("estimated_cost_usd" in x for x in facts["calculations"]):
         draft["proposed"].append(
             {
-                "base_ad": facts["allocations"][0]["ad_variant_id"] if funded else next(iter(facts["ads"])),
+                "base_ad": facts.get("_target") or (
+                    facts["allocations"][0]["ad_variant_id"] if funded else next(iter(facts["ads"]))),
                 "varied": ["opening line"],
                 "held_fixed": ["audience", "placement", "offer", "CTA", "media"],
                 "decision_rule": "Adopt the rewrite only after an affordable randomized test.",

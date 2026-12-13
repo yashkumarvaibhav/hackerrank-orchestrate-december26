@@ -46,6 +46,7 @@ class PlannerTests(unittest.TestCase):
                 side_effect=lambda e, *_: Intent(Mode("standard", e.request["question"][:30]), None, None, None),
             ),
             patch("planner.proposal_request", return_value=None),
+            patch("planner.request_intent", return_value=None),
         ]:
             mock.start()
             self.addCleanup(mock.stop)

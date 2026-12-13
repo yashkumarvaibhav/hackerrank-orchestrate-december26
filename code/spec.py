@@ -148,6 +148,15 @@ class Intent:
 
 
 @dataclass(frozen=True)
+class RequestIntent:
+    engagement_target: Cue | None
+    screen_text: Requirement | None
+    video_edit: Cue | None
+    second_variant: Cue | None
+    instruction: Cue | None
+
+
+@dataclass(frozen=True)
 class Review:
     ad_id: str
     decision: Literal["pass", "fail"]
@@ -169,6 +178,7 @@ class Observation:
     answer: str
     start_ms: int | None
     end_ms: int | None
+    zoom_region: str | None = None
 
 
 @dataclass(frozen=True)
@@ -187,6 +197,7 @@ class DecisionSpec:
     audit: Audit | None = None
 
     intent: Intent | None = None
+    request_intent: RequestIntent | None = None
     reviews: Reviews | None = None
     proposal_quote: str | None = None
     observations: list[Observation] | None = None
@@ -228,7 +239,12 @@ class DecisionSpec:
 
     def validate(self, e):
         decode(DecisionSpec, asdict(self))
-        if self.observations and not self.reviews:
+        if self.request_intent:
+            from intent import validate_routing
+            validate_routing(e, self.request_intent)
+        if self.observations and not self.reviews and not (
+            self.request_intent and self.request_intent.video_edit
+        ):
             raise ValueError("Inspection without review")
         if self.intent:
             from intent import creative_fields, validate_intent, validate_reviews

@@ -4,6 +4,7 @@ import hashlib
 import json
 import subprocess
 from dataclasses import asdict, dataclass
+from typing import Literal
 
 from evidence import DATA
 from media_index import frame, part
@@ -84,7 +85,7 @@ def sample_times(start, end):
     return sorted(times)
 
 
-def inspect_media(client, trace, q, item):
+def inspect_media(client, trace, q, item, *, region=None):
     validate(q, item)
     event = reserve(trace, "inspect_media", asdict(q))
     path = DATA / item["path"]
@@ -101,8 +102,19 @@ def inspect_media(client, trace, q, item):
             "State uncertainty. Do not make an approval decision. Question: " + q.question,
         }
     ]
+    if region:
+        event["zoom"] = asdict(region)
     if q.start_ms is None:
-        parts.append(part(data))
+        if not region:
+            from writer import media
+            objects = media()["assets"][digest]["observation"]["objects"].lower()
+            if any(word in objects for word in ("smartphone", "tablet", "mobile phone")):
+                parts[0]["text"] += (
+                    " Distinguish the rear surface from the display. Which side faces the viewer "
+                    "and which faces the user? Reflections or a dark surface alone do not establish "
+                    "screen visibility. Identify any camera lenses. If unsure, describe the device only."
+                )
+        parts.append(part(enlarge(data, region) if region else data))
     else:
         times = sample_times(q.start_ms, q.end_ms)
         event["frames_ms"] = times
@@ -118,7 +130,7 @@ def inspect_media(client, trace, q, item):
                 raise ValueError("Cannot decode video") from exc
             if not png:
                 raise ValueError("Empty frame")
-            parts.extend([{"type": "text", "text": f"{ms} ms"}, part(png)])
+            parts.extend([{"type": "text", "text": f"{ms} ms"}, part(enlarge(png, region) if region else png)])
     calls = []
     raw = client.complete([{"role": "user", "content": parts}], {"answer": "string"}, calls, only=META)
     trace["calls"].extend(dict(c, stage="inspection") for c in calls)
@@ -138,7 +150,12 @@ def inspect_media(client, trace, q, item):
 
 def inspect_edit(e, spec, client, trace):
     """Use a remaining tool slot to verify a served candidate window after booking."""
-    if not spec.reviews or len(trace.get("tools", [])) >= 2:
+    if len(trace.get("tools", [])) >= 2:
+        return
+    if spec.request_intent and spec.request_intent.video_edit and spec.proposal_quote:
+        if inspect_opening(e, spec, client, trace):
+            return
+    if not spec.reviews:
         return
     from solver import solve
     booked = {(a["ad_variant_id"], a["scope"]["scope_id"]) for a in solve(e, spec)["allocations"]}
@@ -160,6 +177,7 @@ def inspect_edit(e, spec, client, trace):
             continue
         q = Question(key, "Describe only clearly visible actions, framing, text and screen edges in these frames. Distinguish people and objects. Do not infer mood, hidden content or actions between frames.", start, end)
         inspect_media(client, trace, q, item)
+        zoom_if_needed(client, trace, items, spec.request_intent.screen_text if spec.request_intent else None)
         return
 
 
@@ -167,7 +185,8 @@ def observations(trace):
     from spec import Observation
 
     return [
-        Observation(**x["arguments"], sha256=x["sha256"], answer=x["answer"])
+        Observation(**x["arguments"], sha256=x["sha256"], answer=x["answer"],
+                    zoom_region=x.get("zoom", {}).get("name"))
         for x in trace.get("tools", [])
         if x["tool"] == "inspect_media"
     ] or None
@@ -226,6 +245,8 @@ def citations(e, observations, source_ids):
             continue
         if "[" in field:
             field += ", sampled frames only"
+        if any(obs.zoom_region and obs.answer == answer for obs in observations or []):
+            field += ", enlarged crop only"
         yield ad, field, answer
 
 
@@ -249,7 +270,19 @@ def audit_tools(e, spec, trace, refs):
     if not visual:
         return
     items = assets(e)
-    for event, call in zip(visual, responses, strict=True):
+    for index, (event, call) in enumerate(zip(visual, responses, strict=True)):
+        if "zoom" in event:
+            if index != 1 or any(event["arguments"][k] != visual[0]["arguments"][k]
+                                 for k in ("asset", "start_ms", "end_ms")):
+                raise ValueError("Zoom must repeat the first inspection window")
+            check_region(ReadPlan(Region(**event["zoom"])))
+            if any(event["zoom"][key] not in visual[0]["answer"]
+                   for key in ("tentative_label", "uncertainty")):
+                raise ValueError("Missing evidence for the requested crop")
+            if not any(c.get("cache_key") == event.get("locator_key") and
+                       json.loads(c["raw"]) == {"region": event["zoom"]}
+                       for c in trace["calls"] if c.get("stage") == "creative review" and "raw" in c):
+                raise ValueError("Crop differs from locator response")
         item = items[event["arguments"]["asset"]]
         if (
             (event["arguments"].get("start_ms") is not None and event.get("frames_ms") !=
@@ -269,3 +302,179 @@ def audit_tools(e, spec, trace, refs):
         for ad, field, answer in citations(e, spec.observations, details):
             if f"Visual inspection ({field}): «{answer}»" not in details.get(ad, ""):
                 raise ValueError("Missing inspection citation")
+
+
+@dataclass(frozen=True)
+class Region:
+    name: str
+    tentative_label: str
+    uncertainty: str
+    left: int
+    top: int
+    right: int
+    bottom: int
+
+
+@dataclass(frozen=True)
+class ReadPlan:
+    region: Region | None
+
+
+LOCATE = """Choose a crop only when the observation gives a plausible but uncertain
+reading of a relevant small label. Ignore uncertainty about unrelated details,
+percentages, general fine print, motion, colors and occlusion of unrelated objects.
+Return null region if no tentative label needs verification. Otherwise describe the
+region by position WITHOUT repeating candidate text. Estimate its bounding box as
+integer percentages of full frame from top left. Include padding for uncertainty
+and movement. For a central region include the middle half of the frame.
+Copy two exact substrings from observation: tentative_label is the guessed text itself,
+uncertainty is the low-confidence qualifier for THAT reading. If either is missing,
+return {"region":null}. Low uncertainty means high confidence. Never zoom a
+confident label just because other text is unclear or a percentage is estimated. Schema: """
+
+
+def check_region(plan):
+    r = plan.region
+    if r and not (r.name.strip() and 0 <= r.left < r.right <= 100 and
+                  0 <= r.top < r.bottom <= 100 and min(r.right-r.left, r.bottom-r.top) >= 5):
+        raise ValueError("Use a named visible region at least five percent across inside the frame")
+
+
+def enlarge(native, region):
+    """Crop the native pixels before scaling, with no generative reconstruction."""
+    check_region(ReadPlan(region))
+    crop = (f"crop=iw*{region.right-region.left}/100:ih*{region.bottom-region.top}/100:"
+            f"iw*{region.left}/100:ih*{region.top}/100:exact=1,"
+            "scale='min(1200,iw*6)':'min(1200,ih*6)':force_original_aspect_ratio=decrease:flags=lanczos")
+    return subprocess.check_output(["ffmpeg", "-v", "error", "-threads", "1", "-i", "pipe:0",
+                                    "-vf", crop, "-frames:v", "1", "-threads", "1",
+                                    "-f", "image2pipe", "-vcodec", "png", "-"], input=native)
+
+
+def zoom_if_needed(client, trace, items, screen_text):
+    """A text-only locator proposes the region. Only a second pixel call can read it."""
+    from intent import ask
+    tools = trace.get("tools", [])
+    if len(tools) != 1 or tools[0]["tool"] != "inspect_media":
+        return False
+    first = tools[0]
+    def verify(plan):
+        check_region(plan)
+        if plan.region and not all(x.strip() and x in first["answer"] for x in
+                                   (plan.region.tentative_label, plan.region.uncertainty)):
+            raise ValueError("Quote the uncertain reading and qualifier verbatim or use null")
+
+    plan = ask(client, trace, ReadPlan, LOCATE, {
+        "observation": first["answer"], "question": first["arguments"]["question"],
+        "required_text": screen_text.quote if screen_text else None,
+    }, verify, stage="creative review")
+    if not plan.region:
+        return False
+    q = Question(**{**first["arguments"], "question":
+        "Read the small text in the enlarged crop independently. Transcribe the clearest heading "
+        "and its position, distinguish it from nearby content and state confidence. Do not guess."})
+    locator_key = trace["calls"][-1]["cache_key"]
+    event = inspect_media(client, trace, q, items[q.asset], region=plan.region)
+    event["locator_key"] = locator_key
+    return True
+
+
+def second_ad(e, routing):
+    """Resolve an ordinal against distinct client IDs in mention order."""
+    import re
+    if routing and routing.second_variant:
+        ids = list(dict.fromkeys(k for k in re.findall(r"\bad_\d+\b", e.request["question"])
+                                 if k in e.ads and e.ads[k]["ad_source"] == "campaign"))
+        if len(ids) < 2:
+            raise ValueError("Missing named second variant")
+        return ids[1]
+
+
+@dataclass(frozen=True)
+class Opening:
+    asset: str
+
+
+@dataclass(frozen=True)
+class Demonstration:
+    start_ms: int | None
+
+
+@dataclass(frozen=True)
+class EditOperation:
+    operation: Literal["reframe", "prompt", "reorder_demo"]
+
+
+def inspect_opening(e, spec, client, trace):
+    from intent import ask
+    from solver import solve
+    from writer import media
+
+    target = second_ad(e, spec.request_intent)
+    funded = {x["ad_variant_id"] for x in solve(e, spec)["allocations"]}
+    candidates = {}
+    items = assets(e)
+    for key, item in items.items():
+        if not item["duration_ms"]:
+            continue
+        for alias in item["aliases"]:
+            ad = alias.split(".")[0]
+            if ad not in funded or (target and ad != target):
+                continue
+            if any(d["video_segment_metrics"] for d in e.deliveries.values() if d["ad_id"] == ad):
+                continue  # use the served-window path below
+            first = media()["assets"][item["digest"]]["observation"]["segments"][0]
+            candidates[key] = dict(ad=ad, copy=e.ads[ad]["ad_copy"], opening=first)
+    if not candidates:
+        return False
+
+    def verify(choice):
+        if choice.asset not in candidates:
+            raise ValueError("Choose one listed asset")
+
+    key = next(iter(candidates))
+    if len(candidates) > 1:
+        choice = ask(client, trace, Opening,
+                     "Choose the funded video whose opening best tests this visual change while "
+                     "preserving its setting and use case. Use the original subject as control. Schema: ",
+                     dict(edit=spec.request_intent.video_edit.quote, options=candidates), verify,
+                     stage="creative review")
+        key = choice.asset
+    opening = candidates[key]["opening"]
+    # When reordering an existing demonstration, verify the source shot itself.
+    segments = media()["assets"][items[key]["digest"]]["observation"]["segments"]
+    shots = {s["start_ms"]: s for s in segments if s["end_ms"] - s["start_ms"] >= 250}
+
+    def validate_shot(choice):
+        if choice.start_ms is not None and choice.start_ms not in shots:
+            raise ValueError("Choose a listed start_ms or null")
+
+    choice = ask(client, trace, Demonstration,
+        "Return a later source shot start_ms ONLY if the test specifically requests moving "
+        "an existing visual demonstration earlier and the index shows the actual action or UI. "
+        "Choose the most explicit view. For reframing, grouping, instruction overlays, copy cues "
+        "or a demo not shown in the source, return null. Schema: ",
+        dict(hypothesis=trace["hypothesis"], shots=list(shots.values())), validate_shot,
+        stage="creative review")
+    # Confirm the requested operation independently of tempting alternative shots.
+    reorder = False
+    if choice.start_ms:
+        operation = ask(client, trace, EditOperation,
+            "Classify the requested edit, using only this hypothesis. Choose reframe for "
+            "showing physical detail or changing composition while preserving an activity. "
+            "Choose prompt for the timing of an instruction, reminder, message or check. "
+            "Choose reorder_demo ONLY for showing an actual demonstration of a process earlier. Schema: ",
+            trace["hypothesis"], lambda _: None, stage="intent")
+        reorder = operation.operation == "reorder_demo"
+    if reorder:
+        shot = shots[choice.start_ms]
+        q = Question(key, "Describe this demonstration and visible actions, screen UI, readable "
+                     "headings and location of any overlays. Report only sampled pixels.",
+                     shot["start_ms"], shot["end_ms"])
+    else:
+        q = Question(key, "Describe this opening shot, including the action, framing, subject, products, "
+                     "visible details and any readable text. Report only sampled pixels.",
+                     opening["start_ms"], opening["end_ms"])
+    inspect_media(client, trace, q, items[key])
+    zoom_if_needed(client, trace, items, spec.request_intent.screen_text)
+    return True

@@ -18,6 +18,7 @@ from solver import solve
 from spec import DecisionSpec, cents, final_outcome
 from writer import (
     NumericAudit,
+    check_visual_change,
     conditional_test,
     contradiction,
     matched_clicks,
@@ -248,6 +249,19 @@ def checks(e, row, spec, facts, replay):
                         errors["reasoning"].append(f"incorrect proposal {key}")
         if control := re.fullmatch(r"(ad_\d+) unchanged", item["arms"][0]):
             base = control.group(1)
+            if facts.get("_target") and facts["_target"] != base:
+                errors["decision"].append("incorrect requested variant")
+            if facts.get("_windows"):
+                edits = row["creative_recommendations"]
+                if (len(edits) != 1 or edits[0]["ad_variant_id"] != base or edits[0]["source_id"] != base
+                        or edits[0]["reference"] not in facts["_windows"].get(base, {})):
+                    errors["evidence"].append("missing inspected window for video comparison")
+                else:
+                    try:
+                        for line in [edits[0]["proposed_change"], *item["varied"]]:
+                            check_visual_change(line, item["held_fixed"])
+                    except ValueError as exc:
+                        errors["reasoning"].append(str(exc))
             if (len(item["varied"]) != 1 or len(item["arms"]) != 2
                     or item["arms"][1] != f"{base} with only this change: {item['varied'][0]}"):
                 errors["reasoning"].append("test does not isolate one edit")

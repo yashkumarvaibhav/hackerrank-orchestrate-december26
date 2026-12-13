@@ -71,6 +71,8 @@ class GroundingTests(unittest.TestCase):
         for key, expected in [("case_160", {"outcome-report_4307", "outcome-report_4306"}),
                               ("case_384", {"outcome-report_4675", "outcome-report_4676"})]:
             facts = self.facts(key)
+            self.assertFalse(matched_clicks(facts))
+            facts["_engagement"] = True
             self.assertEqual({r["report_id"] for _, r in matched_clicks(facts)}, expected)
             facts["request"] = dict(facts["request"], question="Set an engagement target")
             self.assertFalse(matched_clicks(facts))

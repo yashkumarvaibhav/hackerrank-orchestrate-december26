@@ -8,7 +8,7 @@ from decimal import Decimal
 from typing import Literal
 
 import inspection
-from intent import ask, classify, review
+from intent import ask, classify, request_intent, review
 from providers import WORK, compact, save
 from spec import (
     Audit,
@@ -155,6 +155,11 @@ class AuditPlan(CitedSpec):
 
 
 @dataclass(frozen=True)
+class Treatment:
+    kind: Literal["copy", "video"]
+
+
+@dataclass(frozen=True)
 class Proposal:
     kind: Literal["draft_experiment", "none"]
     instruction: str | None
@@ -186,6 +191,7 @@ request for the best version is NOT an experiment. Schema: """,
         question,
         validate,
     )
+    trace["hypothesis"] = choice.hypothesis
     return choice.instruction
 
 
@@ -578,7 +584,8 @@ class Planner:
         }
         try:
             intent = classify(e, self.client, trace)
-            reviews = review(e, self.client, trace, intent) if intent.requirement else None
+            routing = request_intent(e, self.client, trace)
+            reviews = review(e, self.client, trace, intent, routing) if intent.requirement else None
             scopes = {e.deliveries[x.delivery_id]["scope_id"] for x in default_spec(e).snapshots}
             proposal = (
                 proposal_request(e, self.client, trace)
@@ -642,6 +649,7 @@ class Planner:
         spec = replace(
             spec,
             intent=intent,
+            request_intent=routing,
             reviews=reviews,
             observations=inspection.observations(trace),
             proposal_quote=proposal,
@@ -652,6 +660,19 @@ class Planner:
         if guard and guard not in spec.constraints:
             spec = replace(spec, constraints=[*spec.constraints, guard])
             trace["enforced_cap"] = {"source_id": guard.source_id, "quote": current_shared_cap(e.request)[0]}
+        if proposal and not routing.video_edit and any(
+            item["duration_ms"] for item in inspection.assets(e).values()
+        ):
+            # Resolve ambiguous draft cues against the concrete hypothesis and media type.
+            from spec import Cue
+            treatment = ask(self.client, trace, Treatment,
+                "This draft concerns an ad with video. Does it specifically test a visual sequence, "
+                "shot, overlay or timing relative to an on-screen event? If so choose video. "
+                "Use copy for message-only tests or ambiguous phrasing. Schema: ",
+                {"hypothesis": trace["hypothesis"]}, lambda _: None)
+            if treatment.kind == "video":
+                routing = replace(routing, video_edit=Cue(trace["hypothesis"]))
+                spec = replace(spec, request_intent=routing)
         inspection.inspect_edit(e, spec, self.client, trace)
         spec = replace(spec, observations=inspection.observations(trace))
         trace["final_spec"] = asdict(spec)

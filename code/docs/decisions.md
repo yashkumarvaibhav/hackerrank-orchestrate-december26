@@ -1,6 +1,6 @@
 # Decision log · 13 December 2026
 
-See [Scope and visual evidence](#scope-and-visual-evidence) for the current generation package, [README](../README.md) for commands, [verdicts](../evaluation/evaluation.md) for each case and [usage](../evaluation/usage_report.md) for costs. Earlier sections describe development milestones and their historical commands.
+See [Visual tests and zoom](#visual-tests-and-zoom) for the current generation package, [README](../README.md) for commands, [verdicts](../evaluation/evaluation.md) for each case and [usage](../evaluation/usage_report.md) for costs. Earlier sections describe development milestones and their historical commands.
 
 ## Foundation today
 
@@ -588,3 +588,21 @@ A video edit requires an exact asset and served interval in the [inspection evid
 **Measured against 478bc48.** 423 unchanged rows and 77 changed. Evidence changed in 77, rationale in 52, comparisons in 22 and creative recommendations in 21. Only 456 changed allocation and balance. All 500 decision metric arrays were unchanged. The output includes 96 completed comparisons and 106 proposals. Contract and deterministic checks passed on 500 cases with zero fallbacks. The [generation report](../evaluation/usage_report.md) covers 2,310 Muse responses, including 176 inspections. Estimated list cost is $3.464187 for 13,436,208 tokens. The final export used 25 live calls and 2,285 cache hits. Earlier development calls are excluded.
 
 **Judge pending.** The [evaluation](../evaluation/evaluation.md) contains deterministic verdicts only. No judge was run or carried over. The previous 500 Muse verdicts apply only to the previous export. Reproduce the new CSV with the [offline command](../README.md#reproduce-outputcsv-offline). SHA-256 `f7c16e5ee6fd0c9e19d94a2ecd78c2b1ea4128e72e6e25ee144fa8fe41bc94d2`.
+
+## Visual tests and zoom
+
+### 13 December 2026 · generation and deterministic review
+
+**Intent and target.** All 500 cases received a separate typed intent call for peer benchmarking, visible text, visual edits, ordinal variants and instructions. Positive fields quote the question or, for visible text, the applicable notice. The peer and screen-text wording triggers are gone. All 18 shared-cap tests use the second distinct client ad in mention order. The changed controls are ad_136 in 82 and 165, ad_140 in 221, and ad_132 in 495.
+
+**Tests.** A visual draft requires a grounded edit of the inspected video in the creative and the varied arm. The planner distinguishes changing composition, placing a prompt and moving an actual demonstration. Where there is no delivery-level segment report, it cites the ad and the native source interval. Cases 320 and 328 tighten the framing of ad_118 at 00:00–00:00.4, preserving the activity. Cases 138 and 426 test earlier poster guidance over the ad_21 booth footage at 00:00–00:06.059. The former can settle on December 13 and the latter on December 14. Cases 533 and 618 move the inspected workflow footage of ad_42 at 00:09.147–00:10.789 to the opening. The [comparison ledger](visual-test-diff.md) shows the source windows, proposed edits, control IDs and all changed columns.
+
+**Visual claims and instructions.** For still devices, inspect the viewer-facing surface separately from what the user can see. If the visible side is uncertain, cite the device and supported action only. In 157 the checked evidence is the woman holding a phone and the browsing and first-order wording. The same photo occurs in 37 and 242. In 326 the instruction covers the scheduled preview and both publishing statuses. Confirmation on both channels is the counting rule, separate from the words actually present in the ad.
+
+**Zoom.** A text-only locator quotes the tentative label and its uncertainty and names a region with percentage bounds. The second inspection crops the same original pixels before Lanczos enlargement. It does not receive the candidate text. It counts against the two-call budget. The second slot can also be needed to check a different asset. For required text, the planner considers zoom before spending that slot. The trace binds the crop to the locator response, asset, frame times and read. Enlargement does not restore missing detail.
+
+**Controlled comparison.** The planner reran on all five zoomed requests with zoom disabled. Only 456 changed clearance or funding. At 00:09.147–00:10.789 the central popup heading reads “Quick Share” at moderate confidence despite blur. The review cleared ad_194 for $160 in scope_1303. The other edit still failed. The 268 crop confirmed the “New automation” heading. The 402 and 404 crops did not resolve the partial can label. The 639 crop showed the address in two lines. See the ledger for verbatim reads. The no-zoom comparison, development retries and superseded runs are excluded from scored usage.
+
+**Measured against fd3c3de.** The 500-row comparison found 456 byte-identical rows. Evidence and rationale changed on 44, creative recommendations on 39 and comparisons on 36. Only the allocation and balance of case 456 changed. All decision metrics and all 11 historical operational rows were identical. The CSV has 96 completed comparisons and 105 proposals. Case 242 now explains the absence of causal evidence without proposing an optional test.
+
+The [usage report](../evaluation/usage_report.md) covers 2,918 Muse responses including 195 inspections, 14,897,389 tokens and $3.876535 at list rates. The scored export had two live calls and zero fallbacks. All 500 contract checks and deterministic evaluations passed. Model judging remains pending. No previous judge responses are included. CSV SHA-256 `86d6d769735d17e252dd8b38f1a2cf1a9ca342ec8dae613ae031fb7355fab93a`.
