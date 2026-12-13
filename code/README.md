@@ -12,7 +12,7 @@ Use Python 3.10+ with SQLite support. There are no third-party Python packages t
 python3 main.py --offline
 ```
 
-This is the one-command scored run. It needs no keys or network. Expect 500 cases, zero fallbacks and SHA-256 `86d6d769735d17e252dd8b38f1a2cf1a9ca342ec8dae613ae031fb7355fab93a`. A fallback makes scored replay exit unsuccessfully. The runner rebuilds the evidence, model requests, decisions and CSV, writing fresh traces to `.planner/replayed/`.
+This is the one-command scored run. It needs no keys or network. Expect 500 cases, zero fallbacks and SHA-256 `c3d3b6f0bf46c5d3e25241be20fb39fe88b2ffa8ee8fddf053a28911dfea1f57`. A fallback makes scored replay exit unsuccessfully. The runner rebuilds the evidence, model requests, decisions and CSV, writing fresh traces to `.planner/replayed/`.
 
 The shipped response cache lives **inside** [the scored traces](replay/traces/). Planner and writer call records hold 2,817 distinct generation responses across 2,918 calls, indexed by the hash of the request and schema. Runner records capture elapsed time and fallback status. The [visual index](media/observations.json) stores earlier observations. Replay uses neither a previous CSV nor saved allocations as input.
 
@@ -66,7 +66,7 @@ Writer ── frozen amounts + comparison facts → validate numbers and citatio
 Serialize → output.csv → independent contract and decision checks
 ```
 
-The two-tool budget is shared across inspection and lookup. If a tool slot remains after approval, the planner can check an exact served video segment for a possible edit. A clip recommendation requires a matching asset and interval. The evidence includes the inspection answer verbatim. Without that observation the writer can suggest a copy change instead. The writer sees the visible outcomes and secondary reports for referenced deliveries, including peer results and checks outside the main limit. Copy references are checked against the source text. A runner exception holds the full balance for that case and records a diagnostic. Peer ads provide context only. Pending results stay distinct from confirmed zeros.
+The two-tool budget is shared across inspection and lookup. If a tool slot remains after approval, the planner can check an exact served video segment for a possible edit. A clip recommendation requires a matching asset and interval. The trace retains the full inspection. Video citations use verbatim excerpts with […] between separated passages. Without that observation the writer can suggest a copy change instead. The writer sees the visible outcomes and secondary reports for referenced deliveries, including peer results and checks outside the main limit. Copy references are checked against the source text. A runner exception holds the full balance for that case and records a diagnostic. Peer ads provide context only. Pending results stay distinct from confirmed zeros.
 
 For completed comparisons the agent follows assignments to deliveries, pools counts and spend within each arm and checks both the primary result and secondary limit. It attributes a difference to an individual creative detail only when isolated. Otherwise the comparison covers the whole package. A proposed test compares one unchanged funded ad in the test market with a single edit of that ad. A specific conditional zero-outcome request can instead target an unfunded ad. When the whole budget is held, the comparison is prospective only. The writer lists the fixed controls and decision criteria. All 105 proposals quote the current control copy in evidence. Ten respond to explicit settled-zero conditions. Priced tests check both arms and fees against the post-rollout balance, plus inventory, delivery time and reporting lag when specified. A proposal leaves today's balance untouched.
 
@@ -80,10 +80,10 @@ For uncertain small text, a text-only model proposes a named region and quotes b
 
 ## Measured
 
-The full run passed 500 contract checks with no generation fallbacks. See the [generation diff](docs/visual-test-diff.md) for the exact columns that changed and [usage report](evaluation/usage_report.md) for model calls, token totals and cost per request. Cached responses count at list rates. Offline replay incurs no provider charges.
+The full run passed 500 contract checks with no generation fallbacks. See the [rationale diff](docs/rationale-diff.md) for the exact columns that changed and [usage report](evaluation/usage_report.md) for model calls, token totals and cost per request. Cached responses count at list rates. Offline replay incurs no provider charges.
 
 For a fresh generation run in a separate extraction, set `META_MODEL_API_KEY` in the environment and run `python3 main.py`. Optional fallback keys are `GEMINI_API_KEY` and `GROQ_API_KEY`. For a separate live review using the same provider, run `python3 evaluation/evaluate.py scored --muse`. The default live evaluator uses the Gemini chain. Live calls transmit case evidence to providers and may incur charges.
 
 ## Not built
 
-There is no guarantee of identical live answers at temperature zero. Model versions, repairs, availability, the new intent schema and video decoding can change responses. See the [decision history](docs/decisions.md#visual-tests-and-zoom), [case diff](docs/visual-test-diff.md) and [exploration notes](docs/exploration.md). The archive covers scored model replay only. It excludes development snapshots and sample caches. There is no scored ground truth here, so judge agreement cannot establish accuracy or rule out missed errors.
+There is no guarantee of identical live answers at temperature zero. Model versions, repairs, availability, the new intent schema and video decoding can change responses. See the [decision history](docs/decisions.md#plain-allocation-rationales), [case diff](docs/rationale-diff.md) and [exploration notes](docs/exploration.md). The archive covers scored model replay only. It excludes development snapshots and sample caches. There is no scored ground truth here, so judge agreement cannot establish accuracy or rule out missed errors.

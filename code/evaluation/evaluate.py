@@ -65,6 +65,14 @@ def numeric(e, facts, row):
             for name in ("reported_on", "settles_on", "delivery_date"):
                 if source.get(name):
                     audit.values.add(Decimal(source[name][-2:]))
+    # Context-only placements need both a spend citation and the unique qualifying report.
+    cited = {ref["source_id"] for ref in row["evidence_refs"]}
+    for did in cited & e.deliveries.keys():
+        d = e.deliveries[did]
+        records = [r for r in d["outcome_reports"] if r["stage"] == "outcome"
+                   and r["event"] == e.request["success_event"]]
+        if len(records) == 1 and records[0]["report_id"] in cited and records[0]["count"]:
+            audit.usd.add(round(Decimal(str(d["spend_usd"])) / records[0]["count"], 2))
     funded = placements(facts["allocations"])
     winners = [m for p, m in placements(facts["metrics"]).items() if p in funded]
     for field in ("numerator", "denominator"):

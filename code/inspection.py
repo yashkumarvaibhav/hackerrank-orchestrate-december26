@@ -243,9 +243,11 @@ def citations(e, observations, source_ids):
     for ad, field, answer in bindings(e, observations):
         if ad in windows and "[" in field and not any(field.endswith(w) for w in windows[ad]):
             continue
+        crop = any(obs.zoom_region and obs.answer == answer for obs in observations or [])
         if "[" in field:
             field += ", sampled frames only"
-        if any(obs.zoom_region and obs.answer == answer for obs in observations or []):
+            answer = sampled_excerpt(answer)
+        if crop:
             field += ", enlarged crop only"
         yield ad, field, answer
 
@@ -478,3 +480,30 @@ def inspect_opening(e, spec, client, trace):
     inspect_media(client, trace, q, items[key])
     zoom_if_needed(client, trace, items, spec.request_intent.screen_text)
     return True
+
+
+def sampled_excerpt(answer):
+    """Keep verbatim observations. Leave negative inferences in the raw trace."""
+    import re
+
+    negative = re.compile(r"\b(?:no|none|never|nothing|absent|lacks?|without|missing|not visible|"
+                          r"not seen|not shown|not present|not live|doesn't show|cannot see)\b", re.I)
+    parts = re.split(r"(?<=[.!?;])\s+|(?<=\.)(?=No\b)", answer)
+    if not negative.search(answer):
+        return answer
+    kept = []
+    offset = 0
+    for part in parts:
+        if not part:
+            continue
+        start = answer.index(part, offset)
+        offset = start + len(part)
+        if negative.search(part):
+            # Preserve a positive observation before a separate negative clause.
+            part = re.split(r",\s*(?=(?:no|absent|without|not live)\b)", part, flags=re.I)[0]
+        if part and not negative.search(part):
+            end = start + len(part)
+            if kept and not answer[kept[-1][1]:start].strip():
+                start = kept.pop()[0]
+            kept.append((start, end))
+    return " […] ".join(answer[a:b] for a, b in kept) or "Sample inconclusive."

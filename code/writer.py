@@ -486,11 +486,18 @@ class NumericAudit:
     """Separate units and identifiers. No digits from prompts, IDs or prose become scalar facts."""
 
     def __init__(self, facts):
+        from inspection import sampled_excerpt
         self.inspection_quotes = {
             f"Visual inspection ({field}{', sampled frames only' if '[' in field else ''}"
             f"{', enlarged crop only' if value in facts.get('_crops', []) else ''}): «{value}»"
             for ad in facts["ads"].values() for field, value in ad.items() if ".inspection" in field
         }
+        self.inspection_quotes.update(
+            f"Visual inspection ({field}, sampled frames only"
+            f"{', enlarged crop only' if value in facts.get('_crops', []) else ''}): «{sampled_excerpt(value)}»"
+            for ad in facts["ads"].values() for field, value in ad.items()
+            if ".inspection" in field and "[" in field
+        )
         self.inspection_quotes.update(copy_anchor(ad, item) for ad, item in facts["ads"].items())
         self.approved_labels = facts.get("_approved_labels", [])
         self.ids = set(
@@ -1192,6 +1199,10 @@ class Writer:
                 output["evidence_refs"].append({"source_id": key, "detail": detail})
         if spec.observations:
             from inspection import citations
+            from rationale import qualify_visual_claims
+
+            if any(obs.start_ms is not None for obs in spec.observations):
+                qualify_visual_claims(output)
 
             refs = {r["source_id"]: r for r in output["evidence_refs"]}
             for ad, field, answer in citations(e, spec.observations, refs):
@@ -1199,6 +1210,11 @@ class Writer:
                     refs[ad] = {"source_id": ad, "detail": ""}
                     output["evidence_refs"].append(refs[ad])
                 refs[ad]["detail"] = (refs[ad]["detail"] + f" Visual inspection ({field}): «{answer}»").strip()
+        from rationale import explain
+        ledger = explain(e, spec, facts, output, named_sources(e))
+        if ledger:
+            facts["calculations"] = [*facts["calculations"], *ledger]
+            trace["rationale_sources"] = ledger
         trace["unmatched"] = NumericAudit(facts).unmatched(narrative(output))
         check(not trace["unmatched"], "Unsafe template")
         save(self.traces / (e.request["case_id"] + ".json"), trace)

@@ -1,6 +1,6 @@
 # Decision log · 13 December 2026
 
-See [Visual tests and zoom](#visual-tests-and-zoom) for the current generation package, [README](../README.md) for commands, [verdicts](../evaluation/evaluation.md) for each case and [usage](../evaluation/usage_report.md) for costs. Earlier sections describe development milestones and their historical commands.
+See [Plain allocation rationales](#plain-allocation-rationales) for the current generation package, [README](../README.md) for commands, [verdicts](../evaluation/evaluation.md) for each case and [usage](../evaluation/usage_report.md) for costs. Earlier sections describe development milestones and their historical commands.
 
 ## Foundation today
 
@@ -606,3 +606,19 @@ A video edit requires an exact asset and served interval in the [inspection evid
 **Measured against fd3c3de.** The 500-row comparison found 456 byte-identical rows. Evidence and rationale changed on 44, creative recommendations on 39 and comparisons on 36. Only the allocation and balance of case 456 changed. All decision metrics and all 11 historical operational rows were identical. The CSV has 96 completed comparisons and 105 proposals. Case 242 now explains the absence of causal evidence without proposing an optional test.
 
 The [usage report](../evaluation/usage_report.md) covers 2,918 Muse responses including 195 inspections, 14,897,389 tokens and $3.876535 at list rates. The scored export had two live calls and zero fallbacks. All 500 contract checks and deterministic evaluations passed. Model judging remains pending. No previous judge responses are included. CSV SHA-256 `86d6d769735d17e252dd8b38f1a2cf1a9ca342ec8dae613ae031fb7355fab93a`.
+
+## Plain allocation rationales
+
+### 13 December 2026 · offline export and deterministic review
+
+[Writer logic](../rationale.py) uses the cutoff packet and validated decision after the original draft passes its checks. The model requests, solver and booking rules are unchanged. The writer records the extra sources in its trace. The evaluator independently derives contextual costs from the cited delivery spend and unique matching outcome report.
+
+**Delivery breakdown.** For 44 requests the writer locates a pair of ads with opposite cost rankings by device, operating system or placement. It compares exact spend per qualifying outcome before rounding, keeps each ad in its market and identifies ineligible and zero-cap scopes separately. It makes no inference about the pooled winner. In 543 ad_85 leads on eligible Hyderabad iOS at $5.01 versus $8.65. On ineligible Android ad_86 leads at $4.14 versus $9.52. For 94 the two ads also differ in market. Net value and maximum-volume decisions retain their own primary results.
+
+**Availability and reports.** In 34 local approval decisions the current signed ceilings explain both markets. A zero approval and an exhausted backup leave cash held. If the main placement uses the whole budget, approved backup capacity remains unused. For 38 named funnel-only references the qualifying count is unreported. In 582 and 274 the only observations are 1,004 and 1,180 outbound clicks respectively. A reported count of zero does not enter that path.
+
+**Funnel.** Twelve answers identify earlier events and the qualifying definition. Checkout starts and cart counts remain unknown where only orders were reported. Six signed replacements cite both versions. In 604 the signed review cut ad_72 from 60 to 30, below ad_71 at 42. In 272 it cut ad_09 from 273 to 143, below ad_11 at 195.
+
+**Sampled video.** Forty rows change wording or evidence. The inspection trace preserves the original response. The writer quotes excerpts and qualifies negative observations in the rationale, creative guidance and comparison text. Sampling cannot establish absence across a video. The starting CSV already described the closing box in 150 and the Buy and Payment Received text in 258. The latter row is identical. The language checks are heuristic and do not cover every possible paraphrase or verify unseen frames.
+
+**Measured against 669ef93.** [Case lists and before/after examples](rationale-diff.md) cover 168 changed rows and 332 identical rows. All 500 allocations, balances and decision metric arrays match exactly. Evidence changed on 163 rows, rationales on 143, comparisons on 13 and creative recommendations on seven. All 80 tests passed. The deterministic sample baseline matched 37/37 plans and 270 metric pairs. Scored contract and deterministic review passed 500/500 with zero fallbacks. All 2,918 generation calls replayed from cache. The [usage report](../evaluation/usage_report.md) counts 14,897,389 tokens at $3.876535 list cost, with zero new provider calls. No judge rerun or carried verdicts. CSV SHA-256 `c3d3b6f0bf46c5d3e25241be20fb39fe88b2ffa8ee8fddf053a28911dfea1f57`.
