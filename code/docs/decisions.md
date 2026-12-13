@@ -1,6 +1,6 @@
 # Decision log · 13 December 2026
 
-See [Decision-first final writer](#decision-first-final-writer) for the current generation package, [README](../README.md) for commands, [verdicts](../evaluation/evaluation.md) for each case and [usage](../evaluation/usage_report.md) for costs. Earlier sections describe development milestones and their historical commands.
+See [Cross-family review](#cross-family-review) for the current evaluation and [Decision-first final writer](#decision-first-final-writer) for the previous generation package, [README](../README.md) for commands, [verdicts](../evaluation/evaluation.md) for each case and [usage](../evaluation/usage_report.md) for costs. Earlier sections describe development milestones and their historical commands.
 
 ## Foundation today
 
@@ -650,3 +650,21 @@ The [final writer](../brief.py) gets a single case and can return only the ratio
 [Distribution and examples](brief-diff.md) compare the export against bbef12f. The median moved from 554.5 to 225 characters. 490/500 fall within 150–300 and 395/500 contain three sentences. All 500 allocations, balances, metric arrays, comparisons, creative recommendations and ordered citation IDs match the baseline. The [evaluator](../evaluation/evaluate.py) checks the first accepted final response. 424 first replies passed and 76 cases needed repairs. No templates or generation fallbacks. Shortening can omit nuance and deterministic checks cannot guarantee the interpretation of every phrase.
 
 Muse timeouts and provider quotas required staged generation with the configured fallbacks. Accepted final replies by model were gemini-3.1-flash-lite (174), gemini-3.5-flash-lite (188), muse-ember-1.1 (138). The [usage report](../evaluation/usage_report.md) covers 3,593 generation responses, 16,397,206 tokens and $4.463877 at list prices. The final export used the cached calls. No judge ran or supplied verdicts. Contract checks and deterministic review passed 500/500. The sample baseline matched 37/37 plans and 270 metric pairs. CSV SHA-256 `ca70ae56544dbdd0a07e0647ef87f979f78cd13340903e1546a0a89ab95788a0`.
+
+## Cross-family review
+
+### 13 December 2026 · Spark rewrite
+
+The previous export used the Gemini fallback after Ember timeouts for 362 of 500 short rationales (188 Gemini 3.5 Flash-Lite and 174 Gemini 3.1 Flash-Lite). Initial reviews raised concerns about invented restrictions and missing-outcome claims. We stopped the Meta reviews, discarded those verdicts and kept only the 138 Gemini reviews of unchanged Ember answers and the separate Gemini calibration.
+
+[Rewrite](../rewrite.py) replayed the original generation from cached responses. Eight workers sent the 362 selected short-answer requests to Muse Spark 1.3 Contributor. The prompt, verifier and three-repair limit stayed the same. Four rejections retain the earlier verified Ember draft. No Gemini writer is available in the replacement pass. [Contributor mode](https://dev.meta.ai/docs/pricing-rate-limits) permits training on submitted inputs and outputs.
+
+Spark wrote all 362 replacements. 349 passed immediately, 12 after one repair and one after two. The 376 responses used 216,131 input and 1,418,525 output tokens, $0.305318 at list rates. The [full comparison](spark-diff.md) checks all columns against cb4cba9. Exactly 362 rationales changed and all 138 other rows stayed identical. Every evidence detail, source ID, booking, balance, metric, comparison and creative recommendation matched. The new median is 214 characters and 499 of 500 answers are within 150–300. The CSV SHA-256 is `39d2c9cbc9785bf7d0c1efe46cce25d86ae98f7da01005894abb09eaf8fe832c`.
+
+In case 256 the new answer compares observed order costs without inventing an efficiency threshold. In 377 it refers to missing install evidence and no longer says first fulfilled orders are missing. In 441 it compares both download costs and says both deliveries meet the limit. These are model responses and can still contain errors.
+
+Gemini 3.5 Flash-Lite with Gemini 3.1 Flash-Lite fallback reviews every Ember and Spark answer. The [evaluator](../evaluation/evaluate.py) rechecks the accepted writer reply and verifies the full prompt and model request hashes before accepting a saved review. It asks for unsupported claims in the rationale and evidence details, including invented rules or thresholds. The [flag list](../evaluation/flags.md) preserves the judge's reasons for human review. The final review does not alter generation.
+
+Historical sample traces used an older inspection protocol and failed current provenance checks. Calibration uses deterministic sample selections, cutoff records and indexed media with the published answers. The [evaluation](../evaluation/evaluation.md) separates Gemini's calibration flag on case 18 from deterministic findings on 13, 636 and 637. The [usage report](../evaluation/usage_report.md) excludes calibration and superseded development calls from scored totals.
+
+**Quota checkpoint.** The deterministic review passed all 500 cases. Both Gemini models returned HTTP 429 daily quota errors after 302 new reviews. Combined with 138 verified original replies, the judge returned 375 PASS and 65 FLAG across 440 cases. Gemini 3.5 supplied 179 responses and Gemini 3.1 supplied 261. The other 60 have deterministic verdicts only and are excluded from model results. The generation cost was $4.619632 and completed scored reviews added $0.592983 at list rates.

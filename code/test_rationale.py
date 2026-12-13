@@ -131,7 +131,7 @@ class RationaleTests(unittest.TestCase):
         bad = good.replace("$4.14", "$9.52")
         for replies, origin in [([good], "draft"), ([bad, good], "repair"), ([bad, bad], "template")]:
             with tempfile.TemporaryDirectory() as tmp:
-                client = Mock()
+                client = Mock(spark_cases=set())
                 short = "Fund ad_85 $120. Costs per qualifying order reverse by operating system. ad_85 leads on eligible iOS and ad_86 on ineligible Android."
                 if origin != "template":
                     replies.append(json.dumps({"rationale": short}))
@@ -214,3 +214,30 @@ class RationaleTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Hold"):
             read(json.dumps(dict(rationale=line)), facts)
         read(json.dumps(dict(rationale=line + " Hold $65.")), facts)
+
+    def test_spark_exhaustion_preserves_verified_ember_draft(self):
+        from brief import write
+        from evaluation.evaluate import check_brief_origin
+        from providers import META, SPARK
+        facts = self.facts(self.evidence(543))
+        draft = fallback_draft(facts)
+        output = render(draft, facts)
+        original = output["rationale"]
+        trace = {"calls": [{"model": META, "raw": json.dumps(draft)}]}
+        client = Mock(spark_cases={facts["request"]["case_id"]})
+        client.spark_client.models = [SPARK]
+
+        def reject(turns, schema, calls):
+            calls.append(dict(model=SPARK, raw="{}"))
+            return "{}"
+
+        client.spark_client.complete.side_effect = reject
+        write(client, facts, output, trace)
+        self.assertEqual(client.spark_client.complete.call_count, 4)
+        client.complete.assert_not_called()
+        self.assertTrue(trace["retained_ember"])
+        self.assertEqual(original, output["rationale"])
+        self.assertIsNone(check_brief_origin(trace, facts, output))
+        self.assertTrue(check_brief_origin(trace, facts, dict(output, rationale="changed")))
+        trace["calls"].pop()
+        self.assertTrue(check_brief_origin(trace, facts, output))

@@ -13,10 +13,12 @@ from evidence import ROOT
 WORK = Path(__file__).resolve().parent / ".planner"
 REPLAY = WORK.parent / "replay"
 META = "muse-ember-1.1"
+SPARK = "muse-spark-1.3-contributor"
 GEMINI = "gemini-3.5-flash-lite"
 GOOGLE = ("https://generativelanguage.googleapis.com/v1beta/openai", "GEMINI_API_KEY")
 MODELS = {
     META: ("https://api.meta.ai/v1", "META_MODEL_API_KEY"),
+    SPARK: ("https://api.meta.ai/v1", "META_MODEL_API_KEY"),
     GEMINI: GOOGLE,
     "gemini-3.1-flash-lite": GOOGLE,
     "openai/gpt-oss-120b": ("https://api.groq.com/openai/v1", "GROQ_API_KEY"),
@@ -68,6 +70,17 @@ def post(url, key, body):
     return raw, data.get("usage") or {}
 
 
+def request_body(model, messages, schema, structured):
+    body = dict(model=model, messages=messages, temperature=0,
+                response_format={"type": "json_object"})
+    if structured:
+        body["response_format"] = {
+            "type": "json_schema", "json_schema": {"name": "verdict", "schema": schema}
+        }
+    digest = hashlib.sha256(compact([body, schema]).encode()).hexdigest()
+    return body, digest
+
+
 class Client:
     def __init__(self, models, cache=WORK / "cache", offline=False):
         if not models or any(m not in MODELS for m in models):
@@ -75,6 +88,8 @@ class Client:
         self.models = list(models)
         self.cache = cache
         self.responses = None
+        self.spark_cases = set()
+        self.spark_client = None
         self.keys = {} if offline else credentials()
         self.lock = threading.Lock()
         self.next_at = {}
@@ -86,15 +101,21 @@ class Client:
         for stage in ("planner", "writer"):
             for path in (REPLAY / "traces" / stage).glob("*.json"):
                 trace = json.loads(path.read_text(encoding="utf-8"))
+                if stage == "writer" and trace.get("spark_pass"):
+                    self.spark_cases.add(path.stem)
                 for call in trace["calls"]:
                     if "raw" in call:
                         self.responses[call["cache_key"]] = {k: call[k] for k in ("raw", "usage")}
+
+        if self.spark_cases:
+            self.spark_client = Client([SPARK], offline=True)
+            self.spark_client.responses = self.responses
 
     def pace(self, model):
         with self.lock:
             now = time.monotonic()
             start = max(now, self.next_at.get(model, now))
-            self.next_at[model] = start + (0.43 if model == META else 4.2)
+            self.next_at[model] = start + (0.43 if model in (META, SPARK) else 4.2)
         time.sleep(start - now)
 
     def complete(self, messages, schema, calls, *, only=None, structured=False):
@@ -102,13 +123,7 @@ class Client:
             raise ValueError("Model outside configured chain")
         for model in self.models if only is None else [only]:
             url, name = MODELS[model]
-            body = dict(model=model, messages=messages, temperature=0,
-                        response_format={"type": "json_object"})
-            if structured:
-                body["response_format"] = {
-                    "type": "json_schema", "json_schema": {"name": "verdict", "schema": schema}
-                }
-            digest = hashlib.sha256(compact([body, schema]).encode()).hexdigest()
+            body, digest = request_body(model, messages, schema, structured)
             path = self.cache / (digest + ".json")
             info = dict(model=model, cache_key=digest)
             if self.responses is not None:
@@ -130,7 +145,7 @@ class Client:
                 if self.keys or only or model == self.models[-1]:
                     calls.append(dict(**info, error="cache miss without credentials"))
                 continue
-            for attempt in range(2):
+            for attempt in range(6 if model == SPARK or (structured and model == META) else 2):
                 self.pace(model)
                 if model in self.daily_exhausted:
                     break

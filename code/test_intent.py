@@ -8,11 +8,11 @@ from pathlib import Path
 from unittest.mock import patch
 from urllib.error import HTTPError
 
-from evaluation.evaluate import AXES, MODELS, judge_answer
+from evaluation.evaluate import AXES, MODELS, final_writer, judge_answer, judge_models, verify_record
 from evidence import Catalog, requests
 from intent import classify, creative_fields, validate_reviews
 from planner import Planner
-from providers import META, Client
+from providers import META, SPARK, Client, compact
 from solver import solve
 from spec import (
     Conditional,
@@ -175,16 +175,35 @@ class IntentTests(unittest.TestCase):
             self.assertTrue(contradiction(claim, booked, 0), claim)
         self.assertFalse(contradiction("Do not fund ad_310. Book ad_31.", booked, 0))
 
-    def test_judge_transport_and_invalid_response_fall_through_to_groq(self):
+    def test_judge_uses_final_repair_family(self):
         with tempfile.TemporaryDirectory() as tmp:
-            client = Client(MODELS, Path(tmp), offline=True)
-            client.keys = {"GEMINI_API_KEY": "fixture-key", "GROQ_API_KEY": "fixture-key"}
-            verdict = json.dumps({k: {"status": "PASS", "reason": "supported"} for k in AXES})
-            calls = []
-            with patch(
-                "providers.post", side_effect=[HTTPError("url", 403, "", {}, None), ("{}", {}), (verdict, {})]
-            ):
-                result = judge_answer(client, [], calls)
-            self.assertEqual([c["model"] for c in calls], MODELS)
-            self.assertTrue(calls[1]["invalid_verdict"])
-            self.assertEqual(result["decision"], "PASS supported")
+            traces = Path(tmp)
+            (traces / "writer").mkdir()
+            for model in (META, SPARK):
+                trace = {"brief_start": 1, "calls": [
+                    {"model": META, "raw": "draft"}, {"model": META, "raw": "rejected"},
+                    {"model": model, "raw": "accepted"}]}
+                (traces / "writer/example.json").write_text(json.dumps(trace))
+                self.assertEqual(judge_models(final_writer(traces, "example")), MODELS)
+        self.assertEqual(judge_models(None), MODELS)
+        self.assertEqual(judge_models(META), ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"])
+
+    def test_gemini_judge_fallback_and_replay(self):
+        from hashlib import sha256
+        for failure in (HTTPError("url", 403, "", {}, None), ("{}", {})):
+            with tempfile.TemporaryDirectory() as tmp:
+                client = Client(MODELS, Path(tmp), offline=True)
+                client.keys = {"GEMINI_API_KEY": "fixture-key"}
+                verdict = json.dumps({k: {"status": "PASS", "reason": "supported"} for k in AXES})
+                calls = []
+                with patch("providers.post", side_effect=[failure, (verdict, {})]):
+                    result = judge_answer(client, [], calls)
+                self.assertEqual([c["model"] for c in calls], MODELS)
+                self.assertEqual(result["decision"], "PASS supported")
+                record = dict(case_id="x", writer=META, judge_model=MODELS[1], calls=calls,
+                              signature=sha256(compact([]).encode()).hexdigest(), checks={}, judge=result)
+                verify_record(record, "x", {}, [], META)
+                with self.assertRaises(ValueError):
+                    verify_record(dict(record, writer=MODELS[0]), "x", {}, [], MODELS[0])
+                with self.assertRaises(ValueError):
+                    verify_record(dict(record, judge_model=MODELS[0]), "x", {}, [], META)

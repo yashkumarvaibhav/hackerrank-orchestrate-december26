@@ -12,9 +12,9 @@ Use Python 3.10+ with SQLite support. There are no third-party Python packages t
 python3 main.py --offline
 ```
 
-This is the one-command scored run. It needs no keys or network. Expect 500 cases, zero fallbacks and SHA-256 `ca70ae56544dbdd0a07e0647ef87f979f78cd13340903e1546a0a89ab95788a0`. A fallback makes scored replay exit unsuccessfully. The runner rebuilds the evidence, model requests, decisions and CSV, writing fresh traces to `.planner/replayed/`.
+This is the one-command scored run. It needs no keys or network. Expect 500 cases, zero fallbacks and SHA-256 `39d2c9cbc9785bf7d0c1efe46cce25d86ae98f7da01005894abb09eaf8fe832c`. A fallback makes scored replay exit unsuccessfully. The runner rebuilds the evidence, model requests, decisions and CSV, writing fresh traces to `.planner/replayed/`.
 
-The shipped response cache lives **inside** [the scored traces](replay/traces/). Planner and writer call records hold 3,492 distinct generation responses across 3,593 calls, indexed by the hash of the request and schema. Runner records capture elapsed time and fallback status. The [visual index](media/observations.json) stores earlier observations. Replay uses neither a previous CSV nor saved allocations as input.
+The shipped response cache lives **inside** [the scored traces](replay/traces/). Planner and writer call records hold 3,412 distinct generation responses across 3,513 calls, indexed by the hash of the request and schema. Runner records capture elapsed time and fallback status. The [visual index](media/observations.json) stores earlier observations. Replay uses neither a previous CSV nor saved allocations as input.
 
 Each scored intent response supplies a nullable `keep_cue` field. Positive classifications need a verbatim quotation from the question. A separate typed intent call classifies each extracted requirement as creative or operational and repeats its source ID and exact text. The complete limit notice supplies context when an extracted heading is incomplete. A second intent pass quotes the peer target, on-screen text requirement, requested video edit, ordinal variant and instruction when applicable. Both live generation and replay validate the same schema.
 
@@ -34,13 +34,20 @@ The scorer checks allocations, balances, primary and secondary metrics, and sour
 
 ```sh
 python3 evaluation/main.py
-python3 evaluation/evaluate.py scored --offline --dry
-python3 evaluation/reports.py --deterministic
+python3 evaluation/evaluate.py scored --offline
+python3 evaluation/evaluate.py gold --offline
+python3 evaluation/reports.py
 ```
 
-The first command validates the CSV contract. The second checks the scored decisions against cutoff evidence, tool calls, metrics, eligibility, test terms and budget replay. The third rebuilds the [deterministic verdicts](evaluation/evaluation.md) and [usage report](evaluation/usage_report.md) from the bundled traces and generated CSV.
+The first command validates the CSV contract. The next two rebuild the review inputs and verify 500 scored checks, 440 scored model responses and 37 worked reviews. The last command regenerates the [verdicts](evaluation/evaluation.md), [flagged cases with reasons](evaluation/flags.md) and [usage report](evaluation/usage_report.md). Offline verification makes no provider calls.
 
-**Model judge pending.** This generation archive omits the previous run’s judge replies. The independent judge can review the request, brief, recommendation, linked records and media descriptions in a subsequent live run. It cannot edit the allocations.
+**The final writers are Muse Spark 1.3 Contributor (362 cases) and Muse Ember 1.1 (138).** In the previous export Gemini had supplied most short rationales after Ember timeouts. Spark rewrote every one of those 362 answers. All other fields, including evidence details, stayed identical. See the [full comparison](docs/spark-diff.md).
+
+The judge for every answer is `gemini-3.5-flash-lite` with `gemini-3.1-flash-lite` fallback. The evaluator verifies the final writer and rejects a review outside the Gemini chain. It retained the 138 original Gemini reviews after checking the complete inputs and obtained new Gemini reviews for 302 of 362 rewritten rows. **60 rewritten cases have deterministic checks only** after both daily quotas ran out. The 440 completed reviews contain 375 passes and 65 flags. The [evaluation](evaluation/evaluation.md) names both writer and judge for each case.
+
+The judge checks factual claims in the rationale and evidence details against the request, brief and linked records, including whether a claimed rule or threshold exists. It also reviews reasoning and spending. A flag on any axis or deterministic check triggers review. Model reasons can be wrong. Reviewers see the observations supplied by the agent, so they can miss errors in the underlying visual interpretation.
+
+Gemini also reviews the 37 published worked answers using deterministic sample selections and indexed media. Calibration usage is separate. Each [review record](replay/verdicts/) contains the judge model, request hash, calls, usage, verdict and deterministic findings. Scored records include the final writer. Replay checks the assigned family, request hashes and parsed raw response.
 
 ### Per-case pipeline
 
@@ -87,7 +94,7 @@ For 128 allocation requests the writer receives structured facts about delivery 
 
 [The last writer pass](brief.py) receives the question, allocations, remaining budget, validated draft and any required facts. Matched outbound clicks include both delivery IDs, source reports, roles and counts. It returns only a rationale. The first sentence must give the bookings or a full hold. The target is about three sentences and 150–300 characters, with a hard upper bound of 300. Supporting calculations remain in evidence details. The formatter normalizes dollar and percentage notation and preserves inspection quotations.
 
-The short answer must still identify the reversal dimension and the approval ID when applicable. The verifier checks prices, eligibility, rates, counts and ceilings against the answer and cited details together. The final pass gets up to three repairs. Missing or exhausted replies fail the case without substituting a short template. The evaluator rechecks the recorded replies from `brief_start` and compares the first accepted text to the CSV. The earlier draft and template rules above apply before this pass.
+The short answer must still identify the reversal dimension and the approval ID when applicable. The verifier checks prices, eligibility, rates, counts and ceilings against the answer and cited details together. The final pass gets up to three repairs. In the Spark pass, four rejected replies retain the earlier verified Ember rationale. No case needed that path. A missing response fails the run for retry. The evaluator rechecks the recorded replies from `brief_start` and compares the first accepted text to the CSV. The earlier draft and template rules above apply before this pass.
 
 ### Video tests and small labels
 
@@ -97,10 +104,23 @@ For uncertain small text, a text-only model proposes a named region and quotes b
 
 ## Measured
 
-The full run passed 500 contract checks with no generation fallbacks. See the [rationale diff](docs/brief-diff.md) for the exact columns that changed and [usage report](evaluation/usage_report.md) for model calls, token totals and cost per request. Cached responses count at list rates. Offline replay incurs no provider charges.
+The full run passed 500 contract checks with no generation fallbacks. See the [rationale diff](docs/spark-diff.md) for the exact columns that changed and [usage report](evaluation/usage_report.md) for model calls, token totals and cost per request. Cached responses count at list rates. Offline replay incurs no provider charges.
 
-For a fresh generation run in a separate extraction, set `META_MODEL_API_KEY` in the environment and run `python3 main.py`. Optional fallback keys are `GEMINI_API_KEY` and `GROQ_API_KEY`. For a separate live review using the same provider, run `python3 evaluation/evaluate.py scored --muse`. The default live evaluator uses the Gemini chain. Live calls transmit case evidence to providers and may incur charges.
+### Live calls
+
+The [rewrite](rewrite.py) replayed the original planner and draft calls, then used eight workers and only `muse-spark-1.3-contributor` for the selected short answers. The bundled traces mark these cases with `spark_pass`. [Contributor mode](https://dev.meta.ai/docs/pricing-rate-limits) permits Meta to train on submitted inputs and replies. Offline replay does not transmit data.
+
+To resume pending reviews of this export, use a separate extraction, generate the CSV offline, set `GEMINI_API_KEY` and run the commands below. Live calls transmit the evidence and may incur charges. Reviews resume from `.planner/cross-review/`. Publishing replaces the bundled reviews and reports in that extraction.
+
+```sh
+mkdir -p .planner/cross-review
+cp -rn replay/verdicts/. .planner/cross-review/
+python3 evaluation/evaluate.py scored
+python3 evaluation/reports.py --publish
+```
+
+A fresh `python3 main.py` without `--offline` starts the original generation chain using `META_MODEL_API_KEY` and optional Gemini and Groq keys. It does not repeat the historical rewrite selection. Use offline replay to reproduce the submitted CSV.
 
 ## Not built
 
-There is no guarantee of identical live answers at temperature zero. Model versions, repairs, availability, the new intent schema and video decoding can change responses. See the [decision history](docs/decisions.md#decision-first-final-writer), [case diff](docs/brief-diff.md) and [exploration notes](docs/exploration.md). The archive covers scored model replay only. It excludes development snapshots and sample caches. There is no scored ground truth here, so judge agreement cannot establish accuracy or rule out missed errors.
+There is no guarantee of identical live answers at temperature zero. Model versions, repairs, availability, the new intent schema and video decoding can change responses. See the [decision history](docs/decisions.md#cross-family-review), [case diff](docs/spark-diff.md) and [exploration notes](docs/exploration.md). The archive covers scored generation and recorded scored and gold reviews. It excludes development snapshots and sample generation caches. There is no scored ground truth here, so judge agreement cannot establish accuracy or rule out missed errors.
