@@ -1,6 +1,6 @@
 # Scored deterministic evaluation
 
-CSV SHA-256 `e99cef8daf7e3686ee91bb86d9446241e6b6e0cfe24a592bcf85b0adb5ebe6f7`.
+CSV SHA-256 `ca70ae56544dbdd0a07e0647ef87f979f78cd13340903e1546a0a89ab95788a0`.
 
 Judge pending. PASS means the automated checks passed. These checks cover visible sources, tool provenance, selected metrics, proposal structure and timing, approval decisions and budget replay. They cannot establish the accuracy of visual interpretations or every claim in the rationale.
 

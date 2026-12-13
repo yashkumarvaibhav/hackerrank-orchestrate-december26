@@ -114,7 +114,8 @@ class Client:
             if self.responses is not None:
                 result = self.responses.get(digest)
                 if result is None:
-                    calls.append(dict(**info, error="missing recorded response"))
+                    if only or model == self.models[-1]:
+                        calls.append(dict(**info, error="missing recorded response"))
                     continue
                 calls.append(dict(**info, cached=True, **result))
                 return result["raw"]
@@ -126,7 +127,8 @@ class Client:
                 continue
             key = self.keys.get(name)
             if not key:
-                calls.append(dict(**info, error="cache miss without credentials"))
+                if self.keys or only or model == self.models[-1]:
+                    calls.append(dict(**info, error="cache miss without credentials"))
                 continue
             for attempt in range(2):
                 self.pace(model)

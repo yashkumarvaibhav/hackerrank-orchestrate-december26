@@ -992,16 +992,10 @@ def render(draft, facts):
     matched = matched_clicks(facts)
     if matched:
         citations = {ref["source_id"]: ref for ref in result["evidence_refs"]}
-        counts = []
         for did, report in matched:
             source = report["report_id"]
-            counts.append(f"{report['count']} for {did} ({source})")
             citations[source] = dict(source_id=source, detail=f"{did} recorded {report['count']} outbound clicks.")
         result["evidence_refs"] = list(citations.values())
-        conclusion = re.sub(r"^No[.,]\s+", "", result["rationale"], flags=re.I)
-        result["rationale"] = ("Reported outbound clicks were " + " and ".join(counts)
-                               + ". The counts alone cannot establish a common target. "
-                               + conclusion)
     # Render source field names as readable labels without modifying IDs or literal references.
     labels = {
         "cost_per_outcome",
@@ -1260,10 +1254,13 @@ class Writer:
                     refs[ad] = {"source_id": ad, "detail": ""}
                     output["evidence_refs"].append(refs[ad])
                 refs[ad]["detail"] = (refs[ad]["detail"] + f" Visual inspection ({field}): «{answer}»").strip()
-        trace["unmatched"] = NumericAudit(facts).unmatched(narrative(output))
-        check(not trace["unmatched"], "Unsafe template")
         if required:
             trace["rationale_origin"] = ("template" if trace["fallback"] else
                                          "repair" if trace["repair_retries"] else "draft")
+        if not trace["fallback"]:
+            from brief import write
+            write(self.client, facts, output, trace)
+        trace["unmatched"] = NumericAudit(facts).unmatched(narrative(output))
+        check(not trace["unmatched"], "Unverified writer output")
         save(self.traces / (e.request["case_id"] + ".json"), trace)
         return {**result, **output}

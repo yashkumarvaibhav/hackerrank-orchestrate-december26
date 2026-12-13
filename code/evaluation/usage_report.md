@@ -1,6 +1,6 @@
 # Model usage and cost
 
-The final 500-request CSV has SHA-256 `e99cef8daf7e3686ee91bb86d9446241e6b6e0cfe24a592bcf85b0adb5ebe6f7`. The generation total covers the intent (including proposal routing), creative review (including question selection), inspection, planner and writer response chains that produced it, including repairs and locally reused responses. Only deterministic checks ran. No judge calls are included. All per-request averages use 500 requests.
+The final 500-request CSV has SHA-256 `ca70ae56544dbdd0a07e0647ef87f979f78cd13340903e1546a0a89ab95788a0`. The generation total covers the intent (including proposal routing), creative review (including question selection), inspection, planner and writer response chains that produced it, including repairs and locally reused responses. Only deterministic checks ran. No judge calls are included. All per-request averages use 500 requests.
 
 ## Scored workload
 
@@ -13,17 +13,19 @@ Responses include successful provider returns with usage even when output valida
 | creative review | Meta | muse-ember-1.1 | 290 | 290 | 0 | 0 | 277,856 | 912,115 | 1,189,971 | 0.338690 |
 | inspection | Meta | muse-ember-1.1 | 195 | 195 | 0 | 0 | 255,927 | 817,976 | 1,073,903 | 0.304206 |
 | planner | Meta | muse-ember-1.1 | 510 | 510 | 0 | 0 | 1,880,106 | 2,203,095 | 4,083,201 | 0.902691 |
-| writer | Meta | muse-ember-1.1 | 613 | 613 | 0 | 0 | 1,524,466 | 4,026,811 | 5,551,277 | 1.516096 |
+| writer | Google | gemini-3.1-flash-lite | 224 | 224 | 0 | 0 | 151,565 | 16,922 | 168,487 | 0.063274 |
+| writer | Google | gemini-3.5-flash-lite | 232 | 232 | 0 | 0 | 154,379 | 15,990 | 170,369 | 0.086289 |
+| writer | Meta | muse-ember-1.1 | 754 | 754 | 0 | 0 | 1,605,166 | 5,111,456 | 6,716,622 | 1.901371 |
 | media | Meta | muse-ember-1.1 | 84 | 0 | 0 | 1 | 82,268 | 150,177 | 232,445 | 0.058321 |
 
 | Scope | Responses | Live attempts | Input | Output | Total | Tokens/request | List USD | USD/request |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Generation | 2996 | 0 | 4,583,973 | 10,309,032 | 14,893,005 | 29,786.01 | 3.929039 | 0.00785808 |
+| Generation | 3593 | 0 | 4,970,617 | 11,426,589 | 16,397,206 | 32,794.41 | 4.463877 | 0.00892775 |
 | Judge | 0 | 0 | 0 | 0 | 0 | 0.00 | 0.000000 | 0.00000000 |
-| Generation and judge | 2996 | 0 | 4,583,973 | 10,309,032 | 14,893,005 | 29,786.01 | 3.929039 | 0.00785808 |
+| Generation and judge | 3593 | 0 | 4,970,617 | 11,426,589 | 16,397,206 | 32,794.41 | 4.463877 | 0.00892775 |
 | Live generation only | 0 | 0 | 0 | 0 | 0 | 0.00 | 0.000000 | 0.00000000 |
 | Live generation and judge | 0 | 0 | 0 | 0 | 0 | 0.00 | 0.000000 | 0.00000000 |
-| Including one full media index | 3080 | 0 | 4,666,241 | 10,459,209 | 15,125,450 | 30,250.90 | 3.987360 | 0.00797472 |
+| Including one full media index | 3677 | 0 | 5,052,885 | 11,576,766 | 16,629,651 | 33,259.30 | 4.522198 | 0.00904440 |
 
 ## Indexing and sample calibration
 

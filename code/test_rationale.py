@@ -91,7 +91,9 @@ class RationaleTests(unittest.TestCase):
         f = self.facts(e, ("approval", "backup"))
         draft = fallback_draft(f)
         self.assertEqual(f["required_facts"]["binding"], "local ceilings")
-        for term in ("ad-limit_401", "ad-limit_403", "$63", "$0"):
+        # Backup ID and ceiling can live in the cited detail. Approval stays up front.
+        render(dict(draft, rationale="Fund ad_93 $62. Approval ad-limit_401 binds. Hold $63. Returns are 7.64% within 10%."), f)
+        for term in ("ad-limit_401", "$63"):
             with self.assertRaises(ValueError):
                 render(dict(draft, rationale=draft["rationale"].replace(term, "wrong")), f)
         self.assertEqual(self.facts(self.evidence(365), ("approval", "backup"))["required_facts"]["binding"],
@@ -130,6 +132,9 @@ class RationaleTests(unittest.TestCase):
         for replies, origin in [([good], "draft"), ([bad, good], "repair"), ([bad, bad], "template")]:
             with tempfile.TemporaryDirectory() as tmp:
                 client = Mock()
+                short = "Fund ad_85 $120. Costs per qualifying order reverse by operating system. ad_85 leads on eligible iOS and ad_86 on ineligible Android."
+                if origin != "template":
+                    replies.append(json.dumps({"rationale": short}))
                 client.complete.side_effect = replies
                 answer = Writer(client, Path(tmp))(e, spec, solve(e, spec))
                 trace = json.loads((Path(tmp) / "case_543.json").read_text())
@@ -137,9 +142,10 @@ class RationaleTests(unittest.TestCase):
                 self.assertEqual(client.complete.call_count, len(replies))
                 self.assertEqual(trace["fallback"], origin == "template")
                 if origin != "template":
-                    self.assertEqual(answer["rationale"], draft["rationale"])
-                    self.assertIn({"source_id": "delivery_1844", "detail": "Independent model wording."},
-                                  answer["evidence_refs"])
+                    self.assertEqual(answer["rationale"], short)
+                    self.assertTrue(any(x["source_id"] == "delivery_1844" and
+                                        x["detail"].startswith("Independent model wording.")
+                                        for x in answer["evidence_refs"]))
 
     def test_export_cannot_overwrite_valid_model_text(self):
         from evaluation.evaluate import check_writer_origin
@@ -162,3 +168,49 @@ class RationaleTests(unittest.TestCase):
                      comparisons=[], creative_recommendations=[], evidence_refs=[])
         qualify_visual_claims(draft)
         self.assertIn("does not confirm", draft["rationale"])
+
+    def test_short_answer_keeps_bound_evidence(self):
+        from brief import support, read
+        from rationale import verify
+        from evaluation.evaluate import check_brief_origin
+        facts = self.facts(self.evidence(543))
+        output = render(fallback_draft(facts), facts)
+        support(facts, output)
+        notes = {x["source_id"]: x["detail"] for x in output["evidence_refs"]}
+        raw = json.dumps({"rationale": "Fund ad_85 $120.0. Costs per qualifying order reverse by operating system. ad_85 leads on iOS, ad_86 on Android, and the limit is 10.00%."})
+        line = read(raw, facts)
+        self.assertEqual(line, "Fund ad_85 $120. Costs per qualifying order reverse by operating system. ad_85 leads on iOS, ad_86 on Android, and the limit is 10%.")
+        trace = dict(brief_start=0, calls=[dict(raw=raw)])
+        self.assertIsNone(check_brief_origin(trace, facts, dict(rationale=line)))
+        self.assertTrue(check_brief_origin(trace, facts, dict(rationale="changed")))
+        verify(facts["required_facts"], line, notes, 0, facts)
+        with self.assertRaises(ValueError):
+            verify(facts["required_facts"], line.replace("operating system", "market"), notes, 0, facts)
+        with self.assertRaises(ValueError):
+            verify(facts["required_facts"], line, {k: v.replace("$4.14", "$9.52") for k, v in notes.items()}, 0, facts)
+
+    def test_final_writer_rejects_changed_booking_or_extra_fields(self):
+        from brief import read
+        facts = self.facts(self.evidence(543))
+        for reply in (dict(rationale="Fund ad_85 $500 by operating system."),
+                      dict(rationale="Fund ad_85 $120 by operating system.", comparisons=[])):
+            with self.assertRaises(ValueError):
+                read(json.dumps(reply), facts)
+
+    def test_observational_reversal_and_units(self):
+        from brief import read, format_units
+        facts = self.facts(self.evidence(543))
+        self.assertEqual(format_units("USD 62.0, 10.0 percent, 5.01 USD, $12.05 and 3.05%."),
+                         "$62, 10%, $5.01, $12.05 and 3.05%.")
+        with self.assertRaisesRegex(ValueError, "without claiming its cause"):
+            read(json.dumps(dict(rationale="Fund ad_85 $120. The operating system causes a reversal. "
+                                 "ad_85 leads on iOS and ad_86 on Android.")), facts)
+
+    def test_same_price_and_balance_need_separate_explanation(self):
+        from brief import read
+        facts = self.facts(self.evidence(385), ("approval", "backup"))
+        self.assertEqual(facts["balance_usd"], facts["allocations"][0]["allocation_usd"])
+        line = "Fund ad_98 $65. Approval ad-limit_315 blocks Colorado."
+        with self.assertRaisesRegex(ValueError, "Hold"):
+            read(json.dumps(dict(rationale=line)), facts)
+        read(json.dumps(dict(rationale=line + " Hold $65.")), facts)

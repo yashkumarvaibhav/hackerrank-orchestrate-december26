@@ -12,9 +12,9 @@ Use Python 3.10+ with SQLite support. There are no third-party Python packages t
 python3 main.py --offline
 ```
 
-This is the one-command scored run. It needs no keys or network. Expect 500 cases, zero fallbacks and SHA-256 `e99cef8daf7e3686ee91bb86d9446241e6b6e0cfe24a592bcf85b0adb5ebe6f7`. A fallback makes scored replay exit unsuccessfully. The runner rebuilds the evidence, model requests, decisions and CSV, writing fresh traces to `.planner/replayed/`.
+This is the one-command scored run. It needs no keys or network. Expect 500 cases, zero fallbacks and SHA-256 `ca70ae56544dbdd0a07e0647ef87f979f78cd13340903e1546a0a89ab95788a0`. A fallback makes scored replay exit unsuccessfully. The runner rebuilds the evidence, model requests, decisions and CSV, writing fresh traces to `.planner/replayed/`.
 
-The shipped response cache lives **inside** [the scored traces](replay/traces/). Planner and writer call records hold 2,895 distinct generation responses across 2,996 calls, indexed by the hash of the request and schema. Runner records capture elapsed time and fallback status. The [visual index](media/observations.json) stores earlier observations. Replay uses neither a previous CSV nor saved allocations as input.
+The shipped response cache lives **inside** [the scored traces](replay/traces/). Planner and writer call records hold 3,492 distinct generation responses across 3,593 calls, indexed by the hash of the request and schema. Runner records capture elapsed time and fallback status. The [visual index](media/observations.json) stores earlier observations. Replay uses neither a previous CSV nor saved allocations as input.
 
 Each scored intent response supplies a nullable `keep_cue` field. Positive classifications need a verbatim quotation from the question. A separate typed intent call classifies each extracted requirement as creative or operational and repeats its source ID and exact text. The complete limit notice supplies context when an extracted heading is incomplete. A second intent pass quotes the peer target, on-screen text requirement, requested video edit, ordinal variant and instruction when applicable. Both live generation and replay validate the same schema.
 
@@ -63,6 +63,9 @@ Solver ── exact ratios, integer cents, caps, reservations, test feasibility
 Writer ── frozen amounts + comparison facts → validate numbers and citations
   |       retry invalid drafts → grounded template if exhausted
   v
+Final writer → short decision with supporting facts in cited notes
+  |
+  v
 Serialize → output.csv → independent contract and decision checks
 ```
 
@@ -80,6 +83,12 @@ For 128 allocation requests the writer receives structured facts about delivery 
 
 **This export used zero templates across 500 rows.** All 128 required-facts drafts passed on their first attempt. The limit roles and reporting coverage come from a separate typed planner classification with source IDs and verbatim quotes. The report input is the measurement definition. These classifications do not affect ranking or spending.
 
+### Decision-first final writer
+
+[The last writer pass](brief.py) receives the question, allocations, remaining budget, validated draft and any required facts. Matched outbound clicks include both delivery IDs, source reports, roles and counts. It returns only a rationale. The first sentence must give the bookings or a full hold. The target is about three sentences and 150–300 characters, with a hard upper bound of 300. Supporting calculations remain in evidence details. The formatter normalizes dollar and percentage notation and preserves inspection quotations.
+
+The short answer must still identify the reversal dimension and the approval ID when applicable. The verifier checks prices, eligibility, rates, counts and ceilings against the answer and cited details together. The final pass gets up to three repairs. Missing or exhausted replies fail the case without substituting a short template. The evaluator rechecks the recorded replies from `brief_start` and compares the first accepted text to the CSV. The earlier draft and template rules above apply before this pass.
+
 ### Video tests and small labels
 
 When a requested visual experiment has no delivery segment report, the planner checks the indexed source window with `inspect_media`. The reference is the ad ID and exact source interval. It makes no claim about playback. Reframing and prompt edits use the opening. Reordering an existing demonstration requires inspecting that later shot. The writer checks the creative and challenger against the inspected control. The second named variant follows mention order in the request.
@@ -88,10 +97,10 @@ For uncertain small text, a text-only model proposes a named region and quotes b
 
 ## Measured
 
-The full run passed 500 contract checks with no generation fallbacks. See the [rationale diff](docs/writer-diff.md) for the exact columns that changed and [usage report](evaluation/usage_report.md) for model calls, token totals and cost per request. Cached responses count at list rates. Offline replay incurs no provider charges.
+The full run passed 500 contract checks with no generation fallbacks. See the [rationale diff](docs/brief-diff.md) for the exact columns that changed and [usage report](evaluation/usage_report.md) for model calls, token totals and cost per request. Cached responses count at list rates. Offline replay incurs no provider charges.
 
 For a fresh generation run in a separate extraction, set `META_MODEL_API_KEY` in the environment and run `python3 main.py`. Optional fallback keys are `GEMINI_API_KEY` and `GROQ_API_KEY`. For a separate live review using the same provider, run `python3 evaluation/evaluate.py scored --muse`. The default live evaluator uses the Gemini chain. Live calls transmit case evidence to providers and may incur charges.
 
 ## Not built
 
-There is no guarantee of identical live answers at temperature zero. Model versions, repairs, availability, the new intent schema and video decoding can change responses. See the [decision history](docs/decisions.md#model-written-allocation-rationales), [case diff](docs/writer-diff.md) and [exploration notes](docs/exploration.md). The archive covers scored model replay only. It excludes development snapshots and sample caches. There is no scored ground truth here, so judge agreement cannot establish accuracy or rule out missed errors.
+There is no guarantee of identical live answers at temperature zero. Model versions, repairs, availability, the new intent schema and video decoding can change responses. See the [decision history](docs/decisions.md#decision-first-final-writer), [case diff](docs/brief-diff.md) and [exploration notes](docs/exploration.md). The archive covers scored model replay only. It excludes development snapshots and sample caches. There is no scored ground truth here, so judge agreement cannot establish accuracy or rule out missed errors.

@@ -1,6 +1,6 @@
 # Decision log · 13 December 2026
 
-See [Model-written allocation rationales](#model-written-allocation-rationales) for the current generation package, [README](../README.md) for commands, [verdicts](../evaluation/evaluation.md) for each case and [usage](../evaluation/usage_report.md) for costs. Earlier sections describe development milestones and their historical commands.
+See [Decision-first final writer](#decision-first-final-writer) for the current generation package, [README](../README.md) for commands, [verdicts](../evaluation/evaluation.md) for each case and [usage](../evaluation/usage_report.md) for costs. Earlier sections describe development milestones and their historical commands.
 
 ## Foundation today
 
@@ -638,3 +638,15 @@ The previous export from fd8c7f7 replaced 128 accepted drafts in `explain()`. Th
 **Measured against fd8c7f7.** Exactly 128 rows changed, each in rationale and evidence only. The other 372 rows are identical. The original planning fields and all 500 allocations, balances, decision metrics, creative recommendations and comparisons match exactly. Contract and deterministic checks passed 500/500. The sample baseline matched 37/37 and 270 metric pairs. No judge calls or verdict reuse.
 
 The revised writer and classification requests were generated with Muse Ember 1.1 before the final cached export. The [usage report](../evaluation/usage_report.md) accounts for 2,996 cached generation responses including all accepted new requests, 14,893,005 tokens and $3.929039 at list rates. Development probes are excluded. CSV SHA-256 `e99cef8daf7e3686ee91bb86d9446241e6b6e0cfe24a592bcf85b0adb5ebe6f7`.
+
+## Decision-first final writer
+
+### 13 December 2026 · frozen export
+
+The [final writer](../brief.py) gets a single case and can return only the rationale. Keeping the original validated draft makes the comparison findings, test terms and creative edits reproducible independently of this pass. For nine matching click pairs the prompt includes the peer and campaign counts and report IDs. The model writes the contrast. No code sentence precedes it.
+
+[Required-fact checks](../rationale.py) consider the answer and relevant cited notes together. The original model notes remain, with supporting calculations and source links added where needed. Reversal answers still name the dimension, both sides and their observed leaders. Local decisions name the approval ID. A held balance must be explicit even when it equals a funded amount. Formatting removes redundant decimal zeros from dollars and rates. Literal inspection text is preserved.
+
+[Distribution and examples](brief-diff.md) compare the export against bbef12f. The median moved from 554.5 to 225 characters. 490/500 fall within 150–300 and 395/500 contain three sentences. All 500 allocations, balances, metric arrays, comparisons, creative recommendations and ordered citation IDs match the baseline. The [evaluator](../evaluation/evaluate.py) checks the first accepted final response. 424 first replies passed and 76 cases needed repairs. No templates or generation fallbacks. Shortening can omit nuance and deterministic checks cannot guarantee the interpretation of every phrase.
+
+Muse timeouts and provider quotas required staged generation with the configured fallbacks. Accepted final replies by model were gemini-3.1-flash-lite (174), gemini-3.5-flash-lite (188), muse-ember-1.1 (138). The [usage report](../evaluation/usage_report.md) covers 3,593 generation responses, 16,397,206 tokens and $4.463877 at list prices. The final export used the cached calls. No judge ran or supplied verdicts. Contract checks and deterministic review passed 500/500. The sample baseline matched 37/37 plans and 270 metric pairs. CSV SHA-256 `ca70ae56544dbdd0a07e0647ef87f979f78cd13340903e1546a0a89ab95788a0`.

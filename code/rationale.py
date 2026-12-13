@@ -299,13 +299,17 @@ def verify(required, text, details, balance, facts=None):
     absent = [k for k in required["detail_ids"] if k not in notes]
     need(not absent, "Write details for " + ", ".join(absent))
     sentences = re.split(r"(?<=[.!?])\s+", text)
+    for key, note in notes.items():
+        if key in required["detail_ids"] or (facts and key == facts["request"]["case_id"]):
+            sentences.extend(re.split(r"(?<=[.!?])\s+", note))
+    covered = " ".join(sentences)
     lower = text.lower()
     kind = required["kind"]
     if facts:
         booking = facts["allocations"][0]
         funded = placement(booking)
         safety = next(m["secondary"] for m in facts["metrics"] if placement(m) == funded)
-        rates = {Decimal(m["number"].replace(",", "")) for m in NUMBER.finditer(text) if m["pct"]}
+        rates = {Decimal(m["number"].replace(",", "")) for m in NUMBER.finditer(covered) if m["pct"]}
         need(funded[0] in text and has(text, booking["allocation_usd"], True),
              "Name the funded ad ID and exact dollar allocation.")
         need(all(Decimal(str(safety[k])) in rates for k in ("value", "limit")),
@@ -333,30 +337,29 @@ def verify(required, text, details, balance, facts=None):
     elif kind == "limits":
         for item in required["limits"]:
             key, cap, ad = item["limit_id"], item["ceiling_usd"], item["ad"]
+            if item["role"] == "approval":
+                need(re.search(rf"\b{key}\b", text), f"Name the approval {key} in the rationale.")
             need(any(key in s and ad in s and item["role"] in s.lower() and item["region"].lower() in s.lower()
                      and has(s, cap, True)
                      for s in sentences), f"In one sentence cite {key}, {ad}, {item['role']} and ${cap:g}.")
-            need(has(notes.get(key, ""), cap, True), f"Include ${cap:g} in the {key} detail.")
         if balance:
-            need(has(text, balance, True) and re.search(r"held|hold|unspent|unallocated|unused|remain|left", lower),
+            need(has(covered, balance, True) and re.search(r"held|hold|unspent|unallocated|unused|remain|left", covered, re.I),
                  f"Explain why ${balance:g} is held.")
         else:
-            need("budget" in lower, "Explain why the full budget is exhausted.")
+            need("budget" in covered.lower(), "Explain why the full budget is exhausted.")
     elif kind == "reference":
         did = required["delivery"]
-        need(did in text, f"Name {did}.")
-        missing(text, "qualifying count")
-        missing(notes.get(did, ""), f"{did} detail qualifying count")
+        need(did in covered, f"Name {did}.")
+        missing(covered, "qualifying count")
         if required["partial"]:
-            need(re.search("partial|incomplete", lower), "State the reporting window is incomplete.")
+            need(re.search("partial|incomplete", covered, re.I), "State the reporting window is incomplete.")
         for report in required["reports"]:
-            need(has(text, report["count"]), f"Give {report['event']} count {report['count']}.")
-            note = notes.get(report["report_id"], "")
-            need(has(note, report["count"]), f"Include {report['count']} in {report['report_id']} detail.")
+            need(has(covered, report["count"]), f"Give {report['event']} count {report['count']}.")
+
     else:
         for stage in required["unreported"]:
-            need(stage in lower, f"Name {stage}.")
-            missing(text, stage)
+            need(stage in covered.lower(), f"Name {stage}.")
+            missing(covered, stage)
         for record in required["records"]:
             ad = record["ad"]
             for report in (record["early"], record["final"]):

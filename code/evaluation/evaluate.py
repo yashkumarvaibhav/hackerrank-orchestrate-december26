@@ -195,7 +195,8 @@ def checks(e, row, spec, facts, replay):
     if spec.intent:
         for _, report in matched_clicks(facts):
             key = report["report_id"]
-            if key not in cited or key not in row["rationale"]:
+            detail = next((r["detail"] for r in row["evidence_refs"] if r["source_id"] == key), "")
+            if key not in cited or not re.search(rf"\b{report['count']}\b", (detail + " " + row["rationale"]).replace(",", "")):
                 errors["evidence"].append(f"missing shared click report {key}")
     missing = set(named_sources(e)) - cited
     invalid = cited - e.sources.keys()
@@ -353,7 +354,7 @@ def check_writer_origin(trace, facts, row):
 
     if trace.get("required_facts") != facts["required_facts"]:
         return "required writer evidence differs from cutoff recomputation"
-    replies = [c["raw"] for c in trace["calls"] if "raw" in c]
+    replies = [c["raw"] for c in trace["calls"][:trace.get("brief_start")] if "raw" in c]
     if len(replies) not in (1, 2):
         return "expected one draft and at most one repair"
     for index, raw in enumerate(replies):
@@ -372,8 +373,36 @@ def check_writer_origin(trace, facts, row):
         accepted = render(fallback_draft(facts), facts)
     if trace.get("rationale_origin") != origin or trace["fallback"] != (origin == "template"):
         return "incorrect writer provenance"
-    if accepted["rationale"] != row["rationale"] or accepted["evidence_refs"] != row["evidence_refs"]:
+    if "brief_start" in trace:
+        from brief import support
+        support(facts, accepted)
+        if problem := check_brief_origin(trace, facts, row):
+            return problem
+    elif accepted["rationale"] != row["rationale"]:
+        return "export differs from validated writer rationale"
+    if accepted["evidence_refs"] != row["evidence_refs"]:
         return "export differs from validated writer rationale or evidence"
+
+
+def check_brief_origin(trace, facts, row):
+    from brief import read
+    if "brief_start" not in trace:
+        return "missing final writer pass"
+    replies = [c["raw"] for c in trace["calls"][trace["brief_start"]:] if "raw" in c]
+    if not 1 <= len(replies) <= 4:
+        return "invalid final writer attempt count"
+    for index, raw in enumerate(replies):
+        try:
+            notes = {r["source_id"]: r["detail"] for r in row.get("evidence_refs", [])}
+            line = read(raw, facts, notes or None)
+        except (ValueError, TypeError, KeyError, AttributeError):
+            continue
+        if index != len(replies) - 1:
+            return "unnecessary final writer repair"
+        if line != row["rationale"]:
+            return "export differs from final writer response"
+        return
+    return "no accepted final writer reply"
 
 
 def prepare(mode, path, traces):
@@ -397,9 +426,11 @@ def prepare(mode, path, traces):
         replay = solve(e, spec)
         facts = packet(e, spec, replay)
         errors = checks(e, row, spec, facts, replay)
-        if mode == "scored" and facts.get("required_facts"):
+        if mode == "scored":
             writer = json.loads((traces / "writer" / (key + ".json")).read_text())
-            if problem := check_writer_origin(writer, facts, row):
+            if "brief_start" not in writer:
+                errors["reasoning"].append("missing scored rationale")
+            elif problem := (check_writer_origin if facts.get("required_facts") else check_brief_origin)(writer, facts, row):
                 errors["reasoning"].append(problem)
         payload = source_packet(e, row, facts)
         content = json.dumps(

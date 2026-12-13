@@ -74,6 +74,13 @@ class GroundingTests(unittest.TestCase):
             self.assertFalse(matched_clicks(facts))
             facts["_engagement"] = True
             self.assertEqual({r["report_id"] for _, r in matched_clicks(facts)}, expected)
+            from brief import messages
+            import json
+            data = json.loads(messages(facts, "Draft")[1]["content"])
+            pairs = data["required_facts"]["matched_clicks"]
+            self.assertEqual({x["report"] for x in pairs}, expected)
+            self.assertEqual([x["origin"] for x in pairs], ["peer", "campaign"])
+            self.assertEqual([x["count"] for x in pairs], [r["count"] for _, r in matched_clicks(facts)])
             facts["request"] = dict(facts["request"], question="Set an engagement target")
             self.assertFalse(matched_clicks(facts))
 
