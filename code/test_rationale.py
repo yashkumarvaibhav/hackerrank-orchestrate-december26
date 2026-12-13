@@ -1,13 +1,17 @@
 """Regression coverage for the evidence-driven writer, independent of provider access."""
+import json
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import Mock
 from dataclasses import replace
 
 from evidence import Catalog, requests
 from inspection import sampled_excerpt
-from rationale import contrasts, explain, qualify_visual_claims
+from rationale import contrasts, fallback_draft, qualify_visual_claims, source_fields
 from solver import solve
-from spec import default_spec, matching
-from writer import named_sources, packet
+from spec import default_spec, matching, SourceRole, SourceRoles
+from writer import Writer, messages, packet, render
 
 
 class RationaleTests(unittest.TestCase):
@@ -19,64 +23,137 @@ class RationaleTests(unittest.TestCase):
     def evidence(self, number):
         return self.catalog.packet(self.batch[f"case_{number}"])
 
-    def write(self, e):
+    def plan(self, e, kinds=()):
         spec = default_spec(e)
         spec = replace(spec, snapshots=[
             replace(x, outcome_id=max(matching(e, x.delivery_id, "outcome_reports"),
                                       key=lambda r: r["reported_on"])["report_id"])
             for x in spec.snapshots
         ])
-        result = solve(e, spec)
-        result.update(rationale="Original", comparisons=[], creative_recommendations=[])
-        explain(e, spec, packet(e, spec, result), result, named_sources(e))
-        return result["rationale"], {r["source_id"]: r["detail"] for r in result["evidence_refs"]}
+        if kinds:
+            roles = [SourceRole(key, kind, next(iter(field.values())))
+                     for (key, field), kind in zip(source_fields(e, spec).items(), kinds)]
+            spec = replace(spec, source_roles=SourceRoles(roles))
+        return spec
+
+    def facts(self, e, kinds=()):
+        spec = self.plan(e, kinds)
+        return packet(e, spec, solve(e, spec))
 
     def test_reversal_requires_two_supported_sides(self):
         e = self.evidence(543)
-        text, refs = self.write(e)
-        for term in ("iOS (eligible)", "Android (ineligible)", "$5.01", "$8.65", "$4.14", "$9.52"):
-            self.assertIn(term, text)
-        self.assertIn("outcome-report_3876", refs)
+        facts = self.facts(e)
+        req = json.loads(messages(facts)[1]["content"])["required_facts"]
+        self.assertEqual(req["dimension"], "operating system")
+        self.assertEqual([r["cost_usd"] for s in req["sides"] for r in s["best_first"]],
+                         [5.01, 8.65, 4.14, 9.52])
+        draft = fallback_draft(facts)
+        render(draft, facts)
+        for term in ("iOS", "Android", "operating system", "ineligible", "$5.01", "$8.65", "$4.14", "$9.52"):
+            with self.assertRaises(ValueError, msg=term):
+                render(dict(draft, rationale=draft["rationale"].replace(term, "wrong")), facts)
+        with self.assertRaises(ValueError):
+            render(dict(draft, rationale=draft["rationale"].replace("$4.14", "$9.52")), facts)
         e.deliveries["delivery_1844"]["outcome_reports"] = []
         self.assertIsNone(contrasts(e, ("ad_85", "scope_1003")))
 
     def test_distinguish_zero_cap_and_cross_market(self):
-        text, _ = self.write(self.evidence(289))
-        self.assertIn("eligible with a $0 cap", text)
-        self.assertNotIn("pool", text.lower())
-        text, _ = self.write(self.evidence(94))
-        self.assertIn("different markets", text)
-        self.assertIn("Nashik", text)
-        self.assertIn("Parbhani", text)
+        facts = self.facts(self.evidence(289))
+        self.assertIn("eligible with a $0 cap", fallback_draft(facts)["rationale"])
+        draft = fallback_draft(facts)
+        draft["rationale"] += " Pooling reverses the ranking."
+        with self.assertRaises(ValueError):
+            render(draft, facts)
+        side = self.facts(self.evidence(94))["required_facts"]["sides"][0]
+        self.assertEqual({r["region"] for r in side["best_first"]}, {"Nashik", "Parbhani"})
 
     def test_missing_report_and_observed_zero(self):
         e = self.evidence(582)
-        text, refs = self.write(e)
-        self.assertIn("not reported", text)
-        self.assertIn("1004 outbound clicks", refs["delivery_2331"])
+        facts = self.facts(e)
+        draft = fallback_draft(facts)
+        self.assertIsNone(facts["required_facts"]["qualifying_count"])
+        for target in (draft, draft["details"]):
+            key = "rationale" if target is draft else "delivery_2331"
+            saved = target[key]
+            target[key] = saved.replace("not reported", "0")
+            with self.assertRaises(ValueError):
+                render(draft, facts)
+            target[key] = saved
         e.deliveries["delivery_2331"]["outcome_reports"].append(
             dict(stage="outcome", event=e.request["success_event"], count=0,
                  report_id="outcome-report_99999", reported_on=e.request["as_of"], settles_on=None))
-        self.assertNotIn("not reported", self.write(e)[0])
+        self.assertNotIn("required_facts", self.facts(e))
 
-    def test_binding_approval_or_budget(self):
-        text, refs = self.write(self.evidence(514))
-        for term in ("$0 (ad-limit_401)", "$62 (ad-limit_403)", "Hold $63"):
-            self.assertIn(term, text)
-        self.assertNotIn("ad-limit_400", refs)
-        text, _ = self.write(self.evidence(365))
-        self.assertIn("entire budget", text)
-        self.assertIn("$80", text)
+    def test_typed_roles_and_binding_limits(self):
+        e = self.evidence(514)
+        for k in ("ad-limit_401", "ad-limit_403"):
+            e.limits[k] = dict(e.limits[k], reason="Reworded authorization")
+        f = self.facts(e, ("approval", "backup"))
+        draft = fallback_draft(f)
+        self.assertEqual(f["required_facts"]["binding"], "local ceilings")
+        for term in ("ad-limit_401", "ad-limit_403", "$63", "$0"):
+            with self.assertRaises(ValueError):
+                render(dict(draft, rationale=draft["rationale"].replace(term, "wrong")), f)
+        self.assertEqual(self.facts(self.evidence(365), ("approval", "backup"))["required_facts"]["binding"],
+                         "budget")
+        with self.assertRaises(ValueError):
+            self.facts(e, ("approval", "partial"))
+
+    def test_definition_is_classified_independently_of_wording(self):
+        e = self.evidence(99)
+        for r in e.deliveries["delivery_2004"]["outcome_reports"]:
+            r["measurement_definition"] = "Only half the day was captured."
+        f = self.facts(e, ("partial", "partial"))
+        self.assertTrue(f["required_facts"]["partial"])
+        self.assertIn("Only half the day", messages(f)[1]["content"])
 
     def test_missing_stage_and_signed_replacement(self):
-        text, refs = self.write(self.evidence(272))
-        self.assertIn("checkout starts is not reported", text)
-        self.assertIn("273 with 143", text)
-        self.assertIn("behind ad_11", text)
-        self.assertIn("outcome-report_2102", refs)
-        text, _ = self.write(self.evidence(604))
-        self.assertIn("200 directions taps", text)
-        self.assertIn("60 with 30", text)
+        f = self.facts(self.evidence(272), ("replacement",))
+        draft = fallback_draft(f)
+        render(draft, f)
+        for term in ("checkout starts", "273", "outcome-report_2102", "outcome-report_2105"):
+            with self.assertRaises(ValueError):
+                render(dict(draft, rationale=draft["rationale"].replace(term, "wrong")), f)
+        f = self.facts(self.evidence(604), ("replacement",))
+        row = f["required_facts"]["records"][0]
+        self.assertEqual((row["early"]["count"], row["superseded"]["count"], row["final"]["count"]),
+                         (200, 60, 30))
+
+    def test_accept_writer_or_one_repair_then_template(self):
+        e = self.evidence(543)
+        spec = self.plan(e)
+        draft = fallback_draft(self.facts(e))
+        draft["rationale"] = "My recommendation. " + draft["rationale"]
+        draft["details"]["delivery_1844"] = "Independent model wording."
+        good = json.dumps(draft)
+        bad = good.replace("$4.14", "$9.52")
+        for replies, origin in [([good], "draft"), ([bad, good], "repair"), ([bad, bad], "template")]:
+            with tempfile.TemporaryDirectory() as tmp:
+                client = Mock()
+                client.complete.side_effect = replies
+                answer = Writer(client, Path(tmp))(e, spec, solve(e, spec))
+                trace = json.loads((Path(tmp) / "case_543.json").read_text())
+                self.assertEqual(trace["rationale_origin"], origin)
+                self.assertEqual(client.complete.call_count, len(replies))
+                self.assertEqual(trace["fallback"], origin == "template")
+                if origin != "template":
+                    self.assertEqual(answer["rationale"], draft["rationale"])
+                    self.assertIn({"source_id": "delivery_1844", "detail": "Independent model wording."},
+                                  answer["evidence_refs"])
+
+    def test_export_cannot_overwrite_valid_model_text(self):
+        from evaluation.evaluate import check_writer_origin
+        facts = self.facts(self.evidence(543))
+        draft = fallback_draft(facts)
+        draft["rationale"] = "Writer text. " + draft["rationale"]
+        row = render(draft, facts)
+        trace = dict(required_facts=facts["required_facts"], calls=[dict(raw=json.dumps(draft))],
+                     rationale_origin="draft", fallback=False)
+        self.assertIsNone(check_writer_origin(trace, facts, row))
+        self.assertTrue(check_writer_origin(trace, facts, dict(row, rationale="Replacement")))
+        self.assertTrue(check_writer_origin(trace, facts, dict(row, evidence_refs=[])))
+        trace["calls"] *= 2
+        self.assertIn("unnecessary repair", check_writer_origin(trace, facts, row))
 
     def test_video_excerpt_and_negative_draft(self):
         self.assertEqual(sampled_excerpt("No product box is visible in any frame. Red roof."), "Red roof.")

@@ -1,6 +1,6 @@
 # Decision log · 13 December 2026
 
-See [Plain allocation rationales](#plain-allocation-rationales) for the current generation package, [README](../README.md) for commands, [verdicts](../evaluation/evaluation.md) for each case and [usage](../evaluation/usage_report.md) for costs. Earlier sections describe development milestones and their historical commands.
+See [Model-written allocation rationales](#model-written-allocation-rationales) for the current generation package, [README](../README.md) for commands, [verdicts](../evaluation/evaluation.md) for each case and [usage](../evaluation/usage_report.md) for costs. Earlier sections describe development milestones and their historical commands.
 
 ## Foundation today
 
@@ -622,3 +622,19 @@ The [usage report](../evaluation/usage_report.md) covers 2,918 Muse responses in
 **Sampled video.** Forty rows change wording or evidence. The inspection trace preserves the original response. The writer quotes excerpts and qualifies negative observations in the rationale, creative guidance and comparison text. Sampling cannot establish absence across a video. The starting CSV already described the closing box in 150 and the Buy and Payment Received text in 258. The latter row is identical. The language checks are heuristic and do not cover every possible paraphrase or verify unseen frames.
 
 **Measured against 669ef93.** [Case lists and before/after examples](rationale-diff.md) cover 168 changed rows and 332 identical rows. All 500 allocations, balances and decision metric arrays match exactly. Evidence changed on 163 rows, rationales on 143, comparisons on 13 and creative recommendations on seven. All 80 tests passed. The deterministic sample baseline matched 37/37 plans and 270 metric pairs. Scored contract and deterministic review passed 500/500 with zero fallbacks. All 2,918 generation calls replayed from cache. The [usage report](../evaluation/usage_report.md) counts 14,897,389 tokens at $3.876535 list cost, with zero new provider calls. No judge rerun or carried verdicts. CSV SHA-256 `c3d3b6f0bf46c5d3e25241be20fb39fe88b2ffa8ee8fddf053a28911dfea1f57`.
+
+## Model-written allocation rationales
+
+### 13 December 2026 · writer and provenance checks
+
+The previous export from fd8c7f7 replaced 128 accepted drafts in `explain()`. That function has been removed. [Required facts](../rationale.py) now enter the [writer](../writer.py) before generation. The model writes the rationale and required evidence notes. Code expands event and metric labels and removes duplicate parenthetical field names. It preserves the model's numeric formatting. Other solver citations remain available.
+
+**Source roles.** The earlier creative versus operational classification did not distinguish approval from backup and was absent on many local decisions. The planner now classifies relevant active limit reasons and report measurement definitions, after economic planning. Every role needs an exact source ID and supporting quotation. There were 78 such calls, included in intent scope usage. They covered 34 pairs of approvals and backups, 38 missing-outcome references including 19 incomplete windows, and six signed replacements. Note substrings no longer select these branches. A source quotation establishes provenance but cannot guarantee semantic accuracy.
+
+**Writing and repair.** The writer receives both sides of a reversal with their eligible status and caps, or the applicable limit IDs, observed and missing counts, reporting coverage and superseded records. Verification checks dimension and ad-specific prices within each side, mixed eligibility, dated approval IDs with their ceilings and markets, held balance, explicit “not reported” wording, funnel counts and signed changes as applicable. The model gets one repair if rejected. A template can be used on these rows only after two rejected drafts. It uses the same facts and validation. Missing model replies fail the run. Other requests retain their existing retry rules.
+
+**Provenance.** The scored evaluator rechecks the recorded replies in order, rejects unnecessary repairs and premature templates, and compares the rendered text and source notes with the CSV. The [case diff](writer-diff.md) shows 44 delivery breakdowns, 34 approval decisions, 38 references and 12 funnel explanations. All 128 first drafts passed, supplying 669 required evidence notes. No repairs on these 128 and zero writer templates across all 500. Tests cover valid first drafts, successful repair, two invalid drafts, overwritten evidence and overwritten text.
+
+**Measured against fd8c7f7.** Exactly 128 rows changed, each in rationale and evidence only. The other 372 rows are identical. The original planning fields and all 500 allocations, balances, decision metrics, creative recommendations and comparisons match exactly. Contract and deterministic checks passed 500/500. The sample baseline matched 37/37 and 270 metric pairs. No judge calls or verdict reuse.
+
+The revised writer and classification requests were generated with Muse Ember 1.1 before the final cached export. The [usage report](../evaluation/usage_report.md) accounts for 2,996 cached generation responses including all accepted new requests, 14,893,005 tokens and $3.929039 at list rates. Development probes are excluded. CSV SHA-256 `e99cef8daf7e3686ee91bb86d9446241e6b6e0cfe24a592bcf85b0adb5ebe6f7`.

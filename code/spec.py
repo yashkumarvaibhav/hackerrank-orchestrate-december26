@@ -182,6 +182,28 @@ class Observation:
 
 
 @dataclass(frozen=True)
+class SourceRole:
+    source_id: str
+    kind: Literal["approval", "backup", "other_limit", "partial", "replacement", "other_report"]
+    quote: str
+
+
+@dataclass(frozen=True)
+class SourceRoles:
+    roles: list[SourceRole]
+
+    def verify(self, sources):
+        if len(self.roles) != len(sources) or {r.source_id for r in self.roles} != set(sources):
+            raise ValueError("Classify every supplied source exactly once")
+        for r in self.roles:
+            field, value = next(iter(sources[r.source_id].items()))
+            if (field == "reason") != (r.kind in ("approval", "backup", "other_limit")):
+                raise ValueError("Invalid role for source type")
+            if not r.quote.strip() or r.quote not in value:
+                raise ValueError("Quote a contiguous passage from this source")
+
+
+@dataclass(frozen=True)
 class DecisionSpec:
     snapshots: list[Snapshot]
     limit_ids: list[str]
@@ -202,6 +224,7 @@ class DecisionSpec:
     proposal_quote: str | None = None
     observations: list[Observation] | None = None
     slots: list[Slot] | None = None
+    source_roles: SourceRoles | None = None
 
     def blocked_placements(self, e):
         """A signed placement note governs its own scope, not every use of the same ad."""
@@ -239,6 +262,9 @@ class DecisionSpec:
 
     def validate(self, e):
         decode(DecisionSpec, asdict(self))
+        if self.source_roles:
+            from rationale import source_fields
+            self.source_roles.verify(source_fields(e, self))
         if self.request_intent:
             from intent import validate_routing
             validate_routing(e, self.request_intent)

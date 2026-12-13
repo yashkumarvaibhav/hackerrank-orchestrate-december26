@@ -675,6 +675,9 @@ class Planner:
                 spec = replace(spec, request_intent=routing)
         inspection.inspect_edit(e, spec, self.client, trace)
         spec = replace(spec, observations=inspection.observations(trace))
+        from rationale import classify_sources
+        if not trace["fallback"]:
+            spec = replace(spec, source_roles=classify_sources(e, spec, self.client, trace))
         trace["final_spec"] = asdict(spec)
         if not trace["fallback"]:
             trace["validated_choices"] = json.loads(raw)

@@ -232,7 +232,7 @@ def packet(e, spec, result):
     if condition and condition[1]:
         calculations.append({"settled_zero": condition[0], "required": "Propose a creative test for this ad"})
     replaced = {did for did in ds if final_outcome(e, did)}
-    return {
+    facts = {
         "_engagement": bool(routing and routing.engagement_target),
         "_target": target,
         "_instruction": routing.instruction.quote if routing and routing.instruction else None,
@@ -279,6 +279,13 @@ def packet(e, spec, result):
         "trials": arm_results(e, spec),
         "evidence": {x["source_id"]: x["detail"] for x in result["evidence_refs"]},
     }
+
+    from rationale import required_facts
+    if required := required_facts(e, spec, facts):
+        facts["required_facts"] = required
+        for key in required["detail_ids"]:
+            facts["evidence"].setdefault(key, "")
+    return facts
 
 
 FORMAT = {
@@ -381,6 +388,11 @@ def matched_clicks(facts):
 
 
 def messages(facts):
+    if required := facts.get("required_facts"):
+        from rationale import instructions
+        data = {k: facts[k] for k in ("request", "allocations", "balance_usd", "metrics", "required_facts")}
+        return [{"role": "system", "content": instructions(required)},
+                {"role": "user", "content": compact(data)}]
     instructions = INSTRUCTIONS
     if any("slot_options" in x for x in facts["calculations"]):
         instructions += """
@@ -557,6 +569,7 @@ class NumericAudit:
             "scopes",
         ):
             self.collect(key, facts[key])
+        self.collect("required_facts", facts.get("required_facts"))
         self.values.update(self.usd | self.pct)
 
     def collect(self, key, value):
@@ -813,7 +826,8 @@ def evidence(facts, draft, creative):
     booked = {(a["ad_variant_id"], a["scope"]["scope_id"]) for a in facts["allocations"]}
     # Omit background deliveries with no spend, comparison or claim in the narrative.
     for key, d in facts["deliveries"].items():
-        if (d["ad"], d["scope"]) in booked or key in referenced:
+        if ((d["ad"], d["scope"]) in booked or key in referenced
+                or (facts.get("required_facts") and key in draft["details"])):
             continue
         scope = facts["scopes"][d["scope"]]
         clearing = any(
@@ -918,6 +932,10 @@ def render(draft, facts):
     check(isinstance(draft, dict) and draft.keys() == FORMAT.keys(), "Return exactly the five JSON fields")
     check(text(draft["rationale"]) and isinstance(draft["details"], dict), "Missing rationale or details")
     check(all(isinstance(draft[k], list) for k in ("creative", "analyzed", "proposed")), "Expected arrays")
+    if required := facts.get("required_facts"):
+        from rationale import verify
+        check(not any(draft[k] for k in ("creative", "analyzed", "proposed")), "Return empty arrays.")
+        verify(required, draft["rationale"], draft["details"], facts["balance_usd"], facts)
     if facts.get("_proposal"):
         check(
             draft["proposed"],
@@ -1017,7 +1035,25 @@ def render(draft, facts):
         line = re.sub(r"\bUSD (?=USD |\$|[0-9]+(?:\.[0-9]+)? USD)", "", line)
         return re.sub(r"(?<![\w.:])([0-9]+)\.0+(?!\d)", r"\1", line)
 
-    result["rationale"] = prose(result["rationale"])
+    if required := facts.get("required_facts"):
+        # Display field labels consistently while preserving every sentence, ID and price.
+        labels.update(r["event"] for r in required.get("reports", []))
+        labels.update(rec["early"]["event"] for rec in required.get("records", []))
+
+        def display(line):
+            for field in sorted(labels, key=lambda name: (-len(name), name)):
+                if "_" in field:
+                    readable = field.replace("_", " ")
+                    line = re.sub(re.escape(readable) + r" \(" + re.escape(field) + r"\)", readable, line)
+                    line = re.sub(r"\b" + re.escape(field) + r"\b", readable, line)
+            return line
+
+        result["rationale"] = display(result["rationale"])
+        for ref in result["evidence_refs"]:
+            if ref["source_id"] in draft["details"]:
+                ref["detail"] = display(ref["detail"])
+    else:
+        result["rationale"] = prose(result["rationale"])
     problem = contradiction(result["rationale"], facts["allocations"], facts["balance_usd"])
     check(not problem, problem)
     for item in result["comparisons"]:
@@ -1143,7 +1179,10 @@ class Writer:
             "calculations": facts["calculations"],
         }
         output = None
-        for attempt in range(5 if spec.intent else 2):
+        required = facts.get("required_facts")
+        if required:
+            trace["required_facts"] = required
+        for attempt in range(2 if required or not spec.intent else 5):
             trace["repair_retries"] = attempt
             raw = self.client.complete(turns, FORMAT, trace["calls"])
             if raw is None:
@@ -1172,8 +1211,13 @@ class Writer:
                 output = render(draft, facts)
                 break
             except (ValueError, KeyError, TypeError, AttributeError, IndexError, RecursionError) as exc:
-                error = str(exc)[:300]
+                error = str(exc)[:1200 if required else 300]
                 trace["validation_errors"].append(error)
+                if required:
+                    turns += [{"role": "assistant", "content": raw},
+                              {"role": "user", "content": f"Correct these errors: {error} "
+                               "Return the complete five-field JSON with all requested details."}]
+                    continue
                 turns = turns + [
                     {"role": "assistant", "content": raw},
                     {
@@ -1184,7 +1228,13 @@ class Writer:
                     },
                 ]
         if output is None:
-            output = template(facts)
+            if required and len(trace["validation_errors"]) == 2:
+                from rationale import fallback_draft
+                output = render(fallback_draft(facts), facts)
+                trace["template_reason"] = "draft and one repair failed validation"
+            else:
+                check(not required, "Missing writer response")
+                output = template(facts)
             trace["fallback"] = True
             self.fallbacks.append(e.request["case_id"])
         # Preserve named sources even when unfunded delivery pruning removed them.
@@ -1210,12 +1260,10 @@ class Writer:
                     refs[ad] = {"source_id": ad, "detail": ""}
                     output["evidence_refs"].append(refs[ad])
                 refs[ad]["detail"] = (refs[ad]["detail"] + f" Visual inspection ({field}): «{answer}»").strip()
-        from rationale import explain
-        ledger = explain(e, spec, facts, output, named_sources(e))
-        if ledger:
-            facts["calculations"] = [*facts["calculations"], *ledger]
-            trace["rationale_sources"] = ledger
         trace["unmatched"] = NumericAudit(facts).unmatched(narrative(output))
         check(not trace["unmatched"], "Unsafe template")
+        if required:
+            trace["rationale_origin"] = ("template" if trace["fallback"] else
+                                         "repair" if trace["repair_retries"] else "draft")
         save(self.traces / (e.request["case_id"] + ".json"), trace)
         return {**result, **output}

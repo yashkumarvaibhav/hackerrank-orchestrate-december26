@@ -1,6 +1,6 @@
 # Model usage and cost
 
-The final 500-request CSV has SHA-256 `c3d3b6f0bf46c5d3e25241be20fb39fe88b2ffa8ee8fddf053a28911dfea1f57`. The generation total covers the intent (including proposal routing), creative review (including question selection), inspection, planner and writer response chains that produced it, including repairs and locally reused responses. Only deterministic checks ran. No judge calls are included. All per-request averages use 500 requests.
+The final 500-request CSV has SHA-256 `e99cef8daf7e3686ee91bb86d9446241e6b6e0cfe24a592bcf85b0adb5ebe6f7`. The generation total covers the intent (including proposal routing), creative review (including question selection), inspection, planner and writer response chains that produced it, including repairs and locally reused responses. Only deterministic checks ran. No judge calls are included. All per-request averages use 500 requests.
 
 ## Scored workload
 
@@ -9,21 +9,21 @@ Responses include successful provider returns with usage even when output valida
 | Stage | Provider | Model | Responses | Cache hits | Live attempts | Errors | Input | Output | Total | List USD |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | intent | Meta | muse-ember-1.1 | 1176 | 1176 | 0 | 0 | 586,651 | 2,072,550 | 2,659,201 | 0.766458 |
-| intent scope | Meta | muse-ember-1.1 | 134 | 134 | 0 | 0 | 41,449 | 217,548 | 258,997 | 0.079043 |
+| intent scope | Meta | muse-ember-1.1 | 212 | 212 | 0 | 0 | 58,967 | 276,485 | 335,452 | 0.100897 |
 | creative review | Meta | muse-ember-1.1 | 290 | 290 | 0 | 0 | 277,856 | 912,115 | 1,189,971 | 0.338690 |
 | inspection | Meta | muse-ember-1.1 | 195 | 195 | 0 | 0 | 255,927 | 817,976 | 1,073,903 | 0.304206 |
 | planner | Meta | muse-ember-1.1 | 510 | 510 | 0 | 0 | 1,880,106 | 2,203,095 | 4,083,201 | 0.902691 |
-| writer | Meta | muse-ember-1.1 | 613 | 613 | 0 | 0 | 1,734,980 | 3,897,136 | 5,632,116 | 1.485446 |
+| writer | Meta | muse-ember-1.1 | 613 | 613 | 0 | 0 | 1,524,466 | 4,026,811 | 5,551,277 | 1.516096 |
 | media | Meta | muse-ember-1.1 | 84 | 0 | 0 | 1 | 82,268 | 150,177 | 232,445 | 0.058321 |
 
 | Scope | Responses | Live attempts | Input | Output | Total | Tokens/request | List USD | USD/request |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Generation | 2918 | 0 | 4,776,969 | 10,120,420 | 14,897,389 | 29,794.78 | 3.876535 | 0.00775307 |
+| Generation | 2996 | 0 | 4,583,973 | 10,309,032 | 14,893,005 | 29,786.01 | 3.929039 | 0.00785808 |
 | Judge | 0 | 0 | 0 | 0 | 0 | 0.00 | 0.000000 | 0.00000000 |
-| Generation and judge | 2918 | 0 | 4,776,969 | 10,120,420 | 14,897,389 | 29,794.78 | 3.876535 | 0.00775307 |
+| Generation and judge | 2996 | 0 | 4,583,973 | 10,309,032 | 14,893,005 | 29,786.01 | 3.929039 | 0.00785808 |
 | Live generation only | 0 | 0 | 0 | 0 | 0 | 0.00 | 0.000000 | 0.00000000 |
 | Live generation and judge | 0 | 0 | 0 | 0 | 0 | 0.00 | 0.000000 | 0.00000000 |
-| Including one full media index | 3002 | 0 | 4,859,237 | 10,270,597 | 15,129,834 | 30,259.67 | 3.934856 | 0.00786971 |
+| Including one full media index | 3080 | 0 | 4,666,241 | 10,459,209 | 15,125,450 | 30,250.90 | 3.987360 | 0.00797472 |
 
 ## Indexing and sample calibration
 

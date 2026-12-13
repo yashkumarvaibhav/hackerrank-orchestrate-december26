@@ -278,6 +278,13 @@ def checks(e, row, spec, facts, replay):
                 targets = {condition[0]}
             if targets and base not in targets:
                 errors["decision"].append("wrong proposed control")
+    if required := facts.get("required_facts"):
+        from rationale import verify
+        try:
+            verify(required, row["rationale"], {r["source_id"]: r["detail"] for r in row["evidence_refs"]},
+                   facts["balance_usd"], facts)
+        except ValueError as exc:
+            errors["reasoning"].append(str(exc))
     unmatched = numeric(e, facts, row)
     if unmatched:
         errors["reasoning"].append("ungrounded literals " + ", ".join(unmatched))
@@ -339,6 +346,36 @@ def parse_verdict(raw):
     return {k: v["status"] + " " + v["reason"].strip() for k, v in obj.items()}
 
 
+def check_writer_origin(trace, facts, row):
+    """Replay validation from raw responses. A valid first draft rules out repair or a template."""
+    from rationale import fallback_draft
+    from writer import render
+
+    if trace.get("required_facts") != facts["required_facts"]:
+        return "required writer evidence differs from cutoff recomputation"
+    replies = [c["raw"] for c in trace["calls"] if "raw" in c]
+    if len(replies) not in (1, 2):
+        return "expected one draft and at most one repair"
+    for index, raw in enumerate(replies):
+        try:
+            accepted = render(json.loads(raw), facts)
+        except (ValueError, TypeError, KeyError, AttributeError, IndexError, RecursionError):
+            continue
+        if index != len(replies) - 1:
+            return "unnecessary repair after accepted writer response"
+        origin = "repair" if index else "draft"
+        break
+    else:
+        if len(replies) != 2:
+            return "template before repair"
+        origin = "template"
+        accepted = render(fallback_draft(facts), facts)
+    if trace.get("rationale_origin") != origin or trace["fallback"] != (origin == "template"):
+        return "incorrect writer provenance"
+    if accepted["rationale"] != row["rationale"] or accepted["evidence_refs"] != row["evidence_refs"]:
+        return "export differs from validated writer rationale or evidence"
+
+
 def prepare(mode, path, traces):
     batch = requests(mode != "scored")
     catalog = Catalog()
@@ -360,6 +397,10 @@ def prepare(mode, path, traces):
         replay = solve(e, spec)
         facts = packet(e, spec, replay)
         errors = checks(e, row, spec, facts, replay)
+        if mode == "scored" and facts.get("required_facts"):
+            writer = json.loads((traces / "writer" / (key + ".json")).read_text())
+            if problem := check_writer_origin(writer, facts, row):
+                errors["reasoning"].append(problem)
         payload = source_packet(e, row, facts)
         content = json.dumps(
             payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=float
